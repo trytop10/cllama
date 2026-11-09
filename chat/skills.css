@@ -92,8 +92,25 @@ body {
 }
 
 .skill-run-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 0.85rem;
     font-weight: 600;
+}
+
+.skill-run-head-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.skill-run-copy {
+    flex: 0 0 auto;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-decoration: none;
 }
 
 .skill-run-steps {
@@ -130,6 +147,10 @@ body {
 }
 
 /* ------------------- Run-history filters ------------------- */
+.tool-loop-limit {
+    max-width: 7rem;
+}
+
 .skill-run-filters {
     display: flex;
     flex-wrap: wrap;

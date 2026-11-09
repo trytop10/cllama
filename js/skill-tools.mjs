@@ -34,7 +34,30 @@ import { browser } from './browser.mjs';
  */
 
 // Maximum number of tool-call iterations allowed per single chat turn.
+// Kept as the default for installations that never changed the setting; the
+// effective value is read from storage (DB_KEY.toolMaxIterations) by chat().
 export const SKILL_TOOL_MAX_ITER = 6;
+
+// Hard ceiling for the user-configurable value. A runaway model would otherwise
+// turn one question into dozens of paid requests (and a very long wait).
+export const SKILL_TOOL_MAX_ITER_LIMIT = 20;
+
+/**
+ * Normalize a user-provided tool-iteration limit.
+ *
+ * A missing / non-numeric value falls back to the default (6); valid values are
+ * rounded and clamped to 1..20. This is the single place that decides what the
+ * stored preference actually means, so the settings UI and chat() cannot drift.
+ * @param {*} value - Raw value from storage or an input field
+ * @returns {number} Integer in [1, SKILL_TOOL_MAX_ITER_LIMIT]
+ */
+export function normalizeToolMaxIterations(value) {
+  if (value === null || value === undefined ||
+      (typeof value === 'string' && value.trim() === '')) return SKILL_TOOL_MAX_ITER;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return SKILL_TOOL_MAX_ITER;
+  return Math.min(SKILL_TOOL_MAX_ITER_LIMIT, Math.max(1, Math.round(n)));
+}
 
 // ------------------- Tool registry -------------------
 const toolRegistry = new Map();

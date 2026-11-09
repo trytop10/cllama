@@ -25,7 +25,7 @@ import {
 } from './image-protocol.mjs';
 import { cloneOllamaOptions, isGemini, removeThinkTags, replaceElementContent, replaceThinkTags, withUiLanguageDirective } from './util.js';
 import { hasUsage, makeEstimatedUsage, mergeUsage } from './token-usage.mjs';
-import { parseToolCallsDetailed, stripToolCalls, executeToolCall, buildSkillSystemMessage, buildToolInstructions, buildNativeTools, runTool, getMcpReady, listTools, registerTool, getTool, previewToolArgs, SKILL_TOOL_MAX_ITER } from './skill-tools.mjs';
+import { parseToolCallsDetailed, stripToolCalls, executeToolCall, buildSkillSystemMessage, buildToolInstructions, buildNativeTools, runTool, getMcpReady, listTools, registerTool, getTool, previewToolArgs, normalizeToolMaxIterations } from './skill-tools.mjs';
 import { dedupeLessons, normalizeLesson } from './scenario-learn.mjs';
 import { MAX_BOOKMARKS, addBookmark, bookmarkId, isBookmarked, makeBookmark, normalizeBookmarks, removeBookmark } from './chat-bookmarks.mjs';
 
@@ -909,7 +909,49 @@ export async function chat(historyMessages, options) {
   let toolSyntaxRetried = false;
   // Only retry once without the declared `tools` field (see the catch below).
   let toolsFallbackTried = false;
-  for (let step = 0; step <= SKILL_TOOL_MAX_ITER; step++) {
+  // User-configurable round limit (Skills page, 1..20; default 6). Read per
+  // turn so a change applies to the next message without a reload.
+  const maxToolIterations = await loadToolMaxIterations();
+  // Diagnostics of the tool loop. An empty answer must be able to say *which*
+  // tool the model tried and why that produced nothing: without this the user
+  // only saw "it answered with a tool call that could not be carried out", with
+  // no tool name and no reason (indistinguishable from a broken model).
+  const toolTrace = [];
+  const requestedTools = new Set();
+  /**
+   * Remember every tool name the model asked for, including calls that are
+   * rejected later (unknown / not allowed by the Skill).
+   * @param {Array<string>} names - Tool names
+   * @returns {void}
+   */
+  const noteToolCall = (names) => {
+    for (const name of names || []) {
+      const n = String(name || '').trim();
+      if (n) requestedTools.add(n);
+    }
+  };
+  /**
+   * Record the outcome of one executed tool call. Failures are also logged with
+   * the tool name, so the browser console explains a missing final answer.
+   * @param {string} name - Tool name
+   * @param {*} result - Raw tool result (plain text or <tool_result> block)
+   * @returns {void}
+   */
+  const noteToolResult = (name, result) => {
+    const text = String(result ?? '');
+    const marker = text.match(/<success>\s*(true|false)\s*<\/success>/i);
+    let ok = marker ? marker[1].toLowerCase() === 'true' : true;
+    if (!marker) {
+      if (/^(Unknown tool:|Error:)/i.test(text) ||
+          /^Tool ".*" is (not allowed|disallowed)/i.test(text) ||
+          /^Execution of /i.test(text)) ok = false;
+    }
+    const detail = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!ok) console.warn(`[chat] tool call failed: ${name || '(unnamed)'} — ${detail}`);
+    toolTrace.push({ name: name || '(unnamed)', ok, ...(ok ? {} : { error: detail }) });
+    if (toolTrace.length > 20) toolTrace.shift();
+  };
+  for (let step = 0; step <= maxToolIterations; step++) {
     let full = '';
     let lastToolCalls = null;
     try {
@@ -958,6 +1000,12 @@ export async function chat(historyMessages, options) {
         }
       });
       await requestPromise;
+      // Record names from the native tool_calls even when the loop cannot run
+      // them any more (step limit) — that is exactly the case the user needs to
+      // see named in the empty-answer notice.
+      if (lastToolCalls && lastToolCalls.length) {
+        noteToolCall(lastToolCalls.map(tc => tc.function?.name));
+      }
     } catch (err) {
       // Retry once without the declared `tools` field, using the text protocol.
       // Two cases land here:
@@ -990,7 +1038,7 @@ export async function chat(historyMessages, options) {
 
     // Native function-calling path (Ollama models with tools capability,
     // OpenAI-compatible entries with supportsTools, and Gemini).
-    if (useNativeTools && lastToolCalls && lastToolCalls.length && step < SKILL_TOOL_MAX_ITER) {
+    if (useNativeTools && lastToolCalls && lastToolCalls.length && step < maxToolIterations) {
       const results = [];
       for (const tc of lastToolCalls) {
         const fname = tc.function?.name;
@@ -1020,6 +1068,7 @@ export async function chat(historyMessages, options) {
 
         replaceElementContent(msgDiv, `🔧 running ${fname}...`);
         const resultText = await runTool(fname, fargs || {}, activeSkill || adoptedSkill, toolCtx);
+        noteToolResult(fname, resultText);
         results.push({ tool_name: fname, tool_call_id: tc.id, content: resultText });
       }
       if (isGoogle) {
@@ -1064,7 +1113,7 @@ export async function chat(historyMessages, options) {
     // this whenever the prompt mentions tools). Dropping these calls is what
     // used to make such an answer look empty — run them instead. Results go back
     // as text, because the `tool` role is only safe when tools were declared.
-    if (!useNativeTools && lastToolCalls && lastToolCalls.length && step < SKILL_TOOL_MAX_ITER) {
+    if (!useNativeTools && lastToolCalls && lastToolCalls.length && step < maxToolIterations) {
       const results = [];
       for (const tc of lastToolCalls) {
         const fname = tc.function?.name;
@@ -1088,7 +1137,9 @@ export async function chat(historyMessages, options) {
         }
 
         replaceElementContent(msgDiv, `🔧 running ${fname}...`);
-        results.push(await executeToolCall({ name: fname, args: fargs || {} }, activeSkill || adoptedSkill || null, toolCtx));
+        const resultText = await executeToolCall({ name: fname, args: fargs || {} }, activeSkill || adoptedSkill || null, toolCtx);
+        noteToolResult(fname, resultText);
+        results.push(resultText);
       }
       const toolResultContent = results.join('\n\n');
       if (isGoogle) {
@@ -1109,6 +1160,10 @@ export async function chat(historyMessages, options) {
     const canTextTools = Boolean(activeSkill || autoSkills);
     const parsedCalls = canTextTools ? parseToolCallsDetailed(full) : { calls: [], malformed: [] };
     const calls = parsedCalls.calls;
+    noteToolCall(calls.map(c => c.name));
+    // Names only (never executed): without an active Skill a textual tool call
+    // is not allowed to run, but it still explains why the answer is empty.
+    if (!canTextTools) noteToolCall(parseToolCallsDetailed(full).calls.map(c => c.name));
 
     // A tool call we cannot read would otherwise disappear from the answer (before
     // it was stripped from the text and never executed). Report it to the user and
@@ -1117,7 +1172,7 @@ export async function chat(historyMessages, options) {
       const first = parsedCalls.malformed[0];
       console.warn('[chat] unparsable tool call:', first);
       toolCtx.onStep({ tool: 'tool_call', ok: false, error: `unparsable tool call — ${first.reason}` });
-      if (!toolSyntaxRetried && step < SKILL_TOOL_MAX_ITER) {
+      if (!toolSyntaxRetried && step < maxToolIterations) {
         toolSyntaxRetried = true;
         const reminder = 'Your previous reply contained a tool call that could not be read: ' + first.reason + '.\n' +
           'Rewrite it exactly in this form (no other shape works):\n' +
@@ -1134,7 +1189,7 @@ export async function chat(historyMessages, options) {
       }
     }
 
-    if (calls.length && step < SKILL_TOOL_MAX_ITER) {
+    if (calls.length && step < maxToolIterations) {
       const results = [];
       for (const call of calls) {
         replaceElementContent(msgDiv, `🔧 running ${call.name}...`);
@@ -1158,6 +1213,7 @@ export async function chat(historyMessages, options) {
         } else {
           resultText = await executeToolCall(call, activeSkill || adoptedSkill || null, toolCtx);
         }
+        noteToolResult(call.name, resultText);
         // Tell the model its <args> were unusable, so it can correct itself.
         if (call._parseError) {
           console.warn(`[chat] ${call.name}: <args> JSON could not be parsed`, call._parseError);
@@ -1182,15 +1238,45 @@ export async function chat(historyMessages, options) {
     if (!finalResponse.trim()) {
       // An empty answer must never reach the transcript unnoticed: tell the page
       // (which shows a visible notice) and leave a log trail with the shape of
-      // what actually came back.
+      // what actually came back. The tool names are part of that trail — saying
+      // "a tool call could not be carried out" without naming it gives the user
+      // nothing to act on.
+      const hadNativeToolCalls = Boolean(lastToolCalls && lastToolCalls.length);
+      const hadToolCallText = String(full || '').includes('<tool_call>');
+      const hadToolCalls = hadNativeToolCalls || hadToolCallText;
+      const failures = toolTrace.filter(t => !t.ok);
+      let emptyReason = 'empty';
+      if (hadToolCalls) {
+        // Reaching the iteration cap while the model still wants tools is the
+        // most common cause of this notice (especially with tool-heavy MCP
+        // Skills); a tool call with no text and no execution comes second.
+        emptyReason = step >= maxToolIterations ? 'tool-limit' : 'tool-call-no-text';
+      } else if (failures.length) {
+        emptyReason = 'tool-failed';
+      } else if (toolTrace.length) {
+        emptyReason = 'after-tools';
+      }
       console.warn('[chat] empty model response', {
         step,
-        hadNativeToolCalls: Boolean(lastToolCalls && lastToolCalls.length),
-        hadToolCallText: String(full || '').includes('<tool_call>')
+        reason: emptyReason,
+        maxIterations: maxToolIterations,
+        requestedTools: [...requestedTools],
+        toolCalls: (lastToolCalls || []).map(tc => ({
+          name: tc.function?.name,
+          args: previewToolArgs(tc.function?.arguments)
+        })),
+        toolTrace,
+        hadNativeToolCalls,
+        hadToolCallText,
+        textSample: String(full || '').slice(0, 500)
       });
       if (typeof options?.onEmptyResponse === 'function') {
         options.onEmptyResponse({
-          hadToolCalls: Boolean((lastToolCalls && lastToolCalls.length) || String(full || '').includes('<tool_call>'))
+          hadToolCalls,
+          reason: emptyReason,
+          tools: [...requestedTools],
+          failures: failures.slice(-3),
+          maxIterations: maxToolIterations
         });
       }
     }
@@ -1615,6 +1701,9 @@ export const DB_KEY = {
   // the default) or kept behind a per-view "render" button (see §7.13).
   mcpAppAutoRender: "mcpAppAutoRender",
   mcpAppDebug: "mcpAppDebug",
+  // Global tool-loop ceiling (1..20). Read by chat() each turn; unset means the
+  // built-in default (SKILL_TOOL_MAX_ITER = 6).
+  toolMaxIterations: "toolMaxIterations",
   // Per-conversation Skill choice, keyed "<scenarioId>:<sessionId>": the Skill
   // picked in a chat is remembered when that chat is opened again. Deliberately
   // neither a global nor a scenario-wide default.
@@ -1676,6 +1765,38 @@ export async function loadMcpAppDebug() {
  */
 export async function setMcpAppDebug(enabled) {
   await browser.storage.local.set({ [DB_KEY.mcpAppDebug]: enabled === true });
+}
+
+/**
+ * Effective tool-call round limit for one chat turn.
+ *
+ * Read from storage on every turn (instead of caching) so changing it in the
+ * Skills page takes effect immediately, without reloading the sidebar. Values
+ * are normalized to 1..20 by `normalizeToolMaxIterations()`; an unset key keeps
+ * the historical default of 6.
+ * @returns {Promise<number>} Rounds of tool calls allowed per turn
+ */
+export async function loadToolMaxIterations() {
+  try {
+    const data = await browser.storage.local.get(DB_KEY.toolMaxIterations);
+    return normalizeToolMaxIterations(data[DB_KEY.toolMaxIterations]);
+  } catch (e) {
+    // A broken storage read must never make chat() unusable: fall back to the
+    // built-in default (also logged, so the cause is not invisible).
+    console.warn('[chat] could not read toolMaxIterations, using default:', e);
+    return normalizeToolMaxIterations(undefined);
+  }
+}
+
+/**
+ * Persist the tool-call round limit.
+ * @param {*} value - Raw input (number or string)
+ * @returns {Promise<number>} The normalized value actually stored
+ */
+export async function setToolMaxIterations(value) {
+  const normalized = normalizeToolMaxIterations(value);
+  await browser.storage.local.set({ [DB_KEY.toolMaxIterations]: normalized });
+  return normalized;
 }
 
 // ------------------- per-conversation Skill selection -------------------

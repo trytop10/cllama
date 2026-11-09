@@ -45,12 +45,13 @@ globalThis.chrome = {
 };
 
 const { previewToolArgs, toolNeedsConfirmation, getToolSideEffect, registerTool, listTools, executeToolCall, runTool,
-        parseToolCallsDetailed, stripToolCalls } =
+        parseToolCallsDetailed, stripToolCalls, normalizeToolMaxIterations, SKILL_TOOL_MAX_ITER, SKILL_TOOL_MAX_ITER_LIMIT } =
   await import('../js/skill-tools.mjs');
 const { mergeDefaultSkills, SKILL_DEFAULTS, startSkillRun, recordRunStep, finishSkillRun, loadSkillRuns, clearSkillRuns, DB_KEY,
         collectArtifactDrafts, collectArtifactDraftsDetailed, extractBareJsonObjects, guessArtifactTarget, setPendingArtifact,
         loadPendingArtifact, removePendingDraft, applyArtifact, recordUserAction, recordPageEvent, filterSkillRuns, parseChoiceOptions,
-        setPendingChoice, loadPendingChoice, clearPendingChoice, clearPendingArtifact, clearPendingRejected } =
+        setPendingChoice, loadPendingChoice, clearPendingChoice, clearPendingArtifact, clearPendingRejected,
+        loadToolMaxIterations, setToolMaxIterations } =
   await import('../js/cllama.js');
 const { formatBytes, withUiLanguageDirective, UI_LANGUAGE_MARKER } = await import('../js/util.js');
 
@@ -70,6 +71,27 @@ async function checkAsync(name, fn) {
 }
 
 // ------------------- danger is declared by the tool -------------------
+check('the tool-loop limit is clamped, rounded and defaults to 6', () => {
+  assert.equal(normalizeToolMaxIterations(undefined), SKILL_TOOL_MAX_ITER);
+  assert.equal(normalizeToolMaxIterations('abc'), SKILL_TOOL_MAX_ITER);
+  assert.equal(normalizeToolMaxIterations(null), SKILL_TOOL_MAX_ITER);
+  assert.equal(normalizeToolMaxIterations(0), 1);
+  assert.equal(normalizeToolMaxIterations(-5), 1);
+  assert.equal(normalizeToolMaxIterations(1), 1);
+  assert.equal(normalizeToolMaxIterations('12'), 12);
+  assert.equal(normalizeToolMaxIterations(3.6), 4);
+  assert.equal(normalizeToolMaxIterations(999), SKILL_TOOL_MAX_ITER_LIMIT);
+  assert.equal(SKILL_TOOL_MAX_ITER_LIMIT, 20);
+});
+
+await checkAsync('the tool-loop setting round-trips through storage', async () => {
+  assert.equal(await loadToolMaxIterations(), 6, 'unset means the built-in default');
+  assert.equal(await setToolMaxIterations('12.4'), 12, 'stored value is rounded');
+  assert.equal(await loadToolMaxIterations(), 12);
+  assert.equal(await setToolMaxIterations(999), 20, 'stored value is clamped');
+  assert.equal(await loadToolMaxIterations(), 20);
+  delete store[DB_KEY.toolMaxIterations];
+});
 check('read-only tools need no confirmation', () => {
   assert.equal(toolNeedsConfirmation('current_time'), false);
   assert.equal(getToolSideEffect('current_time'), 'read');
@@ -623,6 +645,29 @@ await checkAsync('a blank completion is logged instead of staying silent', async
   } finally {
     console.warn = originalWarn;
   }
+});
+
+await checkAsync('the empty-answer notice names the tool and the reason', async () => {
+  const cllama = readFileSync(new URL('../js/cllama.js', import.meta.url), 'utf8');
+  // The loop-limit case was the misleading one: the old notice said a tool call
+  // "could not be carried out" without saying which tool or why.
+  assert.match(cllama, /step >= maxToolIterations \? 'tool-limit'/);
+  assert.match(cllama, /maxIterations: maxToolIterations,/);
+  assert.match(cllama, /const maxToolIterations = await loadToolMaxIterations\(\)/);
+  assert.match(cllama, /requestedTools: \[\.\.\.requestedTools\]/);
+  assert.match(cllama, /failures: failures\.slice\(-3\)/);
+  assert.match(cllama, /console\.warn\('\[chat\] empty model response'/);
+
+  const chat = readFileSync(new URL('../chat/chat.js', import.meta.url), 'utf8');
+  assert.match(chat, /emptyResponseToolLoop/);
+  assert.match(chat, /emptyResponseToolFailed/);
+  assert.match(chat, /info\.failures/);
+
+  // The run-history page can copy a record / the filtered list.
+  const runs = readFileSync(new URL('../chat/skill-runs.js', import.meta.url), 'utf8');
+  assert.match(runs, /function formatRunText/);
+  assert.match(runs, /function copyAllRuns/);
+  assert.match(runs, /skillRunCopyAll/);
 });
 
 // ------------------- audit trail: user actions & page events -------------------

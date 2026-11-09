@@ -1,9 +1,12 @@
 {
+    "extensionName": {
+        "message": "cllama — AI 聊天侧边栏与网页助手"
+    },
     "browserActionTitle": {
         "message": "智能浏览助手-cllama"
     },
     "cllamaDescription": {
-        "message": "浏览器AI助手：一键洞察网页，用本地 Ollama 或 OpenAI、Gemini 聊天；Skill 与 MCP 让 AI 会做事，还能文生图。"
+        "message": "AI 聊天侧边栏与网页助手：支持本地 Ollama、OpenAI 与 Gemini，一键总结/分析网页，还有 Skill、MCP 与文生图。"
     },
     "inputMessage": {
         "message": "请输入消息...",
@@ -632,7 +635,7 @@
         "message": "该端点返回了空内容。可以重试，或换个模型。"
     },
     "emptyResponseToolHint": {
-        "message": "模型发出了无法执行的工具调用。可以重试，或换个模型。"
+        "message": "模型发出了无法执行的工具调用（{tools}）。可以重试，或换个模型。"
     },
     "skillRunManual": {
         "message": "手动"
@@ -1224,5 +1227,29 @@
     },
     "skillUsePageHint": {
         "message": "获取活动标签页内容并加入提示词（文本对话和图片生成都生效）。"
+    },
+    "emptyResponseToolLoop": {
+        "message": "模型在 {count} 轮内反复调用工具（{tools}），仍未给出最终回答。可以重试、减少启用的工具，或换个模型。"
+    },
+    "emptyResponseToolFailed": {
+        "message": "工具调用失败（{tools}），模型随后没有给出回答。请检查该工具的配置，或换个模型重试。"
+    },
+    "emptyResponseAfterTools": {
+        "message": "工具（{tools}）已执行，但模型没有返回最终回答。可以重试，或换个模型。"
+    },
+    "skillRunCopyAll": {
+        "message": "复制全部"
+    },
+    "toolLoopSettings": {
+        "message": "工具调用轮数"
+    },
+    "toolMaxIterationsLabel": {
+        "message": "单轮对话最多调用工具轮数"
+    },
+    "toolMaxIterationsUnit": {
+        "message": "轮"
+    },
+    "toolMaxIterationsHint": {
+        "message": "模型连续调用工具超过该轮数仍不给出最终回答时，本次回答会以提示结束。默认 6 轮，可设置 1–20；数值越大，反复调用工具时消耗的请求与费用越多。改动对下一条消息生效。"
     }
 }

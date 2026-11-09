@@ -1,4 +1,4 @@
-import { i18n, loadSkills, saveSkills, getRuntimeConfig, loadMcpAppAutoRender, setMcpAppAutoRender, loadMcpAppDebug, setMcpAppDebug } from "../js/cllama.js";
+import { i18n, loadSkills, saveSkills, getRuntimeConfig, loadMcpAppAutoRender, setMcpAppAutoRender, loadMcpAppDebug, setMcpAppDebug, loadToolMaxIterations, setToolMaxIterations } from "../js/cllama.js";
 import { providerLabel, apiEntryId, apiEntryDisplay, resolveApiEntry } from "../js/api-providers.mjs";
 import { listTools } from "../js/skill-tools.mjs";
 import { loadMcpServers, saveMcpServers, listMcpTools, initMcpTools } from "../js/mcp.mjs";
@@ -51,6 +51,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (autoRenderBox) {
     autoRenderBox.checked = await loadMcpAppAutoRender();
     autoRenderBox.addEventListener('change', () => setMcpAppAutoRender(autoRenderBox.checked));
+  }
+
+  // Global tool-loop ceiling (1..20). Applies to the next chat turn; the input is
+  // clamped by setToolMaxIterations(), and the field is corrected if the user
+  // typed something out of range.
+  const iterationsInput = document.getElementById('toolMaxIterations');
+  if (iterationsInput) {
+    iterationsInput.value = String(await loadToolMaxIterations());
+    iterationsInput.addEventListener('change', async () => {
+      const stored = await setToolMaxIterations(iterationsInput.value);
+      iterationsInput.value = String(stored);
+      const status = document.getElementById('toolMaxIterationsStatus');
+      if (status) {
+        status.textContent = browser.i18n.getMessage('saveSuccessMessage') || 'Saved';
+        setTimeout(() => { status.textContent = ''; }, 1500);
+      }
+    });
   }
 
   // MCP App debugging: mirror each view's console into the chat page and show

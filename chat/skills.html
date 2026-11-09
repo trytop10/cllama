@@ -25,6 +25,19 @@
     </div>
     <div id="skillListContainer" class="mb-4"></div>
 
+    <!-- Global tool-loop ceiling. Separate from the individual Skills: it is the
+         safety valve for a model that keeps calling tools instead of answering. -->
+    <div class="tool-loop-settings mb-4">
+      <h6 class="i18n mb-2">toolLoopSettings</h6>
+      <label for="toolMaxIterations" class="form-label small mb-1 i18n">toolMaxIterationsLabel</label>
+      <div class="d-flex align-items-center gap-2">
+        <input type="number" id="toolMaxIterations" class="form-control form-control-sm tool-loop-limit" min="1" max="20" step="1" value="6">
+        <span class="text-muted small i18n">toolMaxIterationsUnit</span>
+        <span id="toolMaxIterationsStatus" class="text-success small"></span>
+      </div>
+      <div class="text-muted small mt-1 i18n">toolMaxIterationsHint</div>
+    </div>
+
     <div class="d-flex justify-content-between align-items-center mb-2 mt-4">
       <h5 class="i18n mb-0">mcpServers</h5>
       <button id="b_add_mcp" class="btn btn-sm btn-compact btn-outline-primary i18n">addMcpServer</button>

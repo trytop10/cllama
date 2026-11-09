@@ -3896,8 +3896,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     /**
      * The model returned nothing usable (blank text, or a tool call the backend
-     * never delivered). Say so in the bubble instead of leaving it empty.
-     * @param {Object} info - { hadToolCalls }
+     * never delivered). Say so in the bubble instead of leaving it empty, and
+     * name the tools involved so the user knows what to fix.
+     * @param {Object} info - { hadToolCalls, reason, tools, failures, maxIterations }
      */
     function showEmptyResponseNotice(info = {}) {
         if (currentAssistantBlock) {
@@ -3908,11 +3909,45 @@ document.addEventListener("DOMContentLoaded", async () => {
                     || 'The model returned no text.';
             }
         }
-        const hint = browser.i18n.getMessage(info.hadToolCalls ? 'emptyResponseToolHint' : 'emptyResponseHint')
-            || (info.hadToolCalls
-                ? 'It answered with a tool call that could not be carried out. Try again, or switch to another model.'
-                : 'This endpoint sent an empty answer. Try again, or switch to another model.');
+
+        const tools = (Array.isArray(info.tools) ? info.tools : [])
+            .map(t => String(t || '').trim())
+            // `use_skill` is the internal Auto-mode adoption call, not a tool the
+            // user can act on; naming it would only add noise here.
+            .filter(t => t && t !== 'use_skill');
+        const toolList = tools.length
+            ? tools.slice(0, 5).join(', ') + (tools.length > 5 ? ` +${tools.length - 5}` : '')
+            : '';
+        const vars = {
+            tools: toolList || '?',
+            count: String(info.maxIterations || '')
+        };
+        const key = info.reason === 'tool-limit' ? 'emptyResponseToolLoop'
+            : info.reason === 'tool-failed' ? 'emptyResponseToolFailed'
+            : info.reason === 'after-tools' ? 'emptyResponseAfterTools'
+            : info.hadToolCalls ? 'emptyResponseToolHint' : 'emptyResponseHint';
+        const fallback = {
+            emptyResponseToolLoop: `The model kept calling tools (${vars.count} rounds max) without producing a final answer. Last tools: ${vars.tools}. Try again, reduce the enabled tools, or switch to another model.`,
+            emptyResponseToolFailed: `Tool calls failed (${vars.tools}) and the model then returned no answer. Check the tool configuration, or retry with another model.`,
+            emptyResponseAfterTools: `The tools ran (${vars.tools}) but the model returned no final answer. Try again, or switch to another model.`,
+            emptyResponseToolHint: `It answered with a tool call (${vars.tools}) that could not be carried out. Try again, or switch to another model.`,
+            emptyResponseHint: 'This endpoint sent an empty answer. Try again, or switch to another model.'
+        }[key];
+        let hint = browser.i18n.getMessage(key) || fallback;
+        hint = hint.replace(/\{tools\}/g, vars.tools).replace(/\{count\}/g, vars.count);
         appendArtifactNote(hint, false);
+
+        // The failing calls themselves (name + reason) — the part that makes the
+        // notice actionable. Kept on one line; the console has the full trace.
+        const failures = (Array.isArray(info.failures) ? info.failures : [])
+            .filter(f => f && f.name);
+        if (failures.length) {
+            const detail = failures
+                .map(f => `${f.name}: ${String(f.error || '').trim()}`)
+                .join(' · ')
+                .slice(0, 600);
+            if (detail) appendArtifactNote(detail, false);
+        }
     }
 
     messagesContainer.addEventListener('click', (e) => {

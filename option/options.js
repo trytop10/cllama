@@ -811,6 +811,9 @@ async function exportData() {
         // If "base" is selected, export base settings and data source list
         expdata[o] = data[o];
         expdata["dsList"] = data["dsList"];
+        // The tool-loop ceiling lives on its own key (see DB_KEY), but it is a
+        // base-level preference: keep it in the same backup section.
+        expdata[DB_KEY.toolMaxIterations] = data[DB_KEY.toolMaxIterations];
       } else {
         // Export other selected keys directly
         expdata[o] = data[o];
@@ -870,7 +873,7 @@ function bindEventListeners() {
   document.getElementById('b_upload').addEventListener('click', function(e){
 
     // Keys that are allowed to be imported from the JSON file
-    const allowedDataKeys = ["base", "dsList", "actionList", "chatTpaList", "insightList", "urls", "skillList", "mcpServers", DB_KEY.chatBookmarks];
+    const allowedDataKeys = ["base", "dsList", "actionList", "chatTpaList", "insightList", "urls", "skillList", "mcpServers", DB_KEY.chatBookmarks, DB_KEY.toolMaxIterations];
 
     const fileInput = document.getElementById('jsonFile');
     const file = fileInput.files[0];

@@ -1,9 +1,12 @@
 {
+    "extensionName": {
+        "message": "cllama — AI Chat Sidebar & Web Assistant"
+    },
     "browserActionTitle": {
         "message": "Asisten Penjelajahan Cerdas - cllama"
     },
     "cllamaDescription": {
-        "message": "Copilot AI: wawasan halaman sekali klik, chat dengan model Anda (Ollama/OpenAI/Gemini), skill, MCP, dan pembuatan gambar."
+        "message": "Sidebar chat AI & asisten web: Ollama, OpenAI, atau Gemini, ringkas halaman, Skill, MCP, dan pembuatan gambar."
     },
     "inputMessage": {
         "message": "Masukkan pesan...",
@@ -632,7 +635,7 @@
         "message": "This endpoint sent an empty answer. Try again, or switch to another model."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call that could not be carried out. Try again, or switch to another model."
+        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
     },
     "skillRunManual": {
         "message": "Manual"
@@ -1224,5 +1227,29 @@
     },
     "skillUsePageHint": {
         "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+    },
+    "emptyResponseToolLoop": {
+        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+    },
+    "emptyResponseToolFailed": {
+        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+    },
+    "emptyResponseAfterTools": {
+        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+    },
+    "skillRunCopyAll": {
+        "message": "Copy all"
+    },
+    "toolLoopSettings": {
+        "message": "Tool calling"
+    },
+    "toolMaxIterationsLabel": {
+        "message": "Maximum tool rounds per turn"
+    },
+    "toolMaxIterationsUnit": {
+        "message": "rounds"
+    },
+    "toolMaxIterationsHint": {
+        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
     }
 }

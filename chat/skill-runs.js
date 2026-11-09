@@ -1,8 +1,10 @@
 import { i18n, DB_KEY, loadSkillRuns, clearSkillRuns, filterSkillRuns } from "../js/cllama.js";
+import { balert } from "../js/dialog.mjs";
 import { browser } from '../js/browser.mjs';
 import { getQueryParam } from "../js/util.js";
 
 let skillRunCache = []; // All audit records; the toolbar filters this list
+let lastRenderedRuns = []; // The filtered/unfiltered list currently on screen
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Breadcrumb link back to the chat page (keeps the chat scenario id).
@@ -17,6 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await clearSkillRuns();
     renderSkillRuns();
   });
+  document.getElementById('b_copy_runs')?.addEventListener('click', (e) => copyAllRuns(e.currentTarget));
   // Filters apply live (no "apply" button): source, status, Skill and free text.
   ['runFilterOrigin', 'runFilterStatus', 'runFilterSkill'].forEach((id) => {
     document.getElementById(id)?.addEventListener('change', renderRunList);
@@ -55,6 +58,80 @@ function runActionLabel(entry = {}) {
     view_failed: 'skillRunViewFailed'
   }[action];
   return (key && browser.i18n.getMessage(key)) || action || 'unknown';
+}
+
+/**
+ * Plain-text version of one audit record, for pasting into a bug report or an
+ * issue. Mirrors what the list shows (badge, who/when, every step and error).
+ * @param {Object} run - One record from loadSkillRuns()
+ * @returns {string} Multi-line text
+ */
+function formatRunText(run = {}) {
+  const origin = run.origin || 'model';
+  const badge = run.status === 'failed' ? '⚠️' : run.status === 'aborted' ? '⏹️'
+    : origin === 'model' ? '✅' : origin === 'app' ? '🧩' : '🖐️';
+  const when = new Date(run.time).toLocaleString();
+  const label = origin === 'model'
+    ? (run.skillName || browser.i18n.getMessage('skillRunNoSkill') || 'No Skill')
+    : `${browser.i18n.getMessage(ORIGIN_LABELS[origin] || 'skillRunPage') || origin} · ${runActionLabel(run)}`;
+  let head = `${badge} ${label} · ${when}`;
+  if (origin === 'model' || origin === 'app') head += ` · ${((run.duration || 0) / 1000).toFixed(1)}s`;
+  if (run.model) head += ` · ${run.model}`;
+  if (run.status) head += ` · ${run.status}`;
+
+  const lines = [head];
+  const steps = Array.isArray(run.steps) ? run.steps : [];
+  if (!steps.length) {
+    lines.push(`  ${browser.i18n.getMessage('skillRunNoSteps') || 'No tool was called.'}`);
+  }
+  steps.forEach((s) => {
+    const ms = typeof s.ms === 'number' ? ` (${(s.ms / 1000).toFixed(1)}s)` : '';
+    lines.push(`  ${s.ok ? '✓' : (s.denied ? '🚫' : '✗')} ${runActionLabel({ action: s.tool, count: s.count })}${ms}${s.argsPreview ? ` ${s.argsPreview}` : ''}`);
+    if (!s.ok && s.error) lines.push(`      ${s.error}`);
+  });
+  return lines.join('\n');
+}
+
+/**
+ * Copy text to the clipboard and flash the button label. The page is an
+ * extension page opened by a click, so it carries the user gesture clipboard
+ * access needs.
+ * @param {string} text - Text to copy
+ * @param {HTMLElement|null} btn - Button to flash
+ * @param {string} restoreLabel - Label to restore afterwards
+ * @returns {Promise<void>}
+ */
+async function copyText(text, btn, restoreLabel) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      btn.textContent = browser.i18n.getMessage('copied') || 'Copied';
+      setTimeout(() => { btn.textContent = restoreLabel; }, 1500);
+    }
+  } catch (e) {
+    balert((browser.i18n.getMessage('replicationFailed') || 'Copy failed') + ': ' + (e?.message || e));
+  }
+}
+
+/**
+ * Copy every run currently shown (i.e. after filters), newest first — the same
+ * order the list renders. Copying what the user sees is less surprising than
+ * silently including filtered-out records.
+ * @param {HTMLElement|null} btn - The copy-all button
+ * @returns {Promise<void>}
+ */
+async function copyAllRuns(btn) {
+  const restore = browser.i18n.getMessage('skillRunCopyAll') || 'Copy all';
+  if (!lastRenderedRuns.length) {
+    balert(browser.i18n.getMessage('skillRunsEmpty') || 'No runs recorded yet.');
+    return;
+  }
+  const countTpl = browser.i18n.getMessage('skillRunFilterCount') || '{shown} / {total}';
+  const header = countTpl
+    .replace('{shown}', String(lastRenderedRuns.length))
+    .replace('{total}', String(skillRunCache.length));
+  const text = `${header}\n\n` + lastRenderedRuns.map(formatRunText).join('\n\n');
+  await copyText(text, btn, restore);
 }
 
 /**
@@ -138,6 +215,7 @@ function renderRunList() {
   const count = document.getElementById('runFilterCount');
 
   if (!skillRunCache.length) {
+    lastRenderedRuns = [];
     // Resolve the text directly (not through the `.i18n` class): this element is
     // created after the one-time i18n() pass, so a raw key would leak through.
     container.textContent = '';
@@ -157,6 +235,7 @@ function renderRunList() {
 
   container.innerHTML = '';
   if (!runs.length) {
+    lastRenderedRuns = [];
     const none = document.createElement('div');
     none.className = 'text-muted small';
     none.textContent = browser.i18n.getMessage('skillRunsNoMatch') || 'No record matches the filter.';
@@ -164,8 +243,11 @@ function renderRunList() {
     return;
   }
 
-  // Newest first.
-  runs.slice().reverse().forEach((run) => {
+  // Newest first. Keep the same order for the copy-all action: what is shown is
+  // what gets copied.
+  const ordered = runs.slice().reverse();
+  lastRenderedRuns = ordered;
+  ordered.forEach((run) => {
     const origin = run.origin || 'model';
     const item = document.createElement('div');
     item.className = 'skill-run'
@@ -182,9 +264,25 @@ function renderRunList() {
     const label = origin === 'model'
       ? (run.skillName || browser.i18n.getMessage('skillRunNoSkill') || 'No Skill')
       : `${browser.i18n.getMessage(ORIGIN_LABELS[origin] || 'skillRunPage') || origin} · ${runActionLabel(run)}`;
-    head.textContent = `${badge} ${label} · ${when}`;
-    if (origin === 'model' || origin === 'app') head.textContent += ` · ${(run.duration / 1000).toFixed(1)}s`;
-    if (run.model) head.textContent += ` · ${run.model}`;
+    let headText = `${badge} ${label} · ${when}`;
+    if (origin === 'model' || origin === 'app') headText += ` · ${((run.duration || 0) / 1000).toFixed(1)}s`;
+    if (run.model) headText += ` · ${run.model}`;
+
+    const headLabel = document.createElement('span');
+    headLabel.className = 'skill-run-head-text';
+    headLabel.textContent = headText;
+    head.appendChild(headLabel);
+
+    // Copy this record as plain text (bug reports / issue comments).
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn btn-sm btn-link skill-run-copy';
+    copyBtn.textContent = browser.i18n.getMessage('copy') || 'Copy';
+    copyBtn.title = browser.i18n.getMessage('copy') || 'Copy';
+    copyBtn.addEventListener('click', () => {
+      copyText(formatRunText(run), copyBtn, browser.i18n.getMessage('copy') || 'Copy');
+    });
+    head.appendChild(copyBtn);
     item.appendChild(head);
 
     const steps = document.createElement('ul');
