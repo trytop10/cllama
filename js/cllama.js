@@ -793,6 +793,8 @@ export async function chat(historyMessages, options) {
   let nativeTools = [];
   // Declare tools natively when the service actually supports them:
   // - Ollama: only when the model advertises the `tools` capability (probe).
+  // - Anthropic: the Messages API always supports tool use, and the request is
+  //   built by our own client, so there is no gateway to reject the field.
   // - OpenAI-compatible endpoints: only when the provider entry explicitly says
   //   it supports tools (`supportsTools`, ticked in the API provider editor).
   //   The field is opt-in precisely because some gateways reject an unknown
@@ -800,8 +802,11 @@ export async function chat(historyMessages, options) {
   //   far more reliable than the textual <tool_call> protocol.
   // Everything else keeps the text protocol (plus opportunistic native calls).
   if (skillHasTools || autoSkills) {
+    const serviceKey = String(turnConfig.service || '').toLowerCase();
     if (turnConfig.service === 'ollama' && typeof clientService.hasNativeTools === 'function') {
       useNativeTools = await clientService.hasNativeTools(requestModel);
+    } else if (serviceKey === 'anthropic' || serviceKey === 'claude') {
+      useNativeTools = true;
     } else if (turnConfig.supportsTools === true) {
       useNativeTools = true;
     }
@@ -1037,7 +1042,8 @@ export async function chat(historyMessages, options) {
     if (options.stop()) break;
 
     // Native function-calling path (Ollama models with tools capability,
-    // OpenAI-compatible entries with supportsTools, and Gemini).
+    // OpenAI-compatible entries with supportsTools, Gemini, and Anthropic —
+    // which always supports tool use).
     if (useNativeTools && lastToolCalls && lastToolCalls.length && step < maxToolIterations) {
       const results = [];
       for (const tc of lastToolCalls) {
@@ -1681,6 +1687,31 @@ export function saveSkills(skills) {
   });
 }
 
+/**
+ * Whether an artifact is shipped by the extension rather than created by the
+ * user. Built-ins keep their stable ids while their content may be edited, so
+ * id/flag checks are intentional here — names are not stable.
+ * @param {'skill'|'scenario'|'recipe'|'mcp'} kind
+ * @param {Object} entry
+ * @returns {boolean}
+ */
+export function isBuiltinArtifact(kind, entry) {
+  if (!entry) return false;
+  if (entry.builtin === true) return true;
+  switch (kind) {
+    case 'skill':
+      return SKILL_DEFAULTS.some((d) => String(d.id) === String(entry.id));
+    case 'scenario':
+      return String(entry.id) === '1';
+    case 'recipe':
+      return String(entry.id) === '1' || String(entry.id) === '2';
+    case 'mcp':
+      return false;
+    default:
+      return false;
+  }
+}
+
 // Browser storage keys
 export const DB_KEY = {
   base: "base",
@@ -1692,11 +1723,15 @@ export const DB_KEY = {
   apiConfig: "apiConfig",
   fishIconActive: "fishIconActive",
   pendingInsight: "pendingInsight",
+  pendingScenarioImport: "pendingScenarioImport",
   skillList: "skillList",
   skillDefaultRemoved: "skillDefaultRemoved",
   pendingArtifact: "pendingArtifact",
   pendingChoice: "pendingChoice",
   mcpServers: "mcpServers",
+  // Bearer token generated on the website account page. Sent only to that
+  // site's /api/v1/share endpoint; never included in normal exports.
+  siteShareToken: "siteShareToken",
   // Whether MCP App views are rendered as soon as a tool produces one (true,
   // the default) or kept behind a per-view "render" button (see §7.13).
   mcpAppAutoRender: "mcpAppAutoRender",

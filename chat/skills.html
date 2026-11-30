@@ -21,7 +21,19 @@
     <div class="alert alert-info small mb-3 i18n">skillHelp</div>
     <div class="d-flex justify-content-between align-items-center mb-3">
       <h5 class="i18n mb-0">skillList</h5>
-      <button id="b_add_skill" class="btn btn-primary i18n">addSkill</button>
+      <div class="d-flex gap-2">
+        <button id="b_import_skill" class="btn btn-sm btn-outline-primary icon-btn share-btn i18n" type="button"
+                i18n="title" title="importSkillFromWebsite">⤵
+          <span class="visually-hidden i18n">importSkillFromWebsite</span>
+        </button>
+        <button id="b_add_skill" class="btn btn-sm btn-outline-primary icon-btn i18n" type="button"
+                i18n="title" title="addSkill">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden i18n">addSkill</span>
+        </button>
+      </div>
     </div>
     <div id="skillListContainer" class="mb-4"></div>
 
@@ -40,7 +52,18 @@
 
     <div class="d-flex justify-content-between align-items-center mb-2 mt-4">
       <h5 class="i18n mb-0">mcpServers</h5>
-      <button id="b_add_mcp" class="btn btn-sm btn-compact btn-outline-primary i18n">addMcpServer</button>
+      <div class="d-flex gap-2">
+        <button id="b_import_mcp" class="btn btn-sm btn-compact btn-outline-primary icon-btn share-btn i18n" type="button"
+                i18n="title" title="importMcpFromWebsite">⤵<span class="visually-hidden i18n">importMcpFromWebsite</span>
+        </button>
+        <button id="b_add_mcp" class="btn btn-sm btn-compact btn-outline-primary icon-btn i18n" type="button"
+                i18n="title" title="addMcpServer">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="visually-hidden i18n">addMcpServer</span>
+        </button>
+      </div>
     </div>
     <div id="mcpServersContainer" class="mb-2"></div>
     <div class="text-muted small mt-1 i18n">mcpServersHint</div>

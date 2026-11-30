@@ -48,12 +48,17 @@ const translate = (key) => ({
 
 check('provider keys keep the historic routing values', () => {
   const services = PROVIDER_TYPES.map((item) => item.service);
-  assert.deepEqual(services, ['ollama', 'OpenAI', 'OpenRouter', 'Google', 'DeepSeek', 'Qwen', 'ZhiPu', 'Other']);
+  assert.deepEqual(services, ['ollama', 'OpenAI', 'OpenRouter', 'Google', 'Anthropic', 'DeepSeek', 'Qwen', 'ZhiPu', 'Other']);
   // "Other" is stored as-is; only the label is friendlier.
   assert.equal(PROVIDER_TYPES.find((item) => item.service === 'Other').labelKey, 'apiProviderCompatible');
   // OpenRouter has a dedicated Images API, separate from its chat endpoint.
   assert.equal(PROVIDER_TYPES.find((item) => item.service === 'OpenRouter').imageDefaultUrl,
     'https://openrouter.ai/api/v1/images');
+  // Anthropic uses its own protocol and the Messages API endpoint.
+  const anthropic = PROVIDER_TYPES.find((item) => item.service === 'Anthropic');
+  assert.equal(anthropic.protocol, 'anthropic');
+  assert.equal(anthropic.defaultUrl, 'https://api.anthropic.com/v1/messages');
+  assert.equal(anthropic.labelKey, 'apiProviderAnthropic');
 });
 
 check('model kinds cover text, decision, image and video generation', () => {
@@ -69,8 +74,10 @@ check('labels are localised and unknown providers fall back to their key', () =>
 
 check('unknown legacy providers keep their editing defaults', () => {
   assert.equal(getProviderMeta('Test').protocol, 'gemini');
-  assert.equal(getProviderMeta('Claude').protocol, 'openai');
+  assert.equal(getProviderMeta('Claude').protocol, 'anthropic');
+  assert.equal(getProviderMeta('Anthropic').protocol, 'anthropic');
   assert.equal(getProviderMeta('ollama').protocol, 'ollama');
+  assert.equal(getProviderMeta('Mystery').protocol, 'openai');
 });
 
 check('model type labels cover all current kinds and legacy values map to text', () => {
@@ -365,6 +372,17 @@ check('a per-turn data source decides message format and tool support', () => {
   assert.match(source, /turnConfig\.service === 'ollama'[\s\S]{0,400}turnConfig\.supportsTools === true/);
   // Tool results answer a specific call; OpenAI-compatible endpoints require it.
   assert.match(source, /tool_call_id = r\.tool_call_id;/);
+});
+
+check('Anthropic is routed to its own client before the OpenAI fallback', () => {
+  const source = readFileSync(new URL('../js/client/client.mjs', import.meta.url), 'utf8');
+  assert.match(source, /import \{ AnthropicClient \} from '\.\/anthropic-client\.mjs';/);
+  assert.match(source, /serviceKey === 'anthropic' \|\| serviceKey === 'claude'/);
+  // The Anthropic branch must precede the generic `/chat/completions` rewrite.
+  assert.ok(source.indexOf('new AnthropicClient(') < source.indexOf('endpoint.endsWith("chat/completions")'));
+  const chat = readFileSync(new URL('../js/cllama.js', import.meta.url), 'utf8');
+  // Anthropic always declares native tools: the Messages API supports them.
+  assert.match(chat, /serviceKey === 'anthropic' \|\| serviceKey === 'claude'[\s\S]{0,80}useNativeTools = true;/);
 });
 
 console.log(`\n${passed} checks passed.`);

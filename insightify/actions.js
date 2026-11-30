@@ -1,6 +1,10 @@
-import { i18n, DB_KEY } from '../js/cllama.js';
-import { browser, isFirefox } from '../js/browser.mjs';
+import { i18n, DB_KEY, isBuiltinArtifact } from '../js/cllama.js';
+import { browser } from '../js/browser.mjs';
 import { escapeHtml, getLanguageCode, replaceElementContent } from '../js/util.js';
+import { buildRecipeItem, shareLocale } from '../js/share-export.mjs';
+import { shareArtifact } from '../js/share-action.mjs';
+import { siteKindUrl } from '../js/site-config.mjs';
+import { registerImportPreview } from '../js/import-preview.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -97,8 +101,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h5 class="card-title">${item.name}</h5>
               <div class="btn-group flex-shrink-0">
-                <button class="btn btn-sm btn-outline-secondary" data-action="delete">✘</button>
+                <button class="btn btn-sm btn-outline-secondary share-btn${isBuiltinArtifact('recipe', item) ? ' d-none' : ''}" type="button" data-action="share" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>
                 <button class="btn btn-sm btn-outline-secondary" data-action="edit">✍</button>
+                <button class="btn btn-sm btn-outline-secondary" data-action="delete">✘</button>
               </div>
             </div>
             <div class="card-text card-cust-height text-muted markdown-body">${escapeHtml(item.prompt)}</div>
@@ -119,12 +124,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const buttons = element.getElementsByTagName('button');
     
-    // Delete button
-    buttons[0].addEventListener('click', () => handleDeleteAction(item.id));
-    
-    // Edit button
-    buttons[1].addEventListener('click', () => handleEditAction(item));
+    // Share button
+    buttons[0].addEventListener('click', () => {
+      const locale = shareLocale(getLanguageCode());
+      shareArtifact(buildRecipeItem(item, locale), { kind: 'recipe', entry: item, locale });
+    });
 
+    // Edit button
+    buttons[1].addEventListener('click', () => handleEditAction(item));    
+
+    // Delete button
+    buttons[2].addEventListener('click', () => handleDeleteAction(item.id));
+    
     configList.appendChild(element);
   }
 
@@ -167,16 +178,21 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   function setupImportButton() {
     const importButton = document.getElementById('b_import');
-    const importURL = `https://fxdq.net/${getLanguageCode()}/insight.html`;
+    const importURL = siteKindUrl('recipe', shareLocale(getLanguageCode()));
 
-    if (isFirefox) {
-      importButton.setAttribute('href', importURL);
-    } else {
-      importButton.addEventListener('click', (e) => {
-        browser.tabs.create({ url: importURL });
-        e.preventDefault();
-      });
-    }
+    importButton.setAttribute('href', importURL);
+    importButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      try {
+        browser.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          const tabId = tabs?.[0]?.id;
+          if (tabId) browser.tabs.update(tabId, { url: importURL });
+          else browser.tabs.create({ url: importURL });
+        });
+      } catch (_) {
+        try { browser.tabs.create({ url: importURL }); } catch (__) { /* ignore */ }
+      }
+    });
   }
 
   /**
@@ -217,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Initialize
+  registerImportPreview(['recipe']);
   setupImportButton();
   loadConfigurations();
   i18n();

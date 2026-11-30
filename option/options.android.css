@@ -34,7 +34,7 @@ input, select {
 }
 
 button.btn-primary, a.btn-primary {
-    width: 100%; /* Full width buttons */
+   /* width: 100%;  Full width buttons */
     font-size: 1rem; /* Larger font size */
     font-weight: 500;
 }

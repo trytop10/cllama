@@ -68,3 +68,14 @@
 .file-link{
     text-decoration: none;
 }
+
+.share-btn{
+    font-variant-emoji: text;
+}
+.skill-share-btn{
+    font-variant-emoji: text;
+}
+
+.mcp-share-btn {
+    font-variant-emoji: text;
+}

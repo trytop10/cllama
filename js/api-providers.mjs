@@ -45,6 +45,12 @@ export const PROVIDER_TYPES = [
     protocol: 'gemini'
   },
   {
+    service: 'Anthropic',
+    labelKey: 'apiProviderAnthropic',
+    defaultUrl: 'https://api.anthropic.com/v1/messages',
+    protocol: 'anthropic'
+  },
+  {
     service: 'DeepSeek',
     labelKey: 'apiProviderDeepSeek',
     defaultUrl: 'https://api.deepseek.com/chat/completions',
@@ -258,7 +264,14 @@ export function getProviderMeta(service) {
     imageProtocol: '',
     protocol: service === 'ollama'
       ? 'ollama'
-      : ((service === 'Google' || service === 'Test') ? 'gemini' : 'openai')
+      : (() => {
+        // Legacy keys restored from old backups: "Test"/"Google" are Gemini,
+        // "Claude" is the pre-rename Anthropic key.
+        const key = String(service || '').toLowerCase();
+        if (key === 'google' || key === 'test') return 'gemini';
+        if (key === 'anthropic' || key === 'claude') return 'anthropic';
+        return 'openai';
+      })()
   };
 }
 

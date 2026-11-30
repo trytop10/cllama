@@ -1,10 +1,14 @@
-import { i18n, loadSkills, saveSkills, getRuntimeConfig, loadMcpAppAutoRender, setMcpAppAutoRender, loadMcpAppDebug, setMcpAppDebug, loadToolMaxIterations, setToolMaxIterations } from "../js/cllama.js";
+import { i18n, loadSkills, saveSkills, getRuntimeConfig, loadMcpAppAutoRender, setMcpAppAutoRender, loadMcpAppDebug, setMcpAppDebug, loadToolMaxIterations, setToolMaxIterations, isBuiltinArtifact } from "../js/cllama.js";
 import { providerLabel, apiEntryId, apiEntryDisplay, resolveApiEntry } from "../js/api-providers.mjs";
 import { listTools } from "../js/skill-tools.mjs";
 import { loadMcpServers, saveMcpServers, listMcpTools, initMcpTools } from "../js/mcp.mjs";
 import { balert } from "../js/dialog.mjs";
 import { browser } from '../js/browser.mjs';
-import { escapeHtml, getQueryParam } from "../js/util.js";
+import { escapeHtml, getQueryParam, getLanguageCode } from "../js/util.js";
+import { buildSkillItem, buildMcpItem, shareLocale } from "../js/share-export.mjs";
+import { shareArtifact } from "../js/share-action.mjs";
+import { siteKindUrl } from "../js/site-config.mjs";
+import { registerImportPreview } from "../js/import-preview.mjs";
 
 let skillConfigurations = [];
 let skillModal = null;
@@ -27,11 +31,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Skill management events
   document.getElementById('b_add_skill').addEventListener('click', showAddSkillForm);
+  document.getElementById('b_import_skill').addEventListener('click', () => openWebsiteList('skill'));
   document.getElementById('b_add_tool').addEventListener('click', appendToolRow);
   document.getElementById('b_save_skill').addEventListener('click', saveSkillFromForm);
 
   // MCP server management events
   document.getElementById('b_add_mcp').addEventListener('click', showAddMcpForm);
+  document.getElementById('b_import_mcp').addEventListener('click', () => openWebsiteList('mcp'));
   document.getElementById('b_save_mcp').addEventListener('click', saveMcpFromForm);
   document.getElementById('b_test_mcp').addEventListener('click', testMcpFromForm);
   document.getElementById('b_copy_mcp_tools').addEventListener('click', copyMcpToolsReport);
@@ -81,6 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     browser.tabs.create({ url: browser.runtime.getURL('viewer/mcp-app-debug.html') });
   });
   await initSkillList();
+  registerImportPreview(['skill', 'mcp']);
   i18n();
 });
 
@@ -106,6 +113,25 @@ async function buildServiceOptions() {
       || `${providerLabel(d.service, (key) => browser.i18n.getMessage(key)) || d.service} (${d.modelName || d.service})`;
     select.appendChild(opt);
   });
+}
+
+/**
+ * Open the website's skill or MCP list in the current tab. Keeping the same
+ * tab means an open side panel stays attached and does not look "closed".
+ * @param {string} kind - skill | mcp
+ */
+function openWebsiteList(kind) {
+  const locale = shareLocale(getLanguageCode());
+  const url = siteKindUrl(kind, locale);
+  try {
+    browser.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      const tabId = tabs?.[0]?.id;
+      if (tabId) browser.tabs.update(tabId, { url });
+      else browser.tabs.create({ url });
+    });
+  } catch (_) {
+    try { browser.tabs.create({ url }); } catch (__) { /* ignore */ }
+  }
 }
 
 /**
@@ -148,11 +174,22 @@ function renderSkillList() {
         ${Array.isArray(s.tools) && s.tools.length ? `<div class="text-muted small">🧰 ${s.tools.filter(t => !t.blocked && !(typeof t === 'string' && t.startsWith('!'))).map(t => t.name || t).join(', ')}${s.tools.some(t => t.blocked || (typeof t === 'string' && t.startsWith('!'))) ? ` <span class="text-danger">🚫 ${s.tools.filter(t => t.blocked || (typeof t === 'string' && t.startsWith('!'))).map(t => (t.name || t).replace(/^!/, '')).join(', ')}</span>` : ''}</div>` : ''}
       </div>
       <div class="btn-group ms-2 flex-shrink-0">
+        ${isBuiltinArtifact('skill', s) ? '' : `<button type="button" class="btn btn-sm btn-outline-secondary skill-share-btn" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
         <button type="button" class="btn btn-sm btn-outline-secondary skill-edit-btn" title="${browser.i18n.getMessage("editSkill")}">✍</button>
         <button type="button" class="btn btn-sm btn-outline-secondary skill-delete-btn" title="${browser.i18n.getMessage("deleteSkill")}">✘</button>
       </div>
     </div>
   `).join('');
+
+  container.querySelectorAll('.skill-share-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const index = parseInt(btn.closest('[data-index]').dataset.index, 10);
+      const entry = skillConfigurations[index];
+      shareArtifact(buildSkillItem(entry, shareLocale(getLanguageCode())), {
+        kind: 'skill', entry, locale: shareLocale(getLanguageCode())
+      });
+    });
+  });
 
   container.querySelectorAll('.skill-edit-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -713,12 +750,23 @@ function renderMcpServers() {
         <div class="text-muted small">${s.url}</div>
       </div>
       <div class="btn-group ms-2 flex-shrink-0">
+        ${s.builtin === true ? '' : `<button type="button" class="btn btn-sm btn-outline-secondary mcp-share-btn" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
         <button type="button" class="btn btn-sm btn-outline-secondary mcp-test-btn" title="${browser.i18n.getMessage("mcpTestBtn")}">🔌</button>
         <button type="button" class="btn btn-sm btn-outline-secondary mcp-edit-btn" title="${browser.i18n.getMessage("editSkill")}">✍</button>
         <button type="button" class="btn btn-sm btn-outline-secondary mcp-delete-btn" title="${browser.i18n.getMessage("deleteSkill")}">✘</button>
       </div>
     </div>
   `).join('');
+
+  container.querySelectorAll('.mcp-share-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const index = parseInt(btn.closest('[data-mcp-index]').dataset.mcpIndex, 10);
+      const entry = mcpConfigurations[index];
+      shareArtifact(buildMcpItem(entry, shareLocale(getLanguageCode())), {
+        kind: 'mcp', entry, locale: shareLocale(getLanguageCode())
+      });
+    });
+  });
 
   container.querySelectorAll('.mcp-test-btn').forEach(btn => {
     btn.addEventListener('click', async () => {

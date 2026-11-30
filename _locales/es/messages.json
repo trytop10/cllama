@@ -1063,6 +1063,9 @@
     "apiProviderGoogle": {
         "message": "Google Gemini"
     },
+    "apiProviderAnthropic": {
+        "message": "Anthropic Claude"
+    },
     "apiProviderDeepSeek": {
         "message": "DeepSeek"
     },
@@ -1251,5 +1254,170 @@
     },
     "toolMaxIterationsHint": {
         "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+    },
+    "shareImportTitle": {
+        "message": "Import content from website"
+    },
+    "shareImportSource": {
+        "message": "Source"
+    },
+    "shareImportConflict": {
+        "message": "An item with this name already exists"
+    },
+    "shareImportOverwrite": {
+        "message": "Overwrite the existing item"
+    },
+    "shareImportName": {
+        "message": "Name"
+    },
+    "shareImportPrompt": {
+        "message": "Prompt"
+    },
+    "shareImportSample": {
+        "message": "Opening example"
+    },
+    "shareImportCancel": {
+        "message": "Cancel"
+    },
+    "shareImportConfirm": {
+        "message": "Import"
+    },
+    "shareImportFail": {
+        "message": "Import failed"
+    },
+    "shareImportPanelTitle": {
+        "message": "Import content"
+    },
+    "shareImportSuccess": {
+        "message": "Imported"
+    },
+    "shareImportCanceled": {
+        "message": "Import cancelled"
+    },
+    "shareImportOpenManager": {
+        "message": "Open manager"
+    },
+    "shareImportNoPending": {
+        "message": "No pending import"
+    },
+    "shareImportKind": {
+        "message": "Type"
+    },
+    "shareImportDescription": {
+        "message": "Description"
+    },
+    "shareImportUrl": {
+        "message": "URL"
+    },
+    "shareImportSuccessGeneric": {
+        "message": "Imported"
+    },
+    "shareToWebsite": {
+        "message": "Share to website"
+    },
+    "importSkillFromWebsite": {
+        "message": "Import skill from website"
+    },
+    "importMcpFromWebsite": {
+        "message": "Import MCP from website"
+    },
+    "siteShareTab": {
+        "message": "Website sharing"
+    },
+    "siteShareTitle": {
+        "message": "Website sharing"
+    },
+    "siteShareDesc": {
+        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+    },
+    "siteShareTokenLabel": {
+        "message": "Share token"
+    },
+    "siteShareNotConfigured": {
+        "message": "No share token configured."
+    },
+    "siteShareConfigured": {
+        "message": "Configured:"
+    },
+    "siteShareTest": {
+        "message": "Test connection"
+    },
+    "siteShareClear": {
+        "message": "Clear token"
+    },
+    "siteShareHowTo": {
+        "message": "Generate a token on your website account page, then paste it here and save."
+    },
+    "siteShareOpenAccount": {
+        "message": "Open website account"
+    },
+    "siteShareTokenRequired": {
+        "message": "Paste a share token first."
+    },
+    "siteShareTestOk": {
+        "message": "Token is valid."
+    },
+    "siteShareTokenInvalid": {
+        "message": "Token is invalid or has been revoked."
+    },
+    "siteShareNetworkError": {
+        "message": "Could not reach the website."
+    },
+    "siteShareClearConfirm": {
+        "message": "Remove the stored share token?"
+    },
+    "shareNoTokenTitle": {
+        "message": "Share token required"
+    },
+    "shareNoTokenMessage": {
+        "message": "Generate a token on your website account page, then paste it into cllama settings."
+    },
+    "shareOpenSettings": {
+        "message": "Open settings"
+    },
+    "shareOpenTokenPage": {
+        "message": "Open website account"
+    },
+    "shareTokenInvalidTitle": {
+        "message": "Share token is invalid"
+    },
+    "shareTokenInvalidMessage": {
+        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+    },
+    "shareSuccessTitle": {
+        "message": "Shared successfully"
+    },
+    "shareSuccessMessage": {
+        "message": "Published to the content library."
+    },
+    "shareItemTitle": {
+        "message": "Item"
+    },
+    "shareViewDetails": {
+        "message": "View details"
+    },
+    "shareValidationTitle": {
+        "message": "Content cannot be shared"
+    },
+    "shareValidationMessage": {
+        "message": "Fix the fields below and share again."
+    },
+    "shareConflictTitle": {
+        "message": "Content already exists"
+    },
+    "shareConflictMessage": {
+        "message": "An item with the same slug already exists."
+    },
+    "shareFailedTitle": {
+        "message": "Sharing failed"
+    },
+    "shareNetworkMessage": {
+        "message": "Could not reach the website. Check your connection and try again."
+    },
+    "retry": {
+        "message": "Retry"
+    },
+    "siteShareSite": {
+        "message": "Website"
     }
 }

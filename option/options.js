@@ -3,6 +3,8 @@ import { getService, getImageServiceInstance } from "../js/client/client.mjs";
 import { balert, confirm } from "../js/dialog.mjs";
 import { browser } from '../js/browser.mjs';
 import { escapeHtml, exportFile, formatBytes, getStorageUsage } from "../js/util.js";
+import { SITE_BASE, siteUrl } from "../js/site-config.mjs";
+import { loadShareToken, saveShareToken, clearShareToken, testShareToken, maskShareToken } from "../js/share-api.mjs";
 import {
   PROVIDER_TYPES,
   MODEL_TYPES,
@@ -45,8 +47,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   await initPage();  // Initialize the page
+  await initShareSettings();
   bindEventListeners(); // Bind event listeners
   i18n(); // Initialize i18n for the page
+  if (location.hash === '#share') {
+    const tab = document.getElementById('share-tab');
+    if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
+    document.getElementById('siteShareToken')?.focus();
+  }
 });
 
 /**
@@ -844,7 +852,84 @@ function togglePasswordVisibility() {
 /**
  * Binds all event listeners to the DOM elements.
  */
+/** Locale used by the website for the account/token page. */
+function websiteLocale() {
+  const raw = String(browser.i18n.getUILanguage() || 'en').replace('-', '_');
+  const supported = {
+    zh_CN: 'zh_CN', zh_TW: 'zh_TW', zh_Hant: 'zh_TW', de: 'de', es: 'es', fr: 'fr',
+    id: 'id', ja: 'ja', ko: 'ko', pt_BR: 'pt_BR', pt_PT: 'pt_PT', ru: 'ru',
+    th: 'th', tr: 'tr', vi: 'vi', en: 'en'
+  };
+  if (supported[raw]) return supported[raw];
+  const short = raw.split('_')[0];
+  return supported[short] || 'en';
+}
+
+async function initShareSettings() {
+  const base = document.getElementById('siteShareBase');
+  if (base) base.textContent = SITE_BASE;
+  const link = document.getElementById('a_open_share_account');
+  if (link) {
+    link.href = siteUrl(websiteLocale(), 'account');
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await browser.tabs.create({ url: link.href }); } catch (_) { /* ignore */ }
+    });
+  }
+  await renderShareTokenStatus();
+}
+
+async function renderShareTokenStatus() {
+  const status = document.getElementById('siteShareStatus');
+  const input = document.getElementById('siteShareToken');
+  const token = await loadShareToken();
+  if (status) {
+    status.textContent = token
+      ? `${browser.i18n.getMessage('siteShareConfigured') || 'Configured'} ${maskShareToken(token)}`
+      : (browser.i18n.getMessage('siteShareNotConfigured') || 'No share token configured.');
+  }
+  if (input) input.placeholder = token ? maskShareToken(token) : 'clm_...';
+}
+
+async function saveShareTokenFromInput() {
+  const input = document.getElementById('siteShareToken');
+  const token = String(input?.value || '').trim();
+  if (!token) {
+    balert(browser.i18n.getMessage('siteShareTokenRequired') || 'Paste a share token first.');
+    input?.focus();
+    return;
+  }
+  await saveShareToken(token);
+  if (input) input.value = '';
+  await renderShareTokenStatus();
+}
+
+async function testShareTokenFromInput() {
+  const input = document.getElementById('siteShareToken');
+  const typed = String(input?.value || '').trim();
+  const result = await testShareToken(typed || undefined);
+  if (result.ok) {
+    const name = result.data?.user?.name || '';
+    balert(`${browser.i18n.getMessage('siteShareTestOk') || 'Token is valid.'}${name ? `\n${name}` : ''}`);
+    return;
+  }
+  const message = result.code === 'E_TOKEN_INVALID' || result.code === 'E_TOKEN_MISSING'
+    ? (browser.i18n.getMessage('siteShareTokenInvalid') || 'Token is invalid or revoked.')
+    : (result.message || browser.i18n.getMessage('siteShareNetworkError') || 'Could not reach the website.');
+  balert(message);
+}
+
 function bindEventListeners() {
+  // Website sharing token (used by direct extension -> site publishing).
+  document.getElementById('b_save_share_token')?.addEventListener('click', saveShareTokenFromInput);
+  document.getElementById('b_test_share_token')?.addEventListener('click', testShareTokenFromInput);
+  document.getElementById('b_clear_share_token')?.addEventListener('click', async () => {
+    if (!(await confirm(browser.i18n.getMessage('siteShareClearConfirm') || 'Remove the stored share token?'))) return;
+    await clearShareToken();
+    document.getElementById('siteShareToken').value = '';
+    await renderShareTokenStatus();
+  });
+
   // Provider list: add + dialog actions
   document.getElementById('b_add_api').addEventListener('click', () => openProviderModal(null));
   document.getElementById('apiProviderForm').addEventListener('submit', saveProvider);

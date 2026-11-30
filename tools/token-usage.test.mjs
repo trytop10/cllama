@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 const {
   formatCount, formatUsage, hasUsage, makeEstimatedUsage, mergeUsage,
-  normalizeGeminiUsage, normalizeOllamaUsage, normalizeOpenAIUsage
+  normalizeAnthropicUsage, normalizeGeminiUsage, normalizeOllamaUsage, normalizeOpenAIUsage
 } = await import('../js/token-usage.mjs');
 
 let passed = 0;
@@ -132,6 +132,40 @@ check('formatUsage prefixes estimated numbers and adds cached tokens', () => {
 check('formatUsage is empty for no usage', () => {
   assert.equal(formatUsage(null), '');
   assert.equal(formatUsage({ input: 0, output: 0, total: 0 }), '');
+});
+
+// ------------------- Anthropic -------------------
+check('normalizeAnthropicUsage maps input/output and cache counts', () => {
+  const usage = normalizeAnthropicUsage({
+    input_tokens: 100,
+    output_tokens: 25,
+    cache_creation_input_tokens: 10,
+    cache_read_input_tokens: 5
+  });
+  // Cached portions are still input tokens; the cache read is reported separately.
+  assert.deepEqual(usage, { input: 115, output: 25, total: 140, cached: 5, estimated: false });
+});
+
+check('normalizeAnthropicUsage handles partial usage records', () => {
+  assert.deepEqual(normalizeAnthropicUsage({ input_tokens: 10 }), {
+    input: 10, output: 0, total: null, cached: 0, estimated: false
+  });
+  assert.deepEqual(normalizeAnthropicUsage({ output_tokens: 7 }), {
+    input: 0, output: 7, total: null, cached: 0, estimated: false
+  });
+  assert.equal(normalizeAnthropicUsage(null), null);
+  assert.equal(normalizeAnthropicUsage({}), null);
+});
+
+check('Anthropic usage halves merge before normalisation (message_start + message_delta)', () => {
+  // The client overlays message_delta.usage on message_start.usage: the input
+  // count comes from the first event, the final output count from the second.
+  const merged = normalizeAnthropicUsage({
+    input_tokens: 20,
+    output_tokens: 1,
+    ...{ output_tokens: 30 }
+  });
+  assert.deepEqual(merged, { input: 20, output: 30, total: 50, cached: 0, estimated: false });
 });
 
 console.log(`\n${passed} checks passed.`);

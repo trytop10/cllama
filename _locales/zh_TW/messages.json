@@ -1063,6 +1063,9 @@
     "apiProviderGoogle": {
         "message": "Google Gemini"
     },
+    "apiProviderAnthropic": {
+        "message": "Anthropic Claude"
+    },
     "apiProviderDeepSeek": {
         "message": "DeepSeek"
     },
@@ -1251,5 +1254,170 @@
     },
     "toolMaxIterationsHint": {
         "message": "模型連續呼叫工具超過該輪數仍未給出最終回答時，本次回答會以提示結束。預設 6 輪，可設定 1–20；數值越大，反覆呼叫工具時消耗的請求與費用越多。變更對下一則訊息生效。"
+    },
+    "shareImportTitle": {
+        "message": "從網站匯入內容"
+    },
+    "shareImportSource": {
+        "message": "來源"
+    },
+    "shareImportConflict": {
+        "message": "已有同名內容"
+    },
+    "shareImportOverwrite": {
+        "message": "覆蓋已有內容"
+    },
+    "shareImportName": {
+        "message": "名稱"
+    },
+    "shareImportPrompt": {
+        "message": "提示詞"
+    },
+    "shareImportSample": {
+        "message": "開場範例"
+    },
+    "shareImportCancel": {
+        "message": "取消"
+    },
+    "shareImportConfirm": {
+        "message": "匯入"
+    },
+    "shareImportFail": {
+        "message": "匯入失敗"
+    },
+    "shareImportPanelTitle": {
+        "message": "匯入內容"
+    },
+    "shareImportSuccess": {
+        "message": "匯入成功"
+    },
+    "shareImportCanceled": {
+        "message": "已取消匯入"
+    },
+    "shareImportOpenManager": {
+        "message": "開啟管理器"
+    },
+    "shareImportNoPending": {
+        "message": "沒有待匯入的內容"
+    },
+    "shareImportKind": {
+        "message": "類型"
+    },
+    "shareImportDescription": {
+        "message": "描述"
+    },
+    "shareImportUrl": {
+        "message": "URL"
+    },
+    "shareImportSuccessGeneric": {
+        "message": "匯入成功"
+    },
+    "shareToWebsite": {
+        "message": "分享到網站"
+    },
+    "importSkillFromWebsite": {
+        "message": "從網站匯入技能"
+    },
+    "importMcpFromWebsite": {
+        "message": "從網站匯入 MCP"
+    },
+    "siteShareTab": {
+        "message": "網站分享"
+    },
+    "siteShareTitle": {
+        "message": "網站分享"
+    },
+    "siteShareDesc": {
+        "message": "把技能、場景、洞察配方和 MCP 伺服器直接發佈到內容庫。"
+    },
+    "siteShareSite": {
+        "message": "網站位址"
+    },
+    "siteShareTokenLabel": {
+        "message": "分享權杖"
+    },
+    "siteShareNotConfigured": {
+        "message": "尚未設定分享權杖。"
+    },
+    "siteShareConfigured": {
+        "message": "已設定："
+    },
+    "siteShareTest": {
+        "message": "測試連線"
+    },
+    "siteShareClear": {
+        "message": "清除權杖"
+    },
+    "siteShareHowTo": {
+        "message": "請先在網站帳號頁產生權杖，再貼到此處並儲存。"
+    },
+    "siteShareOpenAccount": {
+        "message": "開啟網站帳號頁"
+    },
+    "siteShareTokenRequired": {
+        "message": "請先貼上分享權杖。"
+    },
+    "siteShareTestOk": {
+        "message": "權杖有效。"
+    },
+    "siteShareTokenInvalid": {
+        "message": "權杖無效或已被撤銷。"
+    },
+    "siteShareNetworkError": {
+        "message": "無法連線網站。"
+    },
+    "siteShareClearConfirm": {
+        "message": "確定清除已儲存的分享權杖？"
+    },
+    "shareNoTokenTitle": {
+        "message": "需要先設定分享權杖"
+    },
+    "shareNoTokenMessage": {
+        "message": "請先在網站帳號頁產生權杖，然後貼到 cllama 設定中。"
+    },
+    "shareOpenSettings": {
+        "message": "開啟設定"
+    },
+    "shareOpenTokenPage": {
+        "message": "開啟網站帳號頁"
+    },
+    "shareTokenInvalidTitle": {
+        "message": "分享權杖已失效"
+    },
+    "shareTokenInvalidMessage": {
+        "message": "網站可能已撤銷該權杖。請重新產生，並更新 cllama 設定。"
+    },
+    "shareSuccessTitle": {
+        "message": "分享成功"
+    },
+    "shareSuccessMessage": {
+        "message": "已發佈到內容庫。"
+    },
+    "shareItemTitle": {
+        "message": "內容"
+    },
+    "shareViewDetails": {
+        "message": "檢視詳情"
+    },
+    "shareValidationTitle": {
+        "message": "內容無法分享"
+    },
+    "shareValidationMessage": {
+        "message": "請修改下面的欄位後重試。"
+    },
+    "shareConflictTitle": {
+        "message": "同名內容已存在"
+    },
+    "shareConflictMessage": {
+        "message": "網站已有相同 slug 的內容。"
+    },
+    "shareFailedTitle": {
+        "message": "分享失敗"
+    },
+    "shareNetworkMessage": {
+        "message": "無法連線網站，請檢查網路後重試。"
+    },
+    "retry": {
+        "message": "重試"
     }
 }

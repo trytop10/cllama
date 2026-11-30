@@ -1063,6 +1063,9 @@
     "apiProviderGoogle": {
         "message": "Google Gemini"
     },
+    "apiProviderAnthropic": {
+        "message": "Anthropic Claude"
+    },
     "apiProviderDeepSeek": {
         "message": "DeepSeek"
     },
@@ -1251,5 +1254,170 @@
     },
     "toolMaxIterationsHint": {
         "message": "模型连续调用工具超过该轮数仍不给出最终回答时，本次回答会以提示结束。默认 6 轮，可设置 1–20；数值越大，反复调用工具时消耗的请求与费用越多。改动对下一条消息生效。"
+    },
+    "shareImportTitle": {
+        "message": "从网站导入内容"
+    },
+    "shareImportSource": {
+        "message": "来源"
+    },
+    "shareImportConflict": {
+        "message": "已有同名内容"
+    },
+    "shareImportOverwrite": {
+        "message": "覆盖已有内容"
+    },
+    "shareImportName": {
+        "message": "名称"
+    },
+    "shareImportPrompt": {
+        "message": "提示词"
+    },
+    "shareImportSample": {
+        "message": "开场示例"
+    },
+    "shareImportCancel": {
+        "message": "取消"
+    },
+    "shareImportConfirm": {
+        "message": "导入"
+    },
+    "shareImportFail": {
+        "message": "导入失败"
+    },
+    "shareImportPanelTitle": {
+        "message": "导入内容"
+    },
+    "shareImportSuccess": {
+        "message": "导入成功"
+    },
+    "shareImportCanceled": {
+        "message": "已取消导入"
+    },
+    "shareImportOpenManager": {
+        "message": "打开管理器"
+    },
+    "shareImportNoPending": {
+        "message": "没有待导入的内容"
+    },
+    "shareImportKind": {
+        "message": "类型"
+    },
+    "shareImportDescription": {
+        "message": "描述"
+    },
+    "shareImportUrl": {
+        "message": "URL"
+    },
+    "shareImportSuccessGeneric": {
+        "message": "导入成功"
+    },
+    "shareToWebsite": {
+        "message": "分享到网站"
+    },
+    "importSkillFromWebsite": {
+        "message": "从网站导入技能"
+    },
+    "importMcpFromWebsite": {
+        "message": "从网站导入 MCP"
+    },
+    "siteShareTab": {
+        "message": "网站分享"
+    },
+    "siteShareTitle": {
+        "message": "网站分享"
+    },
+    "siteShareDesc": {
+        "message": "把技能、场景、洞察配方和 MCP 服务器直接发布到内容库。"
+    },
+    "siteShareSite": {
+        "message": "网站地址"
+    },
+    "siteShareTokenLabel": {
+        "message": "分享令牌"
+    },
+    "siteShareNotConfigured": {
+        "message": "尚未配置分享令牌。"
+    },
+    "siteShareConfigured": {
+        "message": "已配置："
+    },
+    "siteShareTest": {
+        "message": "测试连接"
+    },
+    "siteShareClear": {
+        "message": "清除令牌"
+    },
+    "siteShareHowTo": {
+        "message": "请先在网站账号页生成令牌，再粘贴到此处并保存。"
+    },
+    "siteShareOpenAccount": {
+        "message": "打开网站账号页"
+    },
+    "siteShareTokenRequired": {
+        "message": "请先粘贴分享令牌。"
+    },
+    "siteShareTestOk": {
+        "message": "令牌有效。"
+    },
+    "siteShareTokenInvalid": {
+        "message": "令牌无效或已被撤销。"
+    },
+    "siteShareNetworkError": {
+        "message": "无法连接网站。"
+    },
+    "siteShareClearConfirm": {
+        "message": "确定清除已保存的分享令牌？"
+    },
+    "shareNoTokenTitle": {
+        "message": "需要先配置分享令牌"
+    },
+    "shareNoTokenMessage": {
+        "message": "请先在网站账号页生成令牌，然后粘贴到 cllama 设置中。"
+    },
+    "shareOpenSettings": {
+        "message": "打开设置"
+    },
+    "shareOpenTokenPage": {
+        "message": "打开网站账号页"
+    },
+    "shareTokenInvalidTitle": {
+        "message": "分享令牌已失效"
+    },
+    "shareTokenInvalidMessage": {
+        "message": "网站可能已撤销该令牌。请重新生成，并更新 cllama 设置。"
+    },
+    "shareSuccessTitle": {
+        "message": "分享成功"
+    },
+    "shareSuccessMessage": {
+        "message": "已发布到内容库。"
+    },
+    "shareItemTitle": {
+        "message": "内容"
+    },
+    "shareViewDetails": {
+        "message": "查看详情"
+    },
+    "shareValidationTitle": {
+        "message": "内容无法分享"
+    },
+    "shareValidationMessage": {
+        "message": "请修改下面的字段后重试。"
+    },
+    "shareConflictTitle": {
+        "message": "同名内容已存在"
+    },
+    "shareConflictMessage": {
+        "message": "网站已有相同 slug 的内容。"
+    },
+    "shareFailedTitle": {
+        "message": "分享失败"
+    },
+    "shareNetworkMessage": {
+        "message": "无法连接网站，请检查网络后重试。"
+    },
+    "retry": {
+        "message": "重试"
     }
 }

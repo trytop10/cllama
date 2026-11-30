@@ -1,0 +1,163 @@
+// Pure-function tests for the website → extension import bridge.
+// Run: node tools/share-import.test.mjs
+import assert from 'node:assert/strict';
+import {
+  isAllowedOrigin,
+  normalizeShareItem,
+  isOversized,
+  MAX_SHARE_BYTES
+} from '../js/share-import.mjs';
+
+let passed = 0;
+function check(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`ok ${passed} - ${name}`);
+  } catch (err) {
+    console.error(`FAIL - ${name}`);
+    throw err;
+  }
+}
+
+function item(overrides = {}) {
+  return {
+    format: 'cllama.item',
+    formatVersion: 1,
+    kind: 'scenario',
+    slug: 'research-assistant',
+    locale: 'en',
+    version: '1.0.0',
+    title: 'Research assistant',
+    summary: 'A cautious research preset.',
+    payload: {
+      name: 'ResearchAssistant',
+      prompt: 'You are a careful research assistant. Cite every claim.',
+      sample: 'Summarize the pricing changes.'
+    },
+    ...overrides
+  };
+}
+
+check('allows the production site and local development hosts', () => {
+  assert.equal(isAllowedOrigin('https://fxdq.net/zh_CN/scenario/x/'), true);
+  assert.equal(isAllowedOrigin('https://www.fxdq.net/en/scenario/'), true);
+  assert.equal(isAllowedOrigin('http://localhost:8080/zh_CN/'), true);
+  assert.equal(isAllowedOrigin('http://127.0.0.1:8080/'), true);
+});
+
+check('rejects other origins and non-http protocols', () => {
+  assert.equal(isAllowedOrigin('https://evil.example/'), false);
+  assert.equal(isAllowedOrigin('javascript:alert(1)'), false);
+  assert.equal(isAllowedOrigin(''), false);
+});
+
+check('normalizes a valid scenario', () => {
+  const res = normalizeShareItem(item());
+  assert.equal(res.ok, true);
+  assert.equal(res.item.kind, 'scenario');
+  assert.equal(res.item.name, 'ResearchAssistant');
+  assert.equal(res.item.sample, 'Summarize the pricing changes.');
+  assert.equal(res.item.locale, 'en');
+});
+
+check('normalizes a recipe', () => {
+  const res = normalizeShareItem(item({
+    kind: 'recipe',
+    payload: { name: 'Digest', prompt: 'Summarize this page.' }
+  }));
+  assert.equal(res.ok, true);
+  assert.equal(res.item.kind, 'recipe');
+  assert.equal(res.item.prompt, 'Summarize this page.');
+});
+
+check('normalizes a skill and keeps tools', () => {
+  const res = normalizeShareItem(item({
+    kind: 'skill',
+    payload: {
+      name: 'WebpageQA',
+      description: 'Answer from the page.',
+      prompt: 'Use the page and cite it.',
+      tools: [{ name: 'get_page_content', hint: 'Read the page' }, 'ask_user_choice'],
+      usePage: true
+    }
+  }));
+  assert.equal(res.ok, true);
+  assert.equal(res.item.description, 'Answer from the page.');
+  assert.equal(res.item.tools.length, 2);
+  assert.equal(res.item.usePage, true);
+});
+
+check('normalizes MCP without importing tools', () => {
+  const res = normalizeShareItem(item({
+    kind: 'mcp',
+    payload: {
+      name: 'fetch',
+      url: 'https://example.com/mcp',
+      headers: { Accept: 'application/json' },
+      tools: [{ name: 'should_not_be_imported' }],
+      autoSkill: true
+    }
+  }));
+  assert.equal(res.ok, true);
+  assert.equal(res.item.kind, 'mcp');
+  assert.equal(res.item.url, 'https://example.com/mcp');
+  assert.equal(res.item.tools, undefined);
+  assert.equal(res.item.autoSkill, true);
+});
+
+check('rejects MCP without a valid URL', () => {
+  const res = normalizeShareItem(item({
+    kind: 'mcp',
+    payload: { name: 'bad', url: 'javascript:alert(1)' }
+  }));
+  assert.equal(res.ok, false);
+  assert.equal(res.code, 'E_SCHEMA');
+});
+
+check('truncates the opening sample to 300 characters', () => {
+  const raw = item();
+  raw.payload.sample = 'x'.repeat(400);
+  const res = normalizeShareItem(raw);
+  assert.equal(res.ok, true);
+  assert.equal([...res.item.sample].length, 300);
+});
+
+check('rejects unsupported kinds', () => {
+  const res = normalizeShareItem(item({ kind: 'adapter' }));
+  assert.equal(res.ok, false);
+  assert.equal(res.code, 'E_KIND');
+});
+
+check('rejects a wrong format version', () => {
+  const res = normalizeShareItem(item({ formatVersion: 2 }));
+  assert.equal(res.ok, false);
+  assert.equal(res.code, 'E_FORMAT');
+});
+
+check('rejects missing name or prompt', () => {
+  const noName = item();
+  noName.payload.name = '';
+  assert.equal(normalizeShareItem(noName).ok, false);
+
+  const noPrompt = item();
+  noPrompt.payload.prompt = '';
+  assert.equal(normalizeShareItem(noPrompt).ok, false);
+});
+
+check('enforces plugin length limits', () => {
+  const longName = item();
+  longName.payload.name = 'n'.repeat(101);
+  assert.equal(normalizeShareItem(longName).ok, false);
+
+  const longPrompt = item();
+  longPrompt.payload.prompt = 'p'.repeat(20001);
+  assert.equal(normalizeShareItem(longPrompt).ok, false);
+});
+
+check('size guard uses a 1 MB budget', () => {
+  assert.equal(isOversized({ text: 'x'.repeat(100) }), false);
+  assert.equal(isOversized({ text: 'x'.repeat(MAX_SHARE_BYTES + 1) }), true);
+});
+
+console.log(`\n${passed} checks passed`);

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="import-scenario.css" rel="stylesheet">
+    <title>cllama</title>
+</head>
+<body>
+    <main class="panel">
+        <header class="panel-head">
+            <h1 class="i18n">shareImportPanelTitle</h1>
+            <p class="source">
+                <span class="i18n">shareImportSource</span>:
+                <a id="sourceLink" href="#" target="_blank" rel="noopener"></a>
+            </p>
+        </header>
+
+        <section id="formState">
+            <div class="warn" id="conflict" hidden>
+                <p class="i18n">shareImportConflict</p>
+                <label class="check">
+                    <input type="checkbox" id="overwrite">
+                    <span class="i18n">shareImportOverwrite</span>
+                </label>
+            </div>
+
+            <div class="field">
+                <div class="label i18n">shareImportKind</div>
+                <div class="value kind" id="kind"></div>
+            </div>
+
+            <div class="field">
+                <div class="label i18n">shareImportName</div>
+                <div class="value name" id="name"></div>
+            </div>
+
+            <div class="field" id="promptWrap">
+                <div class="label i18n">shareImportPrompt</div>
+                <pre id="prompt"></pre>
+            </div>
+
+            <div class="field" id="descriptionWrap">
+                <div class="label i18n">shareImportDescription</div>
+                <div class="sample" id="description"></div>
+            </div>
+
+            <div class="field" id="urlWrap">
+                <div class="label i18n">shareImportUrl</div>
+                <pre id="itemUrl"></pre>
+            </div>
+
+            <div class="field" id="sampleWrap">
+                <div class="label i18n">shareImportSample</div>
+                <div class="sample" id="sample"></div>
+            </div>
+
+            <div class="error" id="error" hidden></div>
+
+            <div class="actions">
+                <button type="button" class="btn secondary i18n" id="cancel">shareImportCancel</button>
+                <button type="button" class="btn primary i18n" id="confirm">shareImportConfirm</button>
+            </div>
+        </section>
+
+        <section id="doneState" hidden>
+            <p class="done" id="doneText"></p>
+            <button type="button" class="btn secondary i18n" id="openManager">shareImportOpenManager</button>
+        </section>
+    </main>
+    <script src="import-scenario.js" type="module"></script>
+</body>
+</html>

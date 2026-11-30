@@ -26,6 +26,17 @@ body {
     line-height: 1.2;
 }
 
+/* Icon-only action buttons keep a square hit area and a visible focus ring. */
+.icon-btn {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.icon-btn svg { pointer-events: none; }
+
 /* ── Skill editor modal ── */
 #skillModal .modal-dialog {
     max-width: 480px;

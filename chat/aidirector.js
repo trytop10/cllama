@@ -1,14 +1,29 @@
-import { i18n, DB_KEY } from '../js/cllama.js';
-import { browser, isFirefox } from '../js/browser.mjs';
+import { i18n, DB_KEY, applyArtifact, isBuiltinArtifact } from '../js/cllama.js';
+import { browser } from '../js/browser.mjs';
 import { escapeHtml, getLanguageCode, replaceElementContent } from '../js/util.js';
+import { buildScenarioItem, shareLocale } from '../js/share-export.mjs';
+import { shareArtifact } from '../js/share-action.mjs';
+import { SITE_BASE, siteKindUrl } from '../js/site-config.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
 
     const configList = document.getElementById('config-list');
     const addConfigModal = new bootstrap.Modal(document.getElementById('addConfigModal'));
+    const importPreviewModal = new bootstrap.Modal(document.getElementById('importPreviewModal'));
+    const importPreviewName = document.getElementById('importPreviewName');
+    const importPreviewPrompt = document.getElementById('importPreviewPrompt');
+    const importPreviewSample = document.getElementById('importPreviewSample');
+    const importPreviewSampleWrap = document.getElementById('importPreviewSampleWrap');
+    const importPreviewSource = document.getElementById('importPreviewSource');
+    const importPreviewConflict = document.getElementById('importPreviewConflict');
+    const importPreviewOverwrite = document.getElementById('importPreviewOverwrite');
+    const importPreviewError = document.getElementById('importPreviewError');
+    const importPreviewConfirm = document.getElementById('importPreviewConfirm');
+    const importPreviewCancel = document.getElementById('importPreviewCancel');
     const wordsRemaining = browser.i18n.getMessage("wordsRemaining");
-    
+
     let configurations = [];
+    let pendingImport = null;
     const parser = new DOMParser();
 
     /**
@@ -98,15 +113,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const doc = parser.parseFromString(itemStr, 'text/html').body.firstChild.cloneNode(true);
         
         // Delete button handler
-        doc.getElementsByTagName("button")[0].addEventListener('click', () => {
+        doc.querySelector(".delete-btn").addEventListener('click', () => {
             configurations = configurations.filter(it => it.id !== item.id);
             document.getElementById("sp_" + item.id).remove();
             browser.storage.local.remove("chatHistory_" + item.id);
             browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
         });
         
+        // Share button handler
+        doc.querySelector(".share-btn")?.addEventListener('click', () => {
+            const locale = shareLocale(getLanguageCode());
+            shareArtifact(buildScenarioItem(item, locale), { kind: 'scenario', entry: item, locale });
+        });
+
         // Edit button handler
-        doc.getElementsByTagName("button")[1].addEventListener('click', () => {
+        doc.querySelector(".edit-btn").addEventListener('click', () => {
             resetForm();
             document.getElementById("aidId").value = item.id;
             document.getElementById('name').value = item.name;
@@ -131,8 +152,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h3 class="card-title">${item.name}</h3>
                             <div class="btn-group flex-shrink-0">
-                                <button class="btn btn-sm btn-outline-secondary">✘</button>
-                                <button class="btn btn-sm btn-outline-secondary">✍</button>
+                                ${isBuiltinArtifact('scenario', item) ? '' : `<button class="btn btn-sm btn-outline-secondary share-btn" type="button" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
+                                <button class="btn btn-sm btn-outline-secondary delete-btn" type="button">✘</button>
+                                <button class="btn btn-sm btn-outline-secondary edit-btn" type="button">✍</button>
                             </div>
                         </div>
                         <div class="card-text text-muted card-cust-height markdown-body">${escapeHtml(item.prompt)}</div>
@@ -144,61 +166,181 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     /**
-     * Load configurations from storage
+     * Load configurations from storage. The promise lets the import preview
+     * check for name conflicts before it is shown.
      */
-    browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
-        configurations = sysp[DB_KEY.chatTpaList] || [];
-        configurations.forEach(item => appendConfigItem(item));
+    const configurationsReady = new Promise((resolve) => {
+        browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
+            configurations = sysp[DB_KEY.chatTpaList] || [];
+            configurations.forEach(item => appendConfigItem(item));
+            resolve();
+        });
     });
 
     i18n();
 
-    /**
-     * Setup import link behavior based on browser
-     */
-    const importButton = document.getElementById("b_import");
-    if (isFirefox) {
-        importButton.setAttribute("href", "https://fxdq.net/" + getLanguageCode() + "/aidir.html");
-    } else {
-        importButton.addEventListener('click', (e) => {
-            browser.tabs.create({ url: "https://fxdq.net/" + getLanguageCode() + "/aidir.html" });
-            e.preventDefault();
-        });
-    }
+    const msg = (key, fallback) => browser.i18n.getMessage(key) || fallback;
 
     /**
-     * Handle import prompt message from content script
+     * Setup the "import" button: open the new content library (scenario list),
+     * not the legacy /aidir.html page.
+     */
+    const importButton = document.getElementById("b_import");
+    const siteLocale = getLanguageCode().replace('zh_Hant', 'zh_TW');
+    const siteImportUrl = siteKindUrl('scenario', siteLocale);
+    importButton.setAttribute("href", siteImportUrl);
+    importButton.addEventListener('click', async (e) => {
+        e.preventDefault();
+        // Navigate the current tab instead of creating a new one: a side panel
+        // is bound to the tab and would otherwise look "closed" on the new tab.
+        try {
+            const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+            if (tabs?.[0]?.id) {
+                await browser.tabs.update(tabs[0].id, { url: siteImportUrl });
+            } else {
+                browser.tabs.create({ url: siteImportUrl });
+            }
+        } catch (_) {
+            browser.tabs.create({ url: siteImportUrl });
+        }
+    });
+
+    /**
+     * Legacy bridge for the old /aidir.html page: show the same preview instead
+     * of writing straight into chatTpaList.
      */
     browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
-        if (request.action === "callImportAIdirPrompt") {
-            const result = importPromptData(request.data);
-            sendResponse({ success: true, data: result });
+        if (request.action === 'cllama.showPendingImport' && request.pending) {
+            if (document.visibilityState !== 'visible') return false;
+            if ((request.pending.item?.kind || request.pending.kind) !== 'scenario') return false;
+            configurationsReady.then(() => {
+                showImportPreview(request.pending);
+                sendResponse({ shown: true });
+            });
+            return true;
         }
-        return true;
+        if (request.action === "callImportAIdirPrompt") {
+            const d = request.data || {};
+            const item = {
+                name: String(d.name || '').trim(),
+                prompt: String(d.prompt || '').trim(),
+                sample: String(d.sample || '').trim(),
+                title: String(d.name || '').trim()
+            };
+            configurationsReady.then(() => {
+                if (!item.name || !item.prompt) {
+                    sendResponse({ success: false, error: 'invalid' });
+                    return;
+                }
+                showImportPreview({
+                    id: `legacy-${Date.now()}`,
+                    item,
+                    source: { pageUrl: SITE_BASE + '/', tabId: null },
+                    tabId: null
+                });
+                sendResponse({ success: true, status: 'preview' });
+            });
+            return true;
+        }
+        return false;
+    });
+
+    // A new website import arrives as a pending record + ?import=<id>.
+    configurationsReady.then(async () => {
+        const wanted = new URLSearchParams(window.location.search).get('import');
+        if (!wanted) return;
+        const data = await browser.storage.local.get(DB_KEY.pendingScenarioImport);
+        const pending = data[DB_KEY.pendingScenarioImport];
+        if (!pending || pending.status !== 'pending') return;
+        if (String(pending.id) !== String(wanted)) return;
+        showImportPreview(pending);
     });
   
     /**
-     * Import external prompt configuration
+     * Show one pending scenario import. Nothing is written here; the user must
+     * still click the confirm button.
+     * @param {Object} pending - { id, item, source, tabId }
      */
-    function importPromptData(sourceData) {
-        const acId = Date.now();
-        const data = {
-            id: acId,
-            name: sourceData.name,
-            prompt: sourceData.prompt,
-            sample: sourceData.sample
-        };
-        
-        if (sourceData.metac && sourceData.metac.length > 1) {
-            data.metac = sourceData.metac;
+    function showImportPreview(pending) {
+        if (!pending || !pending.item) return;
+        pendingImport = pending;
+        const item = pending.item;
+        importPreviewName.textContent = item.name;
+        importPreviewPrompt.textContent = item.prompt;
+        importPreviewSample.textContent = item.sample || '';
+        importPreviewSampleWrap.classList.toggle('d-none', !item.sample);
+        importPreviewError.classList.add('d-none');
+        importPreviewError.textContent = '';
+        importPreviewOverwrite.checked = false;
+
+        const hasConflict = configurations.some(
+            (it) => String(it?.name || '').trim().toLowerCase() === String(item.name || '').trim().toLowerCase()
+        );
+        importPreviewConflict.classList.toggle('d-none', !hasConflict);
+
+        const sourceUrl = pending.source?.pageUrl || '';
+        if (sourceUrl) {
+            importPreviewSource.href = sourceUrl;
+            importPreviewSource.textContent = sourceUrl;
+        } else {
+            importPreviewSource.removeAttribute('href');
+            importPreviewSource.textContent = item.title || item.name;
         }
-        
-        configurations.push(data);
-        appendConfigItem(data);
-        window.scrollTo(0, document.body.scrollHeight);
-
-        browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
-
-        return sourceData.sid;
+        importPreviewModal.show();
     }
+
+    async function finishPendingImport(ok, status) {
+        if (!pendingImport) return;
+        const current = pendingImport;
+        pendingImport = null;
+        await browser.storage.local.remove(DB_KEY.pendingScenarioImport);
+        try {
+            browser.runtime.sendMessage({
+                action: 'cllama.importConfirmed',
+                importId: current.id,
+                tabId: current.tabId,
+                ok,
+                status
+            }, () => { void browser.runtime.lastError; });
+        } catch (_) {
+            // The website tab may be gone; the local import is already done.
+        }
+    }
+
+    importPreviewConfirm.addEventListener('click', async () => {
+        if (!pendingImport) return;
+        importPreviewConfirm.disabled = true;
+        importPreviewError.classList.add('d-none');
+        try {
+            const res = await applyArtifact('scenario', {
+                name: pendingImport.item.name,
+                prompt: pendingImport.item.prompt,
+                sample: pendingImport.item.sample || ''
+            }, { overwrite: importPreviewOverwrite.checked });
+            if (!res.ok) {
+                importPreviewError.textContent = res.error === 'exists'
+                    ? msg('shareImportConflict', 'A scenario with this name already exists. Tick “overwrite” to replace it.')
+                    : (res.message || msg('shareImportFail', 'Import failed.'));
+                importPreviewError.classList.remove('d-none');
+                if (res.error === 'exists') importPreviewConflict.classList.remove('d-none');
+                return;
+            }
+            await finishPendingImport(true, res.action || 'created');
+            importPreviewModal.hide();
+            window.location.replace('aidirector.html');
+        } catch (err) {
+            importPreviewError.textContent = String(err?.message || err);
+            importPreviewError.classList.remove('d-none');
+        } finally {
+            importPreviewConfirm.disabled = false;
+        }
+    });
+
+    importPreviewCancel.addEventListener('click', async () => {
+        await finishPendingImport(false, 'cancelled');
+        importPreviewModal.hide();
+        if (new URLSearchParams(window.location.search).get('import')) {
+            window.location.replace('aidirector.html');
+        }
+    });
 });

@@ -70,6 +70,52 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="importPreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title i18n">shareImportTitle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">
+                        <span class="i18n">shareImportSource</span>:
+                        <a id="importPreviewSource" href="#" target="_blank" rel="noopener"></a>
+                    </p>
+
+                    <div class="alert alert-warning d-none" id="importPreviewConflict">
+                        <div class="i18n">shareImportConflict</div>
+                        <label class="form-check mt-2 mb-0">
+                            <input class="form-check-input" type="checkbox" id="importPreviewOverwrite">
+                            <span class="form-check-label i18n">shareImportOverwrite</span>
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-label i18n">shareImportName</div>
+                        <div class="form-control-plaintext fw-semibold" id="importPreviewName"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-label i18n">shareImportPrompt</div>
+                        <pre class="import-preview-pre" id="importPreviewPrompt"></pre>
+                    </div>
+
+                    <div class="mb-3" id="importPreviewSampleWrap">
+                        <div class="form-label i18n">shareImportSample</div>
+                        <div class="text-muted import-preview-sample" id="importPreviewSample"></div>
+                    </div>
+
+                    <div class="alert alert-danger d-none mb-0" id="importPreviewError"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary i18n" id="importPreviewCancel">shareImportCancel</button>
+                    <button type="button" class="btn btn-primary i18n" id="importPreviewConfirm">shareImportConfirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="aidirector.js" type="module"></script>
 </body>
 </html>

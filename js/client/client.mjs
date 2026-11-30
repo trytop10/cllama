@@ -1,6 +1,7 @@
 import { ChatGPTClient } from './chatgpt-client.mjs';
 import { OllamaClient } from './ollama-client.mjs';
 import { GeminiClient } from './gemini-client.mjs';
+import { AnthropicClient } from './anthropic-client.mjs';
 import { ImageClient } from './image-client.mjs';
 import { isGemini } from '../util.js';
 import { buildImageEndpoint, buildImageModelsEndpoint, getImageProtocol } from '../image-protocol.mjs';
@@ -32,6 +33,20 @@ function createClient(config) {
             endpoint, 
             apiKey: safeApiKey, 
             defaultModel 
+        });
+    }
+
+    // Anthropic speaks its own protocol (Messages API), so it must be routed
+    // before the OpenAI-compatible fallback — otherwise the endpoint would be
+    // rewritten to `/chat/completions` and every request would 404.
+    // "Claude" is accepted as an alias so entries restored from old backups work.
+    const serviceKey = String(service || '').toLowerCase();
+    if (serviceKey === 'anthropic' || serviceKey === 'claude') {
+        return new AnthropicClient({
+            service,
+            endpoint,
+            apiKey: safeApiKey,
+            defaultModel
         });
     }
 
