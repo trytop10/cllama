@@ -1417,6 +1417,9 @@
     "shareNetworkMessage": {
         "message": "无法连接网站，请检查网络后重试。"
     },
+    "nameLimitError": {
+        "message": "名称过长：中文/日文最多 10 个字符，字母最多 50 个。"
+    },
     "retry": {
         "message": "重试"
     }

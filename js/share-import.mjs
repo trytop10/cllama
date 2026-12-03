@@ -6,6 +6,8 @@
 // origin and shape, the background repeats both checks, and the user still has
 // to confirm before anything is written.
 
+import { nameMaxLength, nameTooLong } from './name-limits.mjs';
+
 export const SHARE_FORMAT = 'cllama.item';
 export const SHARE_FORMAT_VERSION = 1;
 export const MAX_SHARE_BYTES = 1024 * 1024; // 1 MB, same as the design doc
@@ -116,7 +118,7 @@ export function normalizeShareItem(raw) {
 
   if (kind === 'recipe') {
     const prompt = text(p.prompt);
-    if (countChars(name) > 12) return fail('E_SCHEMA', 'A recipe name must be at most 12 characters.');
+    if (nameTooLong(name)) return fail('E_SCHEMA', `A recipe name must be at most ${nameMaxLength(name)} characters.`);
     if (!prompt) return fail('E_SCHEMA', 'A recipe needs a prompt.');
     if (countChars(prompt) > 2000) return fail('E_SCHEMA', 'A recipe prompt must be at most 2000 characters.');
     return { ok: true, item: { ...base, prompt } };
@@ -124,7 +126,7 @@ export function normalizeShareItem(raw) {
 
   if (kind === 'scenario') {
     const prompt = text(p.prompt);
-    if (countChars(name) > 100) return fail('E_SCHEMA', 'A scenario name must be at most 100 characters.');
+    if (nameTooLong(name)) return fail('E_SCHEMA', `A scenario name must be at most ${nameMaxLength(name)} characters.`);
     if (!prompt) return fail('E_SCHEMA', 'A scenario needs a prompt.');
     if (countChars(prompt) > 20000) return fail('E_SCHEMA', 'A scenario prompt must be at most 20000 characters.');
     return { ok: true, item: { ...base, prompt, sample: text(p.sample, 300) } };
@@ -132,7 +134,7 @@ export function normalizeShareItem(raw) {
 
   if (kind === 'skill') {
     const prompt = text(p.prompt);
-    if (countChars(name) > 100) return fail('E_SCHEMA', 'A skill name must be at most 100 characters.');
+    if (nameTooLong(name)) return fail('E_SCHEMA', `A skill name must be at most ${nameMaxLength(name)} characters.`);
     if (!prompt) return fail('E_SCHEMA', 'A skill needs a prompt.');
     if (countChars(prompt) > 8000) return fail('E_SCHEMA', 'A skill prompt must be at most 8000 characters.');
     const item = {
@@ -148,7 +150,7 @@ export function normalizeShareItem(raw) {
   }
 
   // mcp: tools are fetched by the extension after connecting; never imported.
-  if (countChars(name) > 50) return fail('E_SCHEMA', 'An MCP server name must be at most 50 characters.');
+  if (nameTooLong(name)) return fail('E_SCHEMA', `An MCP server name must be at most ${nameMaxLength(name)} characters.`);
   if (!isHttpUrl(p.url)) return fail('E_SCHEMA', 'An MCP server needs an absolute http(s) URL.');
   const item = {
     ...base,

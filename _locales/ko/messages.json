@@ -1414,6 +1414,9 @@
     "shareNetworkMessage": {
         "message": "Could not reach the website. Check your connection and try again."
     },
+    "nameLimitError": {
+        "message": "이름이 너무 깁니다. 중국어/일본어는 10자, 영문은 50자까지 가능합니다."
+    },
     "retry": {
         "message": "Retry"
     },

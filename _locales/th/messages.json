@@ -1414,6 +1414,9 @@
     "shareNetworkMessage": {
         "message": "Could not reach the website. Check your connection and try again."
     },
+    "nameLimitError": {
+        "message": "ชื่อยาวเกินไป: ไม่เกิน 10 ตัวอักษรจีน/ญี่ปุ่น หรือ 50 ตัวอักษรภาษาอังกฤษ"
+    },
     "retry": {
         "message": "Retry"
     },

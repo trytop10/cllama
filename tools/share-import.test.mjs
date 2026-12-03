@@ -145,14 +145,32 @@ check('rejects missing name or prompt', () => {
   assert.equal(normalizeShareItem(noPrompt).ok, false);
 });
 
-check('enforces plugin length limits', () => {
-  const longName = item();
-  longName.payload.name = 'n'.repeat(101);
-  assert.equal(normalizeShareItem(longName).ok, false);
-
+check('enforces plugin prompt length limits', () => {
   const longPrompt = item();
   longPrompt.payload.prompt = 'p'.repeat(20001);
   assert.equal(normalizeShareItem(longPrompt).ok, false);
+});
+
+check('allows 10 CJK/Japanese or 50 Latin name characters for every kind', () => {
+  const kinds = {
+    recipe: (name) => ({ name, prompt: 'Summarize this page.' }),
+    scenario: (name) => ({ name, prompt: 'You are a researcher.' }),
+    skill: (name) => ({ name, prompt: 'Use the page.', tools: ['get_page_content'] }),
+    mcp: (name) => ({ name, url: 'https://example.com/mcp' })
+  };
+  for (const [kind, payload] of Object.entries(kinds)) {
+    for (const [name, ok] of [
+      ['a'.repeat(50), true],
+      ['a'.repeat(51), false],
+      ['摘'.repeat(10), true],
+      ['摘'.repeat(11), false],
+      ['AI' + '摘'.repeat(8), true],
+      ['AI' + '摘'.repeat(9), false]
+    ]) {
+      const res = normalizeShareItem(item({ kind, payload: payload(name) }));
+      assert.equal(res.ok, ok, `${kind} name=${JSON.stringify(name)}`);
+    }
+  }
 });
 
 check('size guard uses a 1 MB budget', () => {

@@ -5,6 +5,7 @@ import { buildRecipeItem, shareLocale } from '../js/share-export.mjs';
 import { shareArtifact } from '../js/share-action.mjs';
 import { siteKindUrl } from '../js/site-config.mjs';
 import { registerImportPreview } from '../js/import-preview.mjs';
+import { countNameChars, nameMaxLength, nameTooLong } from '../js/name-limits.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -23,7 +24,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const counter = input.closest('.mb-3').querySelector('.character-counter');
 
       const updateCounter = () => {
-        const remaining = input.getAttribute('maxlength') - input.value.length;
+        // Name cap depends on the script: 10 for CJK/Japanese, 50 for letters.
+        const isName = input.id === 'name';
+        const max = isName ? nameMaxLength(input.value) : Number(input.getAttribute('maxlength'));
+        const used = isName ? countNameChars(input.value) : input.value.length;
+        const remaining = max - used;
         counter.textContent = `${wordsRemaining}：${remaining}`;
         counter.style.color = remaining < 10 ? '#dc3545' : '#6c757d';
       };
@@ -42,6 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function saveActions(acId, name, prompt) {
     if (name.length <= 1 || prompt.length <= 1) {
       alert(browser.i18n.getMessage("requiredError"));
+      return;
+    }
+    if (nameTooLong(name)) {
+      alert(browser.i18n.getMessage("nameLimitError") ||
+        `Name is too long: use at most ${nameMaxLength(name)} characters.`);
       return;
     }
 

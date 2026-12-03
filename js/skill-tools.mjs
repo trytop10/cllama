@@ -1,4 +1,5 @@
 import { browser } from './browser.mjs';
+import { builtinTools } from './builtin-tools/index.mjs';
 
 /**
  * SKILL & TOOL specifications for cllama chat.
@@ -104,6 +105,10 @@ export function registerTool(tool) {
   }
   toolRegistry.set(tool.name, tool);
 }
+
+// 由网站同步到 js/builtin-tools/generated/ 的工具在这里统一注册。
+// 这些文件由 tools/sync-web-tools.mjs 拉取并提交进 Git，构建时不访问网络。
+for (const tool of builtinTools) registerTool(tool);
 
 /**
  * Get the declared side-effect level of a tool.

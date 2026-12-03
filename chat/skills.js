@@ -9,6 +9,7 @@ import { buildSkillItem, buildMcpItem, shareLocale } from "../js/share-export.mj
 import { shareArtifact } from "../js/share-action.mjs";
 import { siteKindUrl } from "../js/site-config.mjs";
 import { registerImportPreview } from "../js/import-preview.mjs";
+import { nameMaxLength, nameTooLong } from "../js/name-limits.mjs";
 
 let skillConfigurations = [];
 let skillModal = null;
@@ -483,6 +484,11 @@ async function saveSkillFromForm() {
     balert(browser.i18n.getMessage("requiredError"));
     return;
   }
+  if (nameTooLong(name)) {
+    balert(browser.i18n.getMessage("nameLimitError") ||
+      `Name is too long: use at most ${nameMaxLength(name)} characters.`);
+    return;
+  }
 
   if (id) {
     const existing = skillConfigurations.find(s => String(s.id) === String(id));
@@ -849,6 +855,11 @@ async function saveMcpFromForm() {
 
   if (!name || !url || headers === null) {
     balert(browser.i18n.getMessage("requiredError"));
+    return;
+  }
+  if (nameTooLong(name)) {
+    balert(browser.i18n.getMessage("nameLimitError") ||
+      `Name is too long: use at most ${nameMaxLength(name)} characters.`);
     return;
   }
 

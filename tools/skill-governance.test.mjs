@@ -409,13 +409,22 @@ check('drafts are collected from json blocks', () => {
   assert.deepEqual(collectArtifactDrafts(answer).map((d) => d.name), ['CodeReview', '写作助手']);
 });
 
+check('allows a 50-letter recipe name when the target is explicit', () => {
+  const name = 'A'.repeat(50);
+  const block = '```json\n' + JSON.stringify({ target: 'recipe', name, prompt: 'p' }) + '\n```';
+  const { drafts, rejected } = collectArtifactDraftsDetailed(block);
+  assert.equal(rejected.length, 0);
+  assert.deepEqual(drafts.map((d) => d.target), ['recipe']);
+});
+
 check('an over-long recipe name is reported instead of dropped', () => {
-  const block = '```json\n' + JSON.stringify({ target: 'recipe', name: 'KeyPointExtraction', prompt: 'p' }) + '\n```';
+  const name = 'A'.repeat(51);
+  const block = '```json\n' + JSON.stringify({ target: 'recipe', name, prompt: 'p' }) + '\n```';
   const { drafts, rejected } = collectArtifactDraftsDetailed(block);
   assert.equal(drafts.length, 0);
   assert.equal(rejected.length, 1);
   assert.match(rejected[0].reason, /too long/i);
-  assert.ok(rejected[0].raw.includes('KeyPointExtraction'));
+  assert.ok(rejected[0].raw.includes(name));
 });
 
 check('without a declared target a long name falls back to a scenario', () => {

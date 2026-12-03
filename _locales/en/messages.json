@@ -1417,6 +1417,9 @@
     "shareNetworkMessage": {
         "message": "Could not reach the website. Check your connection and try again."
     },
+    "nameLimitError": {
+        "message": "Name is too long: use at most 10 characters for Chinese/Japanese, or 50 letters."
+    },
     "retry": {
         "message": "Retry"
     }

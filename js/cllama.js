@@ -1,4 +1,5 @@
 import { browser } from './browser.mjs';
+import { nameMaxLength, nameTooLong } from './name-limits.mjs';
 import { TextProcessor } from './text-processor.mjs';
 import { ThemeManager } from './theme.mjs';
 import { marked } from './marked.mjs';
@@ -1442,10 +1443,10 @@ export const SKILL_DEFAULTS = [
       'End with one line asking the user which item(s) to build. Do not output any JSON in this step.',
       '',
       'STEP 3 - The user answers with the item numbers they picked (their message may look like "Build the following selected items: #1 ...; #3 ..."). Draft exactly those items - no more, no fewer - and output one fenced ```json block per item:',
-      '- Skill: {"name": "<short, no spaces, max 4 words>", "description": "<when to use it>", "prompt": "<self-contained system prompt: role, numbered workflow, output format, boundaries>", "tools": [{"name": "tool_name", "args": {}}], "starter": "<optional first message to prefill>"}',
-      '- Chat scenario: {"name": "<short reusable title>", "prompt": "<self-contained system prompt: persona, goal, workflow, hard rules, output format>", "sample": "<example first user message, max 200 characters>"}',
-      '- Insight recipe: {"name": "<2-6 characters, max 12>", "prompt": "<one-shot analysis instruction: role, what to produce, output format, hard rules>"}',
-      'Include "sample" only for chat scenarios; include "description"/"tools"/"starter" only for Skills - that is how the type is recognized. Use only tool names that list_tools returns.',
+      '- Skill: {"target":"skill", "name": "<short, no spaces, max 4 words>", "description": "<when to use it>", "prompt": "<self-contained system prompt: role, numbered workflow, output format, boundaries>", "tools": [{"name": "tool_name", "args": {}}], "starter": "<optional first message to prefill>"}',
+      '- Chat scenario: {"target":"scenario", "name": "<short reusable title>", "prompt": "<self-contained system prompt: persona, goal, workflow, hard rules, output format>", "sample": "<example first user message, max 200 characters>"}',
+      '- Insight recipe: {"target":"recipe", "name": "<short label: at most 10 CJK/Japanese characters or 50 letters>", "prompt": "<one-shot analysis instruction: role, what to produce, output format, hard rules>"}',
+      'Always include the "target" field shown above - that is how the type is recognized. Include "sample" only for chat scenarios; include "description"/"tools"/"starter" only for Skills. Use only tool names that list_tools returns.',
       'Then stop: add one short line per draft saying what it is, and ask whether to change anything. Say nothing about pressing anything else - the buttons appear on their own.',
       '',
       'STEP 4 - If the user asks for changes, output the corrected ```json block(s) again (they replace the previous ones). If they want another type, re-draft for that type.',
@@ -1456,7 +1457,7 @@ export const SKILL_DEFAULTS = [
       '- One artifact per item: when a page holds 4 distinct prompts and the user picked 2, output exactly those 2 blocks - never one merged block.',
       '- Never tell the user to click something you did not output, and never claim that something was already imported: the user imports through the buttons on the JSON blocks.',
       '- When the user asks where an artifact lives: Skill -> the "/" list in chat; chat scenario -> the scenario dropdown on the chat page; insight recipe -> the Insightify sidebar buttons and the right-click Insight menu.',
-      '- Recipe names must be 2-6 characters (hard limit 12); Skill names should contain no spaces so the inline /name shortcut works.'
+      '- Names: at most 10 characters for Chinese/Japanese, or 50 letters for alphabetic names; Skill names should contain no spaces so the inline /name shortcut works.'
     ].join('\n'),
     tools: [
       { name: 'get_page_content', args: {} },
@@ -1496,10 +1497,10 @@ export const SKILL_DEFAULTS = [
       'End with one line asking the user which item(s) to build. Do not output any JSON in this step.',
       '',
       'STEP 3 - The user answers with the item numbers they picked (their message may look like "Build the following selected items: #1 ...; #3 ..."). Draft exactly those items - no more, no fewer - and output one fenced ```json block per item:',
-      '- Skill: {"name": "<short, no spaces, max 4 words>", "description": "<when to use it>", "prompt": "<self-contained system prompt: role, numbered workflow, output format, boundaries>", "tools": [{"name": "tool_name", "args": {}}], "starter": "<optional first message to prefill>"}',
-      '- Chat scenario: {"name": "<short reusable title>", "prompt": "<self-contained system prompt: persona, goal, workflow, hard rules, output format>", "sample": "<example first user message, max 200 characters>"}',
-      '- Insight recipe: {"name": "<2-6 characters, max 12>", "prompt": "<one-shot analysis instruction: role, what to produce, output format, hard rules>"}',
-      'Include "sample" only for chat scenarios; include "description"/"tools"/"starter" only for Skills - that is how the type is recognized. Use only tool names that list_tools returns.',
+      '- Skill: {"target":"skill", "name": "<short, no spaces, max 4 words>", "description": "<when to use it>", "prompt": "<self-contained system prompt: role, numbered workflow, output format, boundaries>", "tools": [{"name": "tool_name", "args": {}}], "starter": "<optional first message to prefill>"}',
+      '- Chat scenario: {"target":"scenario", "name": "<short reusable title>", "prompt": "<self-contained system prompt: persona, goal, workflow, hard rules, output format>", "sample": "<example first user message, max 200 characters>"}',
+      '- Insight recipe: {"target":"recipe", "name": "<short label: at most 10 CJK/Japanese characters or 50 letters>", "prompt": "<one-shot analysis instruction: role, what to produce, output format, hard rules>"}',
+      'Always include the "target" field shown above - that is how the type is recognized. Include "sample" only for chat scenarios; include "description"/"tools"/"starter" only for Skills. Use only tool names that list_tools returns.',
       'Then stop: add one short line per draft saying what it is, and ask whether to change anything. Say nothing about pressing anything else - the buttons appear on their own.',
       '',
       'STEP 4 - If the user asks for changes, output the corrected ```json block(s) again (they replace the previous ones). If they want another type, re-draft for that type.',
@@ -1511,7 +1512,7 @@ export const SKILL_DEFAULTS = [
       '- Never tell the user to click something you did not output, and never claim that something was already imported: the user imports through the buttons on the JSON blocks.',
       '- Do not draft learned notes ("memory"): that is what the Reflect button is for. Only Skill, chat scenario or insight recipe.',
       '- When the user asks where an artifact lives: Skill -> the "/" list in chat; chat scenario -> the scenario dropdown on the chat page; insight recipe -> the Insightify sidebar buttons and the right-click Insight menu.',
-      '- Recipe names must be 2-6 characters (hard limit 12); Skill names should contain no spaces so the inline /name shortcut works.'
+      '- Names: at most 10 characters for Chinese/Japanese, or 50 letters for alphabetic names; Skill names should contain no spaces so the inline /name shortcut works.'
     ].join('\n'),
     tools: [
       { name: 'list_tools', args: {} },
@@ -2624,8 +2625,8 @@ function normalizeSkillDraft(src) {
   if (!name || !prompt) {
     return { ok: false, message: 'Error: the skill needs at least a "name" and a "prompt". Nothing was saved.' };
   }
-  if (countChars(name) > 100) {
-    return { ok: false, message: 'Error: the skill name is too long (max 100 characters). Nothing was saved.' };
+  if (nameTooLong(name)) {
+    return { ok: false, message: `Error: the skill name is too long (max ${nameMaxLength(name)} characters). Nothing was saved.` };
   }
   if (countChars(prompt) > 8000) {
     return { ok: false, message: 'Error: the skill prompt is too long (max 8000 characters). Shorten it and try again. Nothing was saved.' };
@@ -2670,8 +2671,8 @@ function normalizeScenarioDraft(src) {
   if (!name || !prompt) {
     return { ok: false, message: 'Error: the scenario needs at least a "name" and a "prompt". Nothing was saved.' };
   }
-  if (countChars(name) > 100) {
-    return { ok: false, message: 'Error: the scenario name is too long (max 100 characters). Nothing was saved.' };
+  if (nameTooLong(name)) {
+    return { ok: false, message: `Error: the scenario name is too long (max ${nameMaxLength(name)} characters). Nothing was saved.` };
   }
   if (countChars(prompt) > 20000) {
     return { ok: false, message: 'Error: the scenario prompt is too long (max 20000 characters). Shorten it and try again. Nothing was saved.' };
@@ -2698,11 +2699,11 @@ function normalizeRecipeDraft(src) {
   if (!name || !prompt) {
     return { ok: false, message: 'Error: the recipe needs at least a "name" and a "prompt". Nothing was saved.' };
   }
-  if (countChars(name) > 12) {
+  if (nameTooLong(name)) {
     return {
       ok: false,
-      message: `Error: the recipe name "${name}" is too long (${countChars(name)} characters, max 12). ` +
-        'Shorten it to 2-6 concise characters that still describe the task, then try again. Nothing was saved.'
+      message: `Error: the recipe name "${name}" is too long (${countChars(name)} characters, max ${nameMaxLength(name)}). ` +
+        'Shorten it to a concise label that still describes the task, then try again. Nothing was saved.'
     };
   }
   if (countChars(prompt) > 2000) {
@@ -2809,8 +2810,12 @@ export function parseChoiceOptions(text) {
 /**
  * Guess which artifact a JSON payload describes: a chat scenario when it carries
  * a "sample", a learned note when it carries a name + text but no prompt, a Skill
- * when it carries skill-only fields, otherwise a recipe when the name is short
- * enough for a toolbar button and a scenario when it is not.
+ * when it carries skill-only fields, otherwise a recipe/scenario split.
+ *
+ * The final split is only a fallback for bare JSON blocks. Recipe names may now
+ * be much longer than 12 characters, so the legacy "short name = recipe" rule is
+ * kept at 12: longer drafts must state "target" explicitly (save_insight_action
+ * and the page-builder prompt both do) or they are read as scenarios.
  * @param {Object} payload - Parsed JSON from a model answer
  * @returns {string} 'skill' | 'scenario' | 'recipe' | 'memory'
  */
@@ -2827,7 +2832,7 @@ export function guessArtifactTarget(payload) {
   if (payload?.text !== undefined && payload?.prompt === undefined) return 'memory';
   const skillOnly = ['tools', 'usePage', 'starter', 'manualOnly', 'description'];
   if (skillOnly.some((k) => payload?.[k] !== undefined)) return 'skill';
-  return countChars(String(payload?.name || '')) <= 12 ? 'recipe' : 'scenario';
+  return countChars(String(payload?.name || '')) <= 12 ? 'recipe' : 'scenario'; // legacy bare-block heuristic
 }
 
 /**
@@ -3252,7 +3257,7 @@ registerTool({
   name: 'save_insight_action',
   sideEffect: 'write',
   i18nKey: 'tool_save_insight_action',
-  description: 'Creates an insight recipe (a one-shot analysis prompt) so the user can run it on any page from the Insightify sidebar or the right-click "Insight" menu. Pass an action object: { name, prompt }, where "name" is a very short label (2-6 characters, max 12) because it is rendered as a small button. Use it only after deciding the page is suitable; set overwrite=true to replace a recipe with the same name.',
+  description: 'Creates an insight recipe (a one-shot analysis prompt) so the user can run it on any page from the Insightify sidebar or the right-click "Insight" menu. Pass an action object: { name, prompt }, where "name" is a short label (at most 10 CJK/Japanese characters or 50 letters) because it is rendered as a small button. Use it only after deciding the page is suitable; set overwrite=true to replace a recipe with the same name.',
   parameters: {
     type: 'object',
     properties: {
