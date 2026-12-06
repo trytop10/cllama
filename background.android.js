@@ -76,9 +76,11 @@ function importAIdirActions(sd) {
 function handleMessage(request, sender, sendResponse) {
 
   if (request.action === 'process-insight') {
-    const { prompt, doc, msgId } = request;
+    const { prompt, doc, msgId, dsService } = request;
     
     processInsightForBackground(prompt, doc, {
+      // A recipe can bind a configured API; the request carries that entry id.
+      dsService: dsService || '',
       onStream: (chunk, full) => {
         sendToContentScript({
           action: "process-insight-stream",

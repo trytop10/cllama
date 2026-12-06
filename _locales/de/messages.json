@@ -1422,5 +1422,173 @@
     },
     "siteShareSite": {
         "message": "Website"
+    },
+    "cloudBackupTab": {
+        "message": "Cloud backup"
+    },
+    "cloudBackupTitle": {
+        "message": "Account backup"
+    },
+    "cloudBackupDesc": {
+        "message": "Cross-device data sync (manual)"
+    },
+    "cloudBackupHowTo": {
+        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+    },
+    "cloudBackupModeLabel": {
+        "message": "Encryption"
+    },
+    "cloudModePassphrase": {
+        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+    },
+    "cloudModeAccount": {
+        "message": "Follow my account (no passphrase; the website can help recover)"
+    },
+    "cloudModeAccountHint": {
+        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+    },
+    "cloudPassphraseLabel": {
+        "message": "Backup passphrase"
+    },
+    "cloudPassphraseConfirmLabel": {
+        "message": "Confirm passphrase"
+    },
+    "cloudHintLabel": {
+        "message": "Passphrase hint (optional, stored in clear)"
+    },
+    "cloudBackupScopeLabel": {
+        "message": "What to back up"
+    },
+    "cloudBackupWarn": {
+        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+    },
+    "cloudBackupNow": {
+        "message": "Back up now"
+    },
+    "cloudRestoreNow": {
+        "message": "Restore from cloud"
+    },
+    "cloudDeleteNow": {
+        "message": "Delete cloud backup"
+    },
+    "cloudBackupNeedToken": {
+        "message": "Configure a share token first (Website share tab)."
+    },
+    "cloudBackupNeedPassphrase": {
+        "message": "Enter your backup passphrase."
+    },
+    "cloudBackupPassMismatch": {
+        "message": "The two passphrases do not match."
+    },
+    "cloudBackupDone": {
+        "message": "Backup uploaded."
+    },
+    "cloudBackupRestoreDone": {
+        "message": "Restored from cloud backup."
+    },
+    "cloudBackupDeleted": {
+        "message": "Cloud backup deleted."
+    },
+    "cloudBackupConflict": {
+        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+    },
+    "cloudBackupFailed": {
+        "message": "Backup failed: {message}"
+    },
+    "cloudBackupConfirmDelete": {
+        "message": "Delete the cloud backup? This cannot be undone."
+    },
+    "cloudBackupDecryptFailed": {
+        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+    },
+    "cloudBackupNoBackup": {
+        "message": "No cloud backup yet."
+    },
+    "cloudBackupPreview": {
+        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+    },
+    "cloudBackupAccountReady": {
+        "message": "Account key ready (version {version})."
+    },
+    "cloudBackupNotConfigured": {
+        "message": "Account backup is not available on this site."
+    },
+    "cloudBackupUnverified": {
+        "message": "Verify your email on the website to use account backup."
+    },
+    "cloudBackupRestoreEmpty": {
+        "message": "The backup contains no restorable data."
+    },
+    "cloudBackupTooLarge": {
+        "message": "Backup is too large for the cloud. Use a local backup instead."
+    },
+    "expLearnedNotes": {
+        "message": "Learned notes"
+    },
+    "localBackupTab": {
+        "message": "Data backup"
+    },
+    "localRestoreTab": {
+        "message": "Data restore"
+    },
+    "connectAccount": {
+        "message": "Connect account"
+    },
+    "restoreUndo": {
+        "message": "Undo last restore"
+    },
+    "restoreUndoConfirm": {
+        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+    },
+    "restoreUndoDone": {
+        "message": "Restored the pre-restore snapshot."
+    },
+    "restoreUndoNone": {
+        "message": "No restore snapshot found."
+    },
+    "backupToFile": {
+        "message": "Export to file"
+    },
+    "restoreFromFile": {
+        "message": "Restore from file"
+    },
+    "accountTab": {
+        "message": "Account"
+    },
+    "backupLocalAction": {
+        "message": "Back up locally"
+    },
+    "backupCloudAction": {
+        "message": "Back up to cloud"
+    },
+    "viewCloudBackup": {
+        "message": "View cloud backup"
+    },
+    "restoreWarning": {
+        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+    },
+    "restoreUndoHint": {
+        "message": "A snapshot is saved before each restore, so you can undo it."
+    },
+    "importFileTypeError": {
+        "message": "Please choose a .json file first (only .json is supported)."
+    },
+    "artifactServiceHint": {
+        "message": "Dieses konfigurierte API wird beim Ausführen standardmäßig verwendet. Die Bindung wird nur lokal gespeichert und nicht exportiert oder importiert."
+    },
+    "artifactSelectModel": {
+        "message": "Modell auswählen"
+    },
+    "artifactSelectModelError": {
+        "message": "Wählen Sie vor dem Speichern ein Modell aus."
+    },
+    "apiImageModelUnsupported": {
+        "message": "Dieser Anbieter hat keinen von cllama unterstützten Bildgenerierungs-Endpunkt. Wählen Sie OpenRouter oder geben Sie eine kompatible Bild-API-URL ein."
+    },
+    "insightNeedsTextOrImageModel": {
+        "message": "Insight-Rezepte unterstützen nur Text- oder Bildgenerierungsmodelle. Wählen Sie eines in den API-Einstellungen."
+    },
+    "cloudBackupNeedSubscription": {
+        "message": "Cloud-Backup erfordert ein aktives Abonnement."
     }
 }

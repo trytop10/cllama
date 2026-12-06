@@ -461,3 +461,23 @@ button.btn-primary:hover {
     max-height: none;
     overflow-y: auto;
 }
+
+/* Backup/restore button icons: mask + currentColor so the icon matches the
+   button text in every variant (solid white text, outline coloured text…). */
+.btn-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: .35rem;
+    vertical-align: -0.15em;
+    background-color: currentColor;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+.bi {
+    fill: currentColor;
+}

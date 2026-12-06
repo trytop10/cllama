@@ -192,6 +192,8 @@ document.addEventListener("DOMContentLoaded", () => {
             summaryList.insertBefore(newCard, summaryList.children[0]);
 
             await processInsight(action.prompt, response, msgId, {
+                // The recipe's bound API (if any) answers this card.
+                dsService: action.dsService || '',
                 finish: (summary) => {
                     item.content = summary;
                     
@@ -298,6 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         await processInsight(action.prompt, docInfo, msgId, {
+            dsService: action.dsService || '',
             finish: (summary) => {
                 item.content = summary;
 

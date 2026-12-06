@@ -21,6 +21,9 @@ import {
   normalizeApiEntry,
   normalizeImageDefaults,
   normalizeApiList,
+  normalizeArtifactModelType,
+  apiEntriesForModelType,
+  ARTIFACT_MODEL_TYPES,
   entryFromConfig,
   isDefaultEntry,
   migrateLegacyReferences,
@@ -63,6 +66,37 @@ check('provider keys keep the historic routing values', () => {
 
 check('model kinds cover text, decision, image and video generation', () => {
   assert.deepEqual(MODEL_TYPES.map((item) => item.value), ['text', 'decision', 'image', 'video']);
+});
+
+check('artifact model types are limited to text and image generation', () => {
+  assert.deepEqual(ARTIFACT_MODEL_TYPES.map((item) => item.value), ['text', 'image']);
+});
+
+check('artifact model types filter provider entries exactly', () => {
+  const list = [
+    { id: 'text', modelType: 'text' },
+    { id: 'decision', modelType: 'decision' },
+    { id: 'image', modelType: 'image' },
+    { id: 'video', modelType: 'video' },
+    { id: 'legacy', modelType: 'chat' }
+  ];
+  // Legacy chat/reasoning entries answer the text pipeline.
+  assert.deepEqual(apiEntriesForModelType(list, 'text').map((e) => e.id), ['text', 'legacy']);
+  assert.deepEqual(apiEntriesForModelType(list, 'image').map((e) => e.id), ['image']);
+  // Decision/video are not artifact kinds, so they are not selectable.
+  assert.deepEqual(apiEntriesForModelType(list, 'decision'), []);
+  assert.deepEqual(apiEntriesForModelType(list, 'video'), []);
+  assert.deepEqual(apiEntriesForModelType(list, 'default'), []);
+  // Unknown values become text; missing/empty/unsupported values follow the
+  // default provider.
+  assert.equal(normalizeArtifactModelType('reasoning'), 'text');
+  assert.equal(normalizeArtifactModelType('nope'), 'text');
+  assert.equal(normalizeArtifactModelType(undefined), 'default');
+  assert.equal(normalizeArtifactModelType(''), 'default');
+  assert.equal(normalizeArtifactModelType('default'), 'default');
+  assert.equal(normalizeArtifactModelType('decision'), 'default');
+  assert.equal(normalizeArtifactModelType('video'), 'default');
+  assert.deepEqual(apiEntriesForModelType(null, 'text'), []);
 });
 
 check('labels are localised and unknown providers fall back to their key', () => {

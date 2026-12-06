@@ -1422,5 +1422,224 @@
     },
     "retry": {
         "message": "重试"
+    },
+    "cloudBackupTab": {
+        "message": "云端备份"
+    },
+    "cloudBackupTitle": {
+        "message": "账户备份"
+    },
+    "cloudBackupDesc": {
+        "message": "可跨设备数据同步（非自动）"
+    },
+    "cloudBackupHowTo": {
+        "message": "请先在网站账号页生成分享令牌，再到「网站分享」标签粘贴保存。"
+    },
+    "cloudBackupModeLabel": {
+        "message": "加密方式"
+    },
+    "cloudModePassphrase": {
+        "message": "口令保护（端到端加密，网站无法解密）"
+    },
+    "cloudModeAccount": {
+        "message": "跟随我的账号（无需记口令，网站可协助恢复）"
+    },
+    "cloudModeAccountHint": {
+        "message": "使用服务端派生的高熵密钥。拿到分享令牌即可解密，请妥善保管令牌。"
+    },
+    "cloudPassphraseLabel": {
+        "message": "备份口令"
+    },
+    "cloudPassphraseConfirmLabel": {
+        "message": "确认口令"
+    },
+    "cloudHintLabel": {
+        "message": "口令提示（可选，明文保存）"
+    },
+    "cloudBackupScopeLabel": {
+        "message": "备份内容"
+    },
+    "cloudBackupWarn": {
+        "message": "口令不会上传。忘记口令将无法恢复口令模式的备份，请同时保留本地备份。"
+    },
+    "cloudBackupNow": {
+        "message": "立即备份到云端"
+    },
+    "cloudRestoreNow": {
+        "message": "从云端恢复"
+    },
+    "cloudDeleteNow": {
+        "message": "删除云端备份"
+    },
+    "cloudBackupNeedToken": {
+        "message": "请先在「网站分享」中配置分享令牌。"
+    },
+    "cloudBackupNeedPassphrase": {
+        "message": "请输入备份口令。"
+    },
+    "cloudBackupPassMismatch": {
+        "message": "两次输入的口令不一致。"
+    },
+    "cloudBackupDone": {
+        "message": "已备份到云端。"
+    },
+    "cloudBackupRestoreDone": {
+        "message": "已从云端恢复。"
+    },
+    "cloudBackupDeleted": {
+        "message": "云端备份已删除。"
+    },
+    "cloudBackupConflict": {
+        "message": "云端有更新的备份（版本 {revision}），是否覆盖？"
+    },
+    "cloudBackupFailed": {
+        "message": "备份失败：{message}"
+    },
+    "cloudBackupConfirmDelete": {
+        "message": "删除云端备份？此操作无法撤销。"
+    },
+    "cloudBackupDecryptFailed": {
+        "message": "无法解密：口令错误或备份已损坏。"
+    },
+    "cloudBackupNoBackup": {
+        "message": "云端还没有备份。"
+    },
+    "cloudBackupPreview": {
+        "message": "该备份包含 {keys} 项（{sessions} 个会话）。恢复将覆盖本地数据，继续？"
+    },
+    "cloudBackupAccountReady": {
+        "message": "账号密钥就绪（版本 {version}）。"
+    },
+    "cloudBackupNotConfigured": {
+        "message": "该站点未启用账号备份。"
+    },
+    "cloudBackupUnverified": {
+        "message": "请先在网站验证邮箱后再使用账号备份。"
+    },
+    "cloudBackupRestoreEmpty": {
+        "message": "备份里没有可恢复的数据。"
+    },
+    "cloudBackupTooLarge": {
+        "message": "备份过大，无法上传云端，请改用本地备份。"
+    },
+    "expLearnedNotes": {
+        "message": "学习笔记"
+    },
+    "reportBase": {
+        "message": "基础配置"
+    },
+    "reportProviders": {
+        "message": "数据源"
+    },
+    "reportSkills": {
+        "message": "技能"
+    },
+    "reportMcp": {
+        "message": "MCP"
+    },
+    "reportBookmarks": {
+        "message": "书签"
+    },
+    "reportInsights": {
+        "message": "洞察"
+    },
+    "reportLearn": {
+        "message": "学习笔记"
+    },
+    "reportChat": {
+        "message": "聊天记录"
+    },
+    "reportUrls": {
+        "message": "站点适配"
+    },
+    "reportActions": {
+        "message": "操作"
+    },
+    "reportScenarios": {
+        "message": "场景"
+    },
+    "restorePreviewTitle": {
+        "message": "恢复预览"
+    },
+    "restoreReplaceHint": {
+        "message": "以上类别将替换本地数据；未包含的类别保持不变。"
+    },
+    "restoreSnapshotHint": {
+        "message": "恢复前会自动保存一份本地快照。"
+    },
+    "localBackupTab": {
+        "message": "数据备份"
+    },
+    "localRestoreTab": {
+        "message": "数据恢复"
+    },
+    "connectAccount": {
+        "message": "连接账号"
+    },
+    "connectDone": {
+        "message": "已连接。"
+    },
+    "connectFailed": {
+        "message": "连接失败。"
+    },
+    "connectUnsupported": {
+        "message": "当前浏览器不支持自动登录，请手动粘贴令牌。"
+    },
+    "restoreUndo": {
+        "message": "撤销上次恢复"
+    },
+    "restoreUndoConfirm": {
+        "message": "恢复到上次恢复前的快照？当前改动将被覆盖。"
+    },
+    "restoreUndoDone": {
+        "message": "已恢复到上次恢复前的快照。"
+    },
+    "restoreUndoNone": {
+        "message": "没有找到恢复前的快照。"
+    },
+    "backupToFile": {
+        "message": "导出到文件"
+    },
+    "restoreFromFile": {
+        "message": "从文件恢复"
+    },
+    "accountTab": {
+        "message": "账号"
+    },
+    "backupLocalAction": {
+        "message": "本地备份"
+    },
+    "backupCloudAction": {
+        "message": "云端备份"
+    },
+    "viewCloudBackup": {
+        "message": "查看云端备份"
+    },
+    "restoreWarning": {
+        "message": "恢复会替换备份中包含的本地类别；未包含的类别保持不变。恢复前会自动保存快照。"
+    },
+    "restoreUndoHint": {
+        "message": "每次恢复前都会自动保存快照，可撤销。"
+    },
+    "importFileTypeError": {
+        "message": "请先选择一个 .json 文件（仅支持 .json）。"
+    },
+    "artifactServiceHint": {
+        "message": "运行该项时默认使用这个已配置的 API。绑定仅保存在本地，不会随导出或导入迁移。"
+    },
+    "artifactSelectModel": {
+        "message": "请选择模型"
+    },
+    "artifactSelectModelError": {
+        "message": "请先选择一个模型再保存。"
+    },
+    "apiImageModelUnsupported": {
+        "message": "该供应商没有 cllama 支持的图像生成端点。请选择 OpenRouter，或填写兼容的图像 API 地址。"
+    },
+    "insightNeedsTextOrImageModel": {
+        "message": "洞察配方只支持文本模型或生图模型，请在 API 设置中重新选择。"
+    },
+    "cloudBackupNeedSubscription": {
+        "message": "云端备份需要有效订阅。"
     }
 }

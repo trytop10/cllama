@@ -1,12 +1,23 @@
-import { i18n, DB_KEY, applyArtifact, isBuiltinArtifact } from '../js/cllama.js';
+import { i18n, DB_KEY, applyArtifact, isBuiltinArtifact, getRuntimeConfig } from '../js/cllama.js';
 import { browser } from '../js/browser.mjs';
 import { escapeHtml, getLanguageCode, replaceElementContent } from '../js/util.js';
 import { buildScenarioItem, shareLocale } from '../js/share-export.mjs';
 import { shareArtifact } from '../js/share-action.mjs';
 import { SITE_BASE, siteKindUrl } from '../js/site-config.mjs';
 import { countNameChars, nameMaxLength, nameTooLong } from '../js/name-limits.mjs';
+import {
+    ARTIFACT_MODEL_TYPE_DEFAULT,
+    ARTIFACT_MODEL_TYPES,
+    apiEntryId,
+    apiEntryDisplay,
+    apiEntriesForModelType,
+    isArtifactDefaultModelType,
+    modelTypeLabel,
+    normalizeArtifactModelType,
+    resolveApiEntry
+} from '../js/api-providers.mjs';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
 
     const configList = document.getElementById('config-list');
     const addConfigModal = new bootstrap.Modal(document.getElementById('addConfigModal'));
@@ -26,6 +37,89 @@ document.addEventListener('DOMContentLoaded', () => {
     let configurations = [];
     let pendingImport = null;
     const parser = new DOMParser();
+    const tr = (key) => browser.i18n.getMessage(key);
+    let serviceEntries = []; // Configured LLM APIs available for binding
+
+    /**
+     * Fill the model-type select once (labels are localised). The default option
+     * means "use the default provider"; concrete types require choosing a model.
+     */
+    function loadModelTypeOptions() {
+        const select = document.getElementById('scenarioModelType');
+        if (!select || select.options.length) return;
+        select.add(new Option(tr('apiUseDefaultProvider') || 'Same as default', ARTIFACT_MODEL_TYPE_DEFAULT));
+        ARTIFACT_MODEL_TYPES.forEach((item) => {
+            select.add(new Option(modelTypeLabel(item.value, tr), item.value));
+        });
+    }
+
+    /**
+     * Read the configured APIs so the binding dropdown can be filtered.
+     */
+    async function loadServiceConfig() {
+        const config = await getRuntimeConfig();
+        serviceEntries = Array.isArray(config?.dsList) ? config.dsList : [];
+    }
+
+    /**
+     * Rebuild the API dropdown for the selected model type.
+     *
+     * - "Same as default provider" keeps a single disabled option: no concrete
+     *   model needs to be chosen.
+     * - A concrete type lists only the configured APIs of that type and starts on
+     *   "Please select model"; saving without a choice is rejected by the caller.
+     * @param {string} [selectedId] - Binding to select
+     */
+    function rebuildServiceOptions(selectedId = '') {
+        const select = document.getElementById('scenarioService');
+        const typeSelect = document.getElementById('scenarioModelType');
+        if (!select) return;
+
+        select.innerHTML = '';
+        if (isArtifactDefaultModelType(typeSelect?.value)) {
+            select.add(new Option(tr('apiUseDefaultProvider') || 'Same as default', ''));
+            select.disabled = true;
+            return;
+        }
+
+        select.disabled = false;
+        select.add(new Option(tr('artifactSelectModel') || 'Select a model', ''));
+        apiEntriesForModelType(serviceEntries, typeSelect?.value).forEach((entry) => {
+            select.add(new Option(apiEntryDisplay(entry, tr) || entry.service, apiEntryId(entry)));
+        });
+
+        if (selectedId) {
+            // Keep a stored binding visible even when its entry is temporarily gone.
+            const known = Array.from(select.options).some((opt) => opt.value === selectedId);
+            if (!known) select.add(new Option(selectedId, selectedId));
+        }
+        select.value = selectedId || '';
+    }
+
+    /**
+     * One-line description of an item's model type and bound API.
+     * @param {Object} item - Scenario entry
+     * @returns {string} Display text
+     */
+    function describeService(item) {
+        if (isArtifactDefaultModelType(item?.modelType)) {
+            return tr('apiUseDefaultProvider') || 'Same as default';
+        }
+        const type = modelTypeLabel(item?.modelType, tr);
+        const entry = item?.dsService ? resolveApiEntry(serviceEntries, item.dsService) : null;
+        const bound = entry ? apiEntryDisplay(entry, tr) : (item?.dsService || '');
+        return bound ? `${type} · ${bound}` : type;
+    }
+
+    /**
+     * Store or remove the local API binding.
+     * @param {Object} target - Entry being saved
+     * @param {string} dsService - Selected entry id ('' removes it)
+     */
+    function setServiceBinding(target, dsService) {
+        if (dsService) target.dsService = dsService;
+        else delete target.dsService;
+    }
 
     /**
      * Setup character counters for input fields with maxlength attribute
@@ -57,6 +151,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const name = document.getElementById('name').value.trim();
         const prompt = document.getElementById('prompt').value.trim();
         const sample = document.getElementById('sample').value.trim();
+        const modelType = normalizeArtifactModelType(document.getElementById('scenarioModelType').value);
+        const dsService = (document.getElementById('scenarioService').value || '').trim();
+
+        // A concrete model type requires a matching configured API; otherwise the
+        // scenario would silently run on an unrelated default provider.
+        if (!isArtifactDefaultModelType(modelType) && !dsService) {
+            alert(tr('artifactSelectModelError') || 'Select a model before saving.');
+            return;
+        }
+        const binding = isArtifactDefaultModelType(modelType) ? '' : dsService;
         
         if (name.length > 0 && prompt.length > 1) {
             if (nameTooLong(name)) {
@@ -71,12 +175,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     data.name = name;
                     data.prompt = prompt;
                     data.sample = sample || "";
+                    data.modelType = modelType;
+                    setServiceBinding(data, binding);
                     
                     const targetDom = document.getElementById("sp_" + aidId);
                     if (targetDom) {
                         targetDom.querySelector(".card-title").innerText = name;
                         replaceElementContent(targetDom.querySelector(".card-text"), prompt);
                         targetDom.querySelector(".card-sample").innerText = sample;
+                        const service = targetDom.querySelector(".card-service");
+                        if (service) service.textContent = describeService(data);
                     }
                 } else {
                     alert(browser.i18n.getMessage("noUpdateDataError"));
@@ -84,7 +192,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 // Create new configuration
                 const acId = Date.now();
-                const data = { id: acId, name, prompt, sample };
+                const data = { id: acId, name, prompt, sample, modelType };
+                setServiceBinding(data, binding);
                 configurations.push(data);
                 appendConfigItem(data);
             }
@@ -111,8 +220,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('add-config-btn').addEventListener('click', () => {
         resetForm();
         document.getElementById("aidId").value = "";
+        const typeSelect = document.getElementById('scenarioModelType');
+        if (typeSelect) typeSelect.value = ARTIFACT_MODEL_TYPE_DEFAULT;
+        rebuildServiceOptions('');
         addConfigModal.show();
         setTimeout(setupCharacterCounters, 100);
+    });
+
+    // The API list depends on the model type: switching it clears an incompatible
+    // binding instead of leaving one the user cannot see.
+    document.getElementById('scenarioModelType').addEventListener('change', () => {
+        rebuildServiceOptions('');
     });
 
     /**
@@ -143,6 +261,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('name').value = item.name;
             document.getElementById('prompt').value = item.prompt;
             document.getElementById('sample').value = item.sample || "";
+            const typeSelect = document.getElementById('scenarioModelType');
+            if (typeSelect) typeSelect.value = normalizeArtifactModelType(item.modelType);
+            rebuildServiceOptions(item.dsService || '');
             addConfigModal.show();
             setTimeout(setupCharacterCounters, 100);
         });
@@ -167,6 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <button class="btn btn-sm btn-outline-secondary edit-btn" type="button">✍</button>
                             </div>
                         </div>
+                        <div class="card-service text-muted small mb-1">${escapeHtml(describeService(item))}</div>
                         <div class="card-text text-muted card-cust-height markdown-body">${escapeHtml(item.prompt)}</div>
                         <div class="card-sample">${sample}</div>
                     </div>
@@ -175,6 +297,10 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
     
+    // Model types / API options must exist before the first card is rendered.
+    loadModelTypeOptions();
+    await loadServiceConfig();
+
     /**
      * Load configurations from storage. The promise lets the import preview
      * check for name conflicts before it is shown.
@@ -235,6 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 name: String(d.name || '').trim(),
                 prompt: String(d.prompt || '').trim(),
                 sample: String(d.sample || '').trim(),
+                modelType: d.modelType,
                 title: String(d.name || '').trim()
             };
             configurationsReady.then(() => {
@@ -325,7 +452,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await applyArtifact('scenario', {
                 name: pendingImport.item.name,
                 prompt: pendingImport.item.prompt,
-                sample: pendingImport.item.sample || ''
+                sample: pendingImport.item.sample || '',
+                modelType: pendingImport.item.modelType
             }, { overwrite: importPreviewOverwrite.checked });
             if (!res.ok) {
                 importPreviewError.textContent = res.error === 'exists'

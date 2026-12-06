@@ -94,28 +94,60 @@ export class ImageClient {
         if (!/\/images\/models$/.test(url.pathname) && !url.searchParams.has('output_modalities')) {
           url.searchParams.set('output_modalities', 'image');
         }
-        const response = await fetch(url.toString(), {
-          headers: {
-            Authorization: `Bearer ${this.apiKey}`,
-            'Content-Type': 'application/json'
+
+        // OpenRouter has been observed returning an EMPTY list for this
+        // endpoint when the request carries a real API key, while the public
+        // catalogue still returns every image model. Try the authenticated
+        // request first, then retry the same catalogue without credentials.
+        // Each attempt gets its own cache-busting key so the public retry
+        // cannot be served the cached empty response from the keyed request.
+        const attempts = [
+          {
+            headers: {
+              Authorization: `Bearer ${this.apiKey}`,
+              'Content-Type': 'application/json'
+            }
+          },
+          {
+            headers: { 'Content-Type': 'application/json' }
           }
-        });
-        if (!response.ok) {
-          lastError = new Error(`model list failed with status ${response.status}`);
-          continue;
+        ];
+
+        for (let attempt = 0; attempt < attempts.length; attempt++) {
+          // OpenRouter serves this catalogue with a public HTTP cache. A stale
+          // empty entry must not make the settings dialog report "0 models"
+          // forever, so every request bypasses the cache and uses a unique key.
+          const requestUrl = new URL(url.toString());
+          requestUrl.searchParams.set('_', `${Date.now()}-${attempt}`);
+          try {
+            const response = await fetch(requestUrl.toString(), {
+              cache: 'no-store',
+              headers: attempts[attempt].headers
+            });
+            if (!response.ok) {
+              lastError = new Error(`model list failed with status ${response.status}`);
+              continue;
+            }
+            const payload = await response.json();
+            const list = Array.isArray(payload?.data) ? payload.data : [];
+            const infoById = {};
+            const ids = [];
+            for (const item of list) {
+              const id = typeof item?.id === 'string' ? item.id : '';
+              if (!id) continue;
+              ids.push(id);
+              infoById[id] = item;
+            }
+            if (!ids.length) {
+              lastError = new Error('empty image model list');
+              continue;
+            }
+            this.modelsCache = { ids: sortModelNames(ids), infoById };
+            return this.modelsCache;
+          } catch (error) {
+            lastError = error;
+          }
         }
-        const payload = await response.json();
-        const list = Array.isArray(payload?.data) ? payload.data : [];
-        const infoById = {};
-        const ids = [];
-        for (const item of list) {
-          const id = typeof item?.id === 'string' ? item.id : '';
-          if (!id) continue;
-          ids.push(id);
-          infoById[id] = item;
-        }
-        this.modelsCache = { ids: sortModelNames(ids), infoById };
-        return this.modelsCache;
       } catch (error) {
         lastError = error;
       }

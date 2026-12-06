@@ -1422,5 +1422,224 @@
     },
     "retry": {
         "message": "重試"
+    },
+    "cloudBackupTab": {
+        "message": "雲端備份"
+    },
+    "cloudBackupTitle": {
+        "message": "帳戶備份"
+    },
+    "cloudBackupDesc": {
+        "message": "可跨裝置資料同步（非自動）"
+    },
+    "cloudBackupHowTo": {
+        "message": "請先在網站帳號頁產生分享權杖，再到「網站分享」標籤貼上儲存。"
+    },
+    "cloudBackupModeLabel": {
+        "message": "加密方式"
+    },
+    "cloudModePassphrase": {
+        "message": "口令保護（端對端加密，網站無法解密）"
+    },
+    "cloudModeAccount": {
+        "message": "跟隨我的帳號（無需記口令，網站可協助恢復）"
+    },
+    "cloudModeAccountHint": {
+        "message": "使用伺服器派生的高熵金鑰。取得分享權杖即可解密，請妥善保管。"
+    },
+    "cloudPassphraseLabel": {
+        "message": "備份口令"
+    },
+    "cloudPassphraseConfirmLabel": {
+        "message": "確認口令"
+    },
+    "cloudHintLabel": {
+        "message": "口令提示（可選，明文保存）"
+    },
+    "cloudBackupScopeLabel": {
+        "message": "備份內容"
+    },
+    "cloudBackupWarn": {
+        "message": "口令不會上傳。忘記口令將無法恢復口令模式的備份，請同時保留本機備份。"
+    },
+    "cloudBackupNow": {
+        "message": "立即備份到雲端"
+    },
+    "cloudRestoreNow": {
+        "message": "從雲端恢復"
+    },
+    "cloudDeleteNow": {
+        "message": "刪除雲端備份"
+    },
+    "cloudBackupNeedToken": {
+        "message": "請先在「網站分享」中設定分享權杖。"
+    },
+    "cloudBackupNeedPassphrase": {
+        "message": "請輸入備份口令。"
+    },
+    "cloudBackupPassMismatch": {
+        "message": "兩次輸入的口令不一致。"
+    },
+    "cloudBackupDone": {
+        "message": "已備份到雲端。"
+    },
+    "cloudBackupRestoreDone": {
+        "message": "已從雲端恢復。"
+    },
+    "cloudBackupDeleted": {
+        "message": "雲端備份已刪除。"
+    },
+    "cloudBackupConflict": {
+        "message": "雲端有更新的備份（版本 {revision}），是否覆蓋？"
+    },
+    "cloudBackupFailed": {
+        "message": "備份失敗：{message}"
+    },
+    "cloudBackupConfirmDelete": {
+        "message": "刪除雲端備份？此操作無法復原。"
+    },
+    "cloudBackupDecryptFailed": {
+        "message": "無法解密：口令錯誤或備份已損壞。"
+    },
+    "cloudBackupNoBackup": {
+        "message": "雲端還沒有備份。"
+    },
+    "cloudBackupPreview": {
+        "message": "該備份包含 {keys} 項（{sessions} 個會話）。恢復將覆蓋本機資料，繼續？"
+    },
+    "cloudBackupAccountReady": {
+        "message": "帳號金鑰就緒（版本 {version}）。"
+    },
+    "cloudBackupNotConfigured": {
+        "message": "該站點未啟用帳號備份。"
+    },
+    "cloudBackupUnverified": {
+        "message": "請先在網站驗證信箱後再使用帳號備份。"
+    },
+    "cloudBackupRestoreEmpty": {
+        "message": "備份裡沒有可恢復的資料。"
+    },
+    "cloudBackupTooLarge": {
+        "message": "備份過大，無法上傳雲端，請改用本機備份。"
+    },
+    "expLearnedNotes": {
+        "message": "學習筆記"
+    },
+    "reportBase": {
+        "message": "基礎設定"
+    },
+    "reportProviders": {
+        "message": "資料源"
+    },
+    "reportSkills": {
+        "message": "技能"
+    },
+    "reportMcp": {
+        "message": "MCP"
+    },
+    "reportBookmarks": {
+        "message": "書籤"
+    },
+    "reportInsights": {
+        "message": "洞察"
+    },
+    "reportLearn": {
+        "message": "學習筆記"
+    },
+    "reportChat": {
+        "message": "聊天記錄"
+    },
+    "reportUrls": {
+        "message": "站點適配"
+    },
+    "reportActions": {
+        "message": "操作"
+    },
+    "reportScenarios": {
+        "message": "場景"
+    },
+    "restorePreviewTitle": {
+        "message": "恢復預覽"
+    },
+    "restoreReplaceHint": {
+        "message": "以上類別將替換本機資料；未包含的類別保持不變。"
+    },
+    "restoreSnapshotHint": {
+        "message": "恢復前會自動保存一份本機快照。"
+    },
+    "localBackupTab": {
+        "message": "資料備份"
+    },
+    "localRestoreTab": {
+        "message": "資料恢復"
+    },
+    "connectAccount": {
+        "message": "連接帳號"
+    },
+    "connectDone": {
+        "message": "已連接。"
+    },
+    "connectFailed": {
+        "message": "連接失敗。"
+    },
+    "connectUnsupported": {
+        "message": "目前瀏覽器不支援自動登入，請手動貼上權杖。"
+    },
+    "restoreUndo": {
+        "message": "撤銷上次恢復"
+    },
+    "restoreUndoConfirm": {
+        "message": "恢復到上次恢復前的快照？目前改動將被覆蓋。"
+    },
+    "restoreUndoDone": {
+        "message": "已恢復到上次恢復前的快照。"
+    },
+    "restoreUndoNone": {
+        "message": "沒有找到恢復前的快照。"
+    },
+    "backupToFile": {
+        "message": "匯出到檔案"
+    },
+    "restoreFromFile": {
+        "message": "從檔案恢復"
+    },
+    "accountTab": {
+        "message": "帳號"
+    },
+    "backupLocalAction": {
+        "message": "本機備份"
+    },
+    "backupCloudAction": {
+        "message": "雲端備份"
+    },
+    "viewCloudBackup": {
+        "message": "查看雲端備份"
+    },
+    "restoreWarning": {
+        "message": "恢復會替換備份中包含的本機類別；未包含的類別保持不變。恢復前會自動保存快照。"
+    },
+    "restoreUndoHint": {
+        "message": "每次恢復前都會自動保存快照，可撤銷。"
+    },
+    "importFileTypeError": {
+        "message": "請先選擇一個 .json 檔案（僅支援 .json）。"
+    },
+    "artifactServiceHint": {
+        "message": "執行該項目時預設使用這個已設定的 API。綁定只保存在本機，不會隨匯出或匯入移轉。"
+    },
+    "artifactSelectModel": {
+        "message": "請選擇模型"
+    },
+    "artifactSelectModelError": {
+        "message": "請先選擇一個模型再儲存。"
+    },
+    "apiImageModelUnsupported": {
+        "message": "該供應商沒有 cllama 支援的圖像生成端點。請選擇 OpenRouter，或填寫相容的圖像 API 位址。"
+    },
+    "insightNeedsTextOrImageModel": {
+        "message": "洞察配方只支援文字模型或生圖模型，請在 API 設定中重新選擇。"
+    },
+    "cloudBackupNeedSubscription": {
+        "message": "雲端備份需要有效訂閱。"
     }
 }

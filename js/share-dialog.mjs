@@ -72,7 +72,12 @@ function showDialog({ title, message, details = [], actions = [] }) {
     actions.forEach((action, index) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `btn ${action.className || (index === 0 ? 'btn-primary' : 'btn-outline-secondary')}`;
+      btn.className = `btn btn-sm ${action.className || (index === 0 ? 'btn-primary' : 'btn-outline-secondary')}`;
+      btn.style.minWidth = '6rem';
+      btn.style.height = '2.3rem';
+      btn.style.display = 'inline-flex';
+      btn.style.alignItems = 'center';
+      btn.style.justifyContent = 'center';
       btn.textContent = action.label;
       btn.addEventListener('click', () => finish(action.id));
       footer.appendChild(btn);
@@ -93,20 +98,6 @@ function showDialog({ title, message, details = [], actions = [] }) {
       first?.focus();
     }, { once: true });
   });
-}
-
-export async function showNoTokenDialog(locale) {
-  const choice = await showDialog({
-    title: m('shareNoTokenTitle', 'Share token required'),
-    message: m('shareNoTokenMessage', 'Generate a token on your website account page, then paste it into cllama settings.'),
-    actions: [
-      { id: 'settings', label: m('shareOpenSettings', 'Open settings') },
-      { id: 'website', label: m('shareOpenTokenPage', 'Open website account'), className: 'btn-outline-secondary' },
-      { id: 'cancel', label: m('cancel', 'Cancel'), className: 'btn-outline-secondary' }
-    ]
-  });
-  if (choice === 'settings') openExtensionSettings();
-  if (choice === 'website') openShareTokenPage(locale);
 }
 
 export async function showTokenInvalidDialog(locale) {

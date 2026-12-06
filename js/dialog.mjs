@@ -32,8 +32,8 @@ export function confirm(message, options = {}) {
             <p>${message}</p>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${config.cancelText}</button>
-            <button type="button" class="btn btn-primary">${config.okText}</button>
+            <button type="button" class="btn btn-sm btn-secondary" style="min-width:6rem;height:2.3rem;display:inline-flex;align-items:center;justify-content:center;" data-bs-dismiss="modal">${config.cancelText}</button>
+            <button type="button" class="btn btn-sm btn-primary" style="min-width:6rem;height:2.3rem;display:inline-flex;align-items:center;justify-content:center;">${config.okText}</button>
           </div>
         </div>
       </div>
@@ -102,7 +102,7 @@ export function balert(message, options = {}) {
             <p>${message}</p>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-primary">${config.okText}</button>
+            <button type="button" class="btn btn-sm btn-primary" style="min-width:6rem;height:2.3rem;display:inline-flex;align-items:center;justify-content:center;">${config.okText}</button>
           </div>
         </div>
       </div>

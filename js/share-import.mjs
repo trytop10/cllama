@@ -7,6 +7,7 @@
 // to confirm before anything is written.
 
 import { nameMaxLength, nameTooLong } from './name-limits.mjs';
+import { normalizeArtifactModelType } from './api-providers.mjs';
 
 export const SHARE_FORMAT = 'cllama.item';
 export const SHARE_FORMAT_VERSION = 1;
@@ -121,7 +122,7 @@ export function normalizeShareItem(raw) {
     if (nameTooLong(name)) return fail('E_SCHEMA', `A recipe name must be at most ${nameMaxLength(name)} characters.`);
     if (!prompt) return fail('E_SCHEMA', 'A recipe needs a prompt.');
     if (countChars(prompt) > 2000) return fail('E_SCHEMA', 'A recipe prompt must be at most 2000 characters.');
-    return { ok: true, item: { ...base, prompt } };
+    return { ok: true, item: { ...base, prompt, modelType: normalizeArtifactModelType(p.modelType) } };
   }
 
   if (kind === 'scenario') {
@@ -129,7 +130,7 @@ export function normalizeShareItem(raw) {
     if (nameTooLong(name)) return fail('E_SCHEMA', `A scenario name must be at most ${nameMaxLength(name)} characters.`);
     if (!prompt) return fail('E_SCHEMA', 'A scenario needs a prompt.');
     if (countChars(prompt) > 20000) return fail('E_SCHEMA', 'A scenario prompt must be at most 20000 characters.');
-    return { ok: true, item: { ...base, prompt, sample: text(p.sample, 300) } };
+    return { ok: true, item: { ...base, prompt, sample: text(p.sample, 300), modelType: normalizeArtifactModelType(p.modelType) } };
   }
 
   if (kind === 'skill') {

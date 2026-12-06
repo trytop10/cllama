@@ -69,6 +69,27 @@ check('normalizes a recipe', () => {
   assert.equal(res.ok, true);
   assert.equal(res.item.kind, 'recipe');
   assert.equal(res.item.prompt, 'Summarize this page.');
+  assert.equal(res.item.modelType, 'default');
+});
+
+check('carries a valid artifact model type and falls back to text', () => {
+  const image = normalizeShareItem(item({
+    kind: 'scenario',
+    payload: {
+      name: 'ImageMaker',
+      prompt: 'Draw a poster.',
+      modelType: 'image'
+    }
+  }));
+  assert.equal(image.ok, true);
+  assert.equal(image.item.modelType, 'image');
+
+  const bogus = normalizeShareItem(item({
+    kind: 'recipe',
+    payload: { name: 'Digest', prompt: 'Summarize.', modelType: 'not-a-kind' }
+  }));
+  assert.equal(bogus.ok, true);
+  assert.equal(bogus.item.modelType, 'text');
 });
 
 check('normalizes a skill and keeps tools', () => {

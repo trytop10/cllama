@@ -11,6 +11,7 @@ import {
   findDefaultEntry,
   normalizeApiList,
   normalizeModelType,
+  normalizeArtifactModelType,
   normalizeImageDefaults,
   migrateLegacyReferences,
   isImageModelType,
@@ -410,27 +411,51 @@ function insightRequestOptions() {
 }
 
 /**
- * Prepares client and message data for insight processing
+ * Resolves the data source that answers one insight request.
+ *
+ * A recipe may bind its own configured API. It wins over the global insight
+ * setting, which in turn wins over the default provider. A stale binding
+ * (provider deleted after the recipe was saved) falls back to the global
+ * insight setting instead of silently using the chat default.
+ *
+ * @param {Object} [options] - Call options; `dsService` is the bound API entry
+ * @returns {Promise<{clientService: Object, serviceConfig: Object, modelType: string}>}
  * @private
  */
-async function _getInsightClientAndData(prompt, doc) {
+async function _resolveInsightService(options = {}) {
   await getClientService();
 
-  const insightServiceName = runtimeConfig.insightService;
-  let clientService = chatClient;
-  let serviceConfig = runtimeConfig;
-
-  if (insightServiceName && runtimeConfig.dsList) {
-    const foundConfig = resolveApiEntry(runtimeConfig.dsList, insightServiceName);
-    if (foundConfig) {
-      clientService = getServiceInstance(foundConfig);
-      serviceConfig = foundConfig;
-    }
+  const boundServiceName = options?.dsService || '';
+  let foundConfig = boundServiceName && runtimeConfig.dsList
+    ? resolveApiEntry(runtimeConfig.dsList, boundServiceName)
+    : null;
+  if (!foundConfig && runtimeConfig.insightService && runtimeConfig.dsList) {
+    foundConfig = resolveApiEntry(runtimeConfig.dsList, runtimeConfig.insightService);
   }
-  // Insight is a text pipeline. An image/video entry has no chat endpoint and
-  // would fail with an obscure 404, so refuse with a clear message instead.
-  const insightModelType = serviceConfig.modelType || runtimeConfig.modelType;
-  if (isImageModelType(insightModelType) || isVideoModelType(insightModelType)) {
+
+  const serviceConfig = foundConfig || runtimeConfig;
+  const clientService = foundConfig ? getServiceInstance(foundConfig) : chatClient;
+  const modelType = normalizeModelType(serviceConfig.modelType || runtimeConfig.modelType);
+  return { clientService, serviceConfig, modelType, entryId: foundConfig?.id || '' };
+}
+
+/**
+ * Prepares client and message data for insight processing
+ * @param {string} prompt - System or user prompt
+ * @param {Object} doc - Document with title and content
+ * @param {Object} [options] - Call options; `dsService` is the API entry bound to the recipe
+ * @private
+ */
+async function _getInsightClientAndData(prompt, doc, options = {}) {
+  // Insight text handling has its own prompt shape, but the source resolution
+  // (bound recipe API → global insight API → default) is shared with the image
+  // branch in processInsight().
+  const { clientService, serviceConfig, modelType } = await _resolveInsightService(options);
+
+  // The background/Android path can only stream text. An image/video entry has
+  // no chat endpoint and would fail with an obscure 404, so refuse with a clear
+  // message instead.
+  if (isImageModelType(modelType) || isVideoModelType(modelType)) {
     throw new Error(browser.i18n.getMessage('insightNeedsTextModel')
       || 'Insight requires a text model. Pick one in the API settings.');
   }
@@ -458,6 +483,56 @@ async function _getInsightClientAndData(prompt, doc) {
   return { clientService, msgData };
 }
 
+/** Upper bound for the prompt sent to an image model from the insight panel. */
+const MAX_INSIGHT_IMAGE_PROMPT = 8000;
+
+/**
+ * Runs one insight recipe on an image-generation model and renders the result
+ * as image(s) inside the insight card. The recipe prompt is the image
+ * instruction; `${doc.*}` templates are rendered exactly like the text path.
+ *
+ * @param {string} prompt - Recipe prompt
+ * @param {Object} doc - Page data ({ title, content, url })
+ * @param {HTMLElement} target - Card body being rendered
+ * @param {Object} [options] - { dsService, finish, error, onStart }
+ * @param {Object} [resolved] - Resolved insight service (from _resolveInsightService)
+ * @returns {Promise<void>}
+ * @private
+ */
+async function _processImageInsight(prompt, doc, target, options = {}, resolved = {}) {
+  let text = prompt.indexOf('${doc.') > 0
+    ? TextProcessor.renderTemplate(prompt, doc)
+    : `${prompt}\n\n${doc.title || ''}\n${doc.content || ''}`;
+  if (text.length > MAX_INSIGHT_IMAGE_PROMPT) {
+    text = text.slice(0, MAX_INSIGHT_IMAGE_PROMPT);
+  }
+
+  target.textContent = browser.i18n.getMessage('imageGenerating') || 'Generating image…';
+
+  try {
+    const result = await generateImages(text, {
+      // The resolved entry is authoritative (a stale recipe binding already
+      // fell back to the global insight setting); passing the raw stale id would
+      // make generateImages fall back to the unrelated default provider.
+      dsService: resolved.entryId || options?.dsService || '',
+      signal: options?.signal,
+      onStart: options?.onStart
+    });
+    const images = (result.images || []).filter((image) => image?.dataUrl);
+    if (!images.length) {
+      throw new Error('empty image response');
+    }
+    const html = images.map((image) =>
+      `<img src="${image.dataUrl}" alt="insight image" style="max-width:100%;height:auto;border-radius:8px;">`
+    ).join('\n');
+    replaceElementContent(target, html);
+    if (typeof options?.finish === 'function') options.finish(html);
+  } catch (error) {
+    target.textContent = error?.message || String(error);
+    if (typeof options?.error === 'function') options.error(error, null);
+  }
+}
+
 /**
  * Processes insight request for background script
  * @param {string} prompt - System or user prompt
@@ -467,7 +542,7 @@ async function _getInsightClientAndData(prompt, doc) {
 export async function processInsightForBackground(prompt, doc, options) {
   let clientData;
   try {
-    clientData = await _getInsightClientAndData(prompt, doc);
+    clientData = await _getInsightClientAndData(prompt, doc, options);
   } catch (error) {
     if (typeof options?.onError === 'function') options.onError(error, null);
     return;
@@ -496,9 +571,36 @@ export async function processInsight(prompt, doc, msgId, options) {
     return;
   }
 
+  let resolved;
+  try {
+    resolved = await _resolveInsightService(options);
+  } catch (error) {
+    target.textContent = error?.message || String(error);
+    if (typeof options?.error === 'function') options.error(error, msgId);
+    return;
+  }
+
+  // Artifact model kinds are restricted to text and image generation. A legacy
+  // provider binding may still point at a decision/video entry; fail explicitly
+  // instead of silently running the wrong pipeline.
+  if (resolved.modelType !== 'text' && !isImageModelType(resolved.modelType)) {
+    const error = new Error(browser.i18n.getMessage('insightNeedsTextOrImageModel')
+      || 'Insight recipes support only text or image-generation models. Pick one in the API settings.');
+    target.textContent = error.message;
+    if (typeof options?.error === 'function') options.error(error, msgId);
+    return;
+  }
+
+  // Recipe bound to a text-to-image model: generate the image(s) instead of
+  // sending the recipe to a chat endpoint. The card stores the rendered image.
+  if (isImageModelType(resolved.modelType)) {
+    await _processImageInsight(prompt, doc, target, options, resolved);
+    return;
+  }
+
   let clientData;
   try {
-    clientData = await _getInsightClientAndData(prompt, doc);
+    clientData = await _getInsightClientAndData(prompt, doc, options);
   } catch (error) {
     // Misconfigured provider (e.g. the default is an image model). Show the
     // reason instead of leaving the card on "waiting" forever.
@@ -2683,7 +2785,7 @@ function normalizeScenarioDraft(src) {
     sample = [...sample].slice(0, 300).join('');
     notes.push('sample truncated to 300 characters');
   }
-  return { ok: true, entry: { name, prompt, sample }, notes };
+  return { ok: true, entry: { name, prompt, sample, modelType: normalizeArtifactModelType(src?.modelType) }, notes };
 }
 
 /**
@@ -2709,7 +2811,7 @@ function normalizeRecipeDraft(src) {
   if (countChars(prompt) > 2000) {
     return { ok: false, message: 'Error: the recipe prompt is too long (max 2000 characters). Shorten it and try again. Nothing was saved.' };
   }
-  return { ok: true, entry: { name, prompt }, notes: [] };
+  return { ok: true, entry: { name, prompt, modelType: normalizeArtifactModelType(src?.modelType) }, notes: [] };
 }
 
 /**
@@ -3077,7 +3179,14 @@ export async function applyArtifact(target, payload, options = {}) {
   }
 
   const index = list.findIndex((it) => String(it?.name || '').toLowerCase() === name.toLowerCase());
+  const existing = index >= 0 ? list[index] : null;
   const stored = { ...entry };
+  // A website import / in-chat draft never carries a local API binding. When a
+  // same-named item is overwritten, keep the binding already configured on this
+  // device as long as it still matches the item's model type.
+  if (existing?.dsService && normalizeArtifactModelType(existing.modelType) === normalizeArtifactModelType(entry.modelType)) {
+    stored.dsService = existing.dsService;
+  }
   let action;
   if (index >= 0) {
     if (!overwrite) {

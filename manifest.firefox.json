@@ -3,7 +3,7 @@
   "name": "__MSG_extensionName__",
   "version": "3.3.6",
   "description": "__MSG_cllamaDescription__",
-  "permissions": ["activeTab", "storage", "unlimitedStorage", "contextMenus", "<all_urls>"],  
+  "permissions": ["activeTab", "storage", "unlimitedStorage", "contextMenus", "identity", "<all_urls>"],  
   "homepage_url": "https://fxdq.net/cllama/en/index.html",
 
   "browser_specific_settings": {

@@ -117,6 +117,64 @@ export function isVideoModelType(type) {
   return normalizeModelType(type) === 'video';
 }
 
+/** Sentinel model type for artifacts that follow the default provider. */
+export const ARTIFACT_MODEL_TYPE_DEFAULT = 'default';
+
+/**
+ * Model kinds an insight recipe / chat scenario may declare. Decision and video
+ * models are provider-level kinds with no artifact pipeline yet, so they are
+ * deliberately absent from the artifact configuration.
+ */
+export const ARTIFACT_MODEL_TYPES = MODEL_TYPES.filter(
+  (item) => item.value === 'text' || item.value === 'image'
+);
+
+/**
+ * Model kind declared by an insight recipe or chat scenario. Legacy values are
+ * folded into the current set and anything unknown becomes `text`. A missing or
+ * empty value, and the explicit `default` sentinel, both mean "use whatever
+ * provider is configured as default" and are preserved so the choice survives
+ * import/export. Unsupported artifact kinds (decision/video) collapse to the
+ * default sentinel instead of offering a selection that cannot run.
+ * @param {string} type - Stored artifact model type
+ * @returns {string} 'text', 'image' or ARTIFACT_MODEL_TYPE_DEFAULT
+ */
+export function normalizeArtifactModelType(type) {
+  if (type === ARTIFACT_MODEL_TYPE_DEFAULT) return ARTIFACT_MODEL_TYPE_DEFAULT;
+  if (type === null || type === undefined || String(type).trim() === '') {
+    return ARTIFACT_MODEL_TYPE_DEFAULT;
+  }
+  const normalized = normalizeModelType(type);
+  if (normalized === 'text' || normalized === 'image') return normalized;
+  return ARTIFACT_MODEL_TYPE_DEFAULT;
+}
+
+/**
+ * Whether an artifact follows the default provider instead of declaring a
+ * concrete model kind.
+ * @param {string} type - Stored artifact model type
+ * @returns {boolean}
+ */
+export function isArtifactDefaultModelType(type) {
+  return normalizeArtifactModelType(type) === ARTIFACT_MODEL_TYPE_DEFAULT;
+}
+
+/**
+ * Provider entries that can serve one artifact model type. The match is exact
+ * after normalisation: a text recipe may only bind a text entry, an image
+ * scenario only an image entry, and so on. The `default` sentinel has no
+ * concrete providers and returns an empty list.
+ * @param {Array} list - dsList
+ * @param {string} type - Artifact model type
+ * @returns {Array<Object>} Matching entries, original order preserved
+ */
+export function apiEntriesForModelType(list, type) {
+  if (!Array.isArray(list)) return [];
+  if (isArtifactDefaultModelType(type)) return [];
+  const wanted = normalizeArtifactModelType(type);
+  return list.filter((entry) => entry && normalizeModelType(entry.modelType) === wanted);
+}
+
 /**
  * Default image-generation settings stored on a provider entry.
  * These are the values the OpenRouter codec knows how to apply; unsupported

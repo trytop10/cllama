@@ -288,18 +288,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /**
-     * The data-source configuration that will answer the next message. A typed
+     * The chat scenario currently on screen, or null for "chat only" (id 0).
+     * @returns {Object|null} chatTpaList entry
+     */
+    function currentScenarioConfig() {
+        if (!ccId || ccId === '0' || !currentConfigurations.length) return null;
+        return currentConfigurations.find((config) => String(config.id) === String(ccId)) || null;
+    }
+
+    /**
+     * The API entry a scenario binds, if any.
+     * @returns {string|null} dsList entry id
+     */
+    function scenarioServiceId() {
+        return currentScenarioConfig()?.dsService || null;
+    }
+
+    /**
+     * Resolve the data-source key that will answer the next message. A typed
      * "@name" prefix wins for that single message, then a Skill bound to a
-     * specific source, and finally the source selected in the toolbar.
+     * specific source, then the scenario's own binding, and finally the source
+     * selected in the toolbar.
+     * @param {string|null} [overrideId] - Already-resolved override entry id
+     * @returns {string|null} Entry id, or null for the current/default source
+     */
+    function effectiveServiceKey(overrideId = null) {
+        if (overrideId) return overrideId;
+        const typed = parseServiceOverride(msgInput?.value || '');
+        return typed?.id || activeSkill?.dsService || scenarioServiceId() || null;
+    }
+
+    /**
+     * The data-source configuration that will answer the next message.
      * @param {string|null} [overrideId] - Already-resolved override entry id
      * @returns {Object|null} Data-source entry (or the base config)
      */
     function effectiveServiceConfig(overrideId = null) {
-        let key = overrideId;
-        if (!key) {
-            const typed = parseServiceOverride(msgInput?.value || '');
-            key = typed?.id || activeSkill?.dsService || null;
-        }
+        const key = effectiveServiceKey(overrideId);
         if (key) {
             const entry = resolveApiEntry(dsListCache, key);
             if (entry) return entry;
@@ -928,8 +953,8 @@ document.addEventListener("DOMContentLoaded", async () => {
      * prompt plus this turn's reference images are sent.
      * @param {Object} params - { messageContent, rtime, callDsService }
      */
-    async function runImageTurn({ messageContent, rtime, callDsService }) {
-        const currModelName = currentModel;
+    async function runImageTurn({ messageContent, rtime, callDsService, model }) {
+        const currModelName = model || currentModel;
         // An image turn answers whatever was pending in this conversation too;
         // dropping the list here keeps it from lingering into another turn.
         await clearPendingChoice(sessionKey());
@@ -1170,8 +1195,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Route by the model kind of the data source that will answer this
         // turn. Image models use their own endpoint/pipeline; video is a
         // declared type that is not implemented yet and must never fall through
-        // to the text API.
-        const turnEntry = effectiveServiceConfig(callDsService);
+        // to the text API. A scenario's own API binding participates here, so a
+        // bound image model starts the image pipeline even without an @prefix.
+        const turnDsService = effectiveServiceKey(callDsService);
+        const turnEntry = effectiveServiceConfig(turnDsService);
         const turnModelType = turnEntry?.modelType || 'text';
         if (turnModelType === 'video') {
             balert(browser.i18n.getMessage('videoNotSupported') || 'Video generation is not implemented yet.');
@@ -1187,7 +1214,12 @@ document.addEventListener("DOMContentLoaded", async () => {
                     || 'Image models only accept image attachments.');
                 return;
             }
-            await runImageTurn({ messageContent, rtime, callDsService });
+            // A bound API owns its model name: sending the chat page's default
+            // model name to another provider would fail with "model not found".
+            const imageModel = turnDsService && turnEntry?.modelName
+                ? turnEntry.modelName
+                : currentModel;
+            await runImageTurn({ messageContent, rtime, callDsService: turnDsService, model: imageModel });
             return;
         }
 
@@ -1322,7 +1354,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             sessionKey: sessionKey(),
             pageUrl: turnPageUrl,
             pageTitle: turnPageTitle,
-            dsService: callDsService,
+            dsService: turnDsService,
             // Live trace of every tool step: failures are surfaced right in the
             // message (never silently summed up by the model).
             onToolStep: (step) => showToolStep(step),
@@ -5844,6 +5876,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
             currentConfigurations = sysp[DB_KEY.chatTpaList] || [];
             renderChatCategory();
+            // A scenario edit can change its bound API / model kind; keep the
+            // attachment button and input placeholder in sync right away.
+            updateAttachmentAvailability();
         });
     }
 

@@ -1,3 +1,5 @@
+import { normalizeArtifactModelType } from './api-providers.mjs';
+
 export const SHARE_FORMAT = 'cllama.item';
 export const SHARE_FORMAT_VERSION = 1;
 
@@ -51,6 +53,9 @@ export function buildScenarioItem(entry, locale) {
   const item = baseItem('scenario', entry, locale);
   item.summary = summaryFor(entry, item.payload);
   item.payload.prompt = String(entry?.prompt || '');
+  // Content metadata: tells the receiving extension which kind of API the
+  // scenario expects. The provider binding itself is local-only and never shared.
+  item.payload.modelType = normalizeArtifactModelType(entry?.modelType);
   if (entry?.sample) item.payload.sample = String(entry.sample);
   return item;
 }
@@ -59,6 +64,7 @@ export function buildRecipeItem(entry, locale) {
   const item = baseItem('recipe', entry, locale);
   item.summary = summaryFor(entry, item.payload);
   item.payload.prompt = String(entry?.prompt || '');
+  item.payload.modelType = normalizeArtifactModelType(entry?.modelType);
   return item;
 }
 

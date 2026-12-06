@@ -84,7 +84,15 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
     // Store the pending insight so the sidebar can start processing automatically
     browser.storage.local.set({
       [DB_KEY.pendingInsight]: {
-        action: { id: action.id, name: action.name, prompt: action.prompt },
+        // Keep the recipe's own model type and API binding so the sidebar runs
+        // the same configuration as the button/menu it was started from.
+        action: {
+          id: action.id,
+          name: action.name,
+          prompt: action.prompt,
+          modelType: action.modelType,
+          dsService: action.dsService
+        },
         selectionText: info.selectionText || '',
         url: info.pageUrl,
         title: tab?.title || ''

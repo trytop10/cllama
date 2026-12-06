@@ -2,9 +2,17 @@ import { defaultSettings, i18n, DB_KEY } from "../js/cllama.js";
 import { getService, getImageServiceInstance } from "../js/client/client.mjs";
 import { balert, confirm } from "../js/dialog.mjs";
 import { browser } from '../js/browser.mjs';
+import { backupSummary, collectBackupPayload, describeBackup, normalizeImportPayload, planRestore, BACKUP_SNAPSHOT_KEY, IMPORT_ALLOWED_KEYS } from "../js/backup.mjs";
+import {
+  encryptBackup, decryptBackup, BACKUP_MODE_ACCOUNT, BACKUP_MODE_PASSPHRASE
+} from "../js/backup-crypto.mjs";
+import {
+  getBackupStatus, downloadBackup, uploadBackup, deleteBackup, getAccountPassphrase
+} from "../js/backup-api.mjs";
+import { connectAccount } from "../js/extension-auth.mjs";
 import { escapeHtml, exportFile, formatBytes, getStorageUsage } from "../js/util.js";
 import { SITE_BASE, siteUrl } from "../js/site-config.mjs";
-import { loadShareToken, saveShareToken, clearShareToken, testShareToken, maskShareToken } from "../js/share-api.mjs";
+import { loadShareToken, saveShareToken, clearShareToken, testShareToken, maskShareToken, SHARE_TOKEN_KEY } from "../js/share-api.mjs";
 import {
   PROVIDER_TYPES,
   MODEL_TYPES,
@@ -48,6 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await initPage();  // Initialize the page
   await initShareSettings();
+  await initCloudBackup();
   bindEventListeners(); // Bind event listeners
   i18n(); // Initialize i18n for the page
   if (location.hash === '#share') {
@@ -500,13 +509,21 @@ async function fetchModelList() {
     if (isImageModelType(modelType)) {
       // Image models live on a different endpoint (OpenRouter: /images/models),
       // so the text client's /models list would be the wrong catalogue.
-      const imageClient = getImageServiceInstance({
-        service,
-        modelType,
-        imageApiUrl: document.getElementById('imageApiUrl').value.trim(),
-        apiUrl: url,
-        apiKey: key
-      });
+      let imageClient;
+      try {
+        imageClient = getImageServiceInstance({
+          service,
+          modelType,
+          imageApiUrl: document.getElementById('imageApiUrl').value.trim(),
+          apiUrl: url,
+          apiKey: key
+        });
+      } catch (error) {
+        // No supported image endpoint for this provider (e.g. Ollama): say so
+        // instead of throwing "ImageClient: endpoint is required" in the console.
+        status.textContent = msg('apiImageModelUnsupported');
+        return;
+      }
       const catalogue = await imageClient.getImageModels(true);
       models = catalogue.ids;
     } else {
@@ -790,7 +807,7 @@ async function renderStorageUsage() {
 async function exportData() {
   // Get all checked export options
   const selectedOptions = Array.from(
-    document.querySelectorAll('input[name="exportOptions"]:checked')
+    document.querySelectorAll('input[name="backupOptions"]:checked')
   ).map(checkbox => checkbox.value);
 
   // If no options are selected, show an error message
@@ -801,36 +818,14 @@ async function exportData() {
 
   // Retrieve all data from local storage
   await browser.storage.local.get(null, function(data){
-    let expdata = {};
+    // Collect the selected data with the same helper the account backup uses,
+    // so the local file and the cloud payload always contain the same keys.
+    const expdata = collectBackupPayload(data, selectedOptions);
 
-    // Process selected options for export
-    selectedOptions.forEach(o => {
-      if(o === "chatData"){
-        // If "chatData" is selected, export all chat history entries and the
-        // bookmarked answers (a favourite is a snapshot of its own, so it must
-        // travel with the backup or it would be lost on restore).
-        for (const k of Object.keys(data)) {
-          if(k.startsWith("chatHistory_")){
-            expdata[k] = data[k];
-          }
-        }
-        expdata[DB_KEY.chatBookmarks] = data[DB_KEY.chatBookmarks] || [];
-      } else if(o === "base"){
-        // If "base" is selected, export base settings and data source list
-        expdata[o] = data[o];
-        expdata["dsList"] = data["dsList"];
-        // The tool-loop ceiling lives on its own key (see DB_KEY), but it is a
-        // base-level preference: keep it in the same backup section.
-        expdata[DB_KEY.toolMaxIterations] = data[DB_KEY.toolMaxIterations];
-      } else {
-        // Export other selected keys directly
-        expdata[o] = data[o];
-      }
-    });
-    
     // Convert the collected data to a JSON string and export it as a file
     const dbdata = JSON.stringify(expdata, null, 2);
     exportFile(dbdata, "json", "db.json");
+    balert(formatBackupReport(describeBackup(expdata)));
   });
 }
 
@@ -874,6 +869,14 @@ async function initShareSettings() {
     link.addEventListener('click', async (e) => {
       e.preventDefault();
       try { await browser.tabs.create({ url: link.href }); } catch (_) { /* ignore */ }
+    });
+  }
+  const viewBackup = document.getElementById('a_view_cloud_backup');
+  if (viewBackup) {
+    viewBackup.href = siteUrl(websiteLocale(), 'account');
+    viewBackup.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await browser.tabs.create({ url: viewBackup.href }); } catch (_) { /* ignore */ }
     });
   }
   await renderShareTokenStatus();
@@ -955,17 +958,15 @@ function bindEventListeners() {
     if (area === 'local') renderStorageUsage();
   });
   // Event listener for the import data button
+  document.getElementById('b_undo_restore')?.addEventListener('click', undoRestore);
   document.getElementById('b_upload').addEventListener('click', function(e){
-
-    // Keys that are allowed to be imported from the JSON file
-    const allowedDataKeys = ["base", "dsList", "actionList", "chatTpaList", "insightList", "urls", "skillList", "mcpServers", DB_KEY.chatBookmarks, DB_KEY.toolMaxIterations];
-
+    e.preventDefault();
     const fileInput = document.getElementById('jsonFile');
     const file = fileInput.files[0];
 
     // Validate if a file is selected and if it's a JSON file
     if (!file || !file.name.endsWith('.json')) {
-      balert(browser.i18n.getMessage("importFileTypeError")); // Assuming an i18n message for file type error
+      balert(msg('importFileTypeError', '请先选择一个 .json 文件（仅支持 .json）。'));
       return;
     }
   
@@ -973,24 +974,15 @@ function bindEventListeners() {
     reader.onload = async (e) => {
       try {
         const jsonData = JSON.parse(e.target.result);
-        let importData = {};
-
-        // Filter and collect only allowed data keys for import
-        for (const k of Object.keys(jsonData)) {
-          if(allowedDataKeys.includes(k) || k.startsWith("chatHistory_")){
-            importData[k] = jsonData[k];
-          }
-        }
-
-        // If no valid data was found for import, show an error
-        if(Object.keys(importData).length === 0){
-          balert(browser.i18n.getMessage("importFailMsg1"));   
+        const plan = planRestore(await readAllStorage(), jsonData);
+        if (Object.keys(plan.write).length === 0) {
+          balert(browser.i18n.getMessage("importFailMsg1"));
           return;
         }
-
-        // Store the imported data in browser local storage
-        await browser.storage.local.set(importData);
-        balert(browser.i18n.getMessage("importSuccessMessage"));      
+        const proceed = await confirm(restorePreviewText(plan, jsonData));
+        if (!proceed) return;
+        await applyRestore(plan);
+        balert(browser.i18n.getMessage("importSuccessMessage") + "\n" + formatBackupReport(describeBackup(jsonData)));
         await initPage(); // Reload page data to reflect imported settings
       } catch (error) {
         // Handle parsing or storage errors during import
@@ -1018,4 +1010,469 @@ function bindEventListeners() {
         fileNameDiv.textContent = '';
     }
   });
+}
+
+// ------------------- Account (cloud) backup -------------------
+
+let cloudBackupMeta = null; // Last status payload, used for optimistic revision.
+
+const cloudMsg = (key, fallback) => browser.i18n.getMessage(key) || fallback;
+
+/** Replace {name} placeholders in an i18n template. */
+function cloudFill(template, vars) {
+  return String(template).replace(/\{(\w+)\}/g, (_, key) => (vars[key] ?? ''));
+}
+
+/** Human-readable device label stored (in clear) in the envelope. */
+function cloudDeviceLabel() {
+  const ua = navigator.userAgent || '';
+  const name = /Firefox/.test(ua) ? 'Firefox'
+    : /Edg\//.test(ua) ? 'Edge'
+      : /Chrome/.test(ua) ? 'Chrome' : 'Browser';
+  const os = /Android/.test(ua) ? 'Android'
+    : /iPhone|iPad/.test(ua) ? 'iOS'
+      : /Windows/.test(ua) ? 'Windows'
+        : /Mac/.test(ua) ? 'macOS'
+          : /Linux/.test(ua) ? 'Linux' : '';
+  return os ? `${name} / ${os}` : name;
+}
+
+function cloudMode() {
+  // 第一版只开放账号模式；口令模式代码保留，UI 隐藏。
+  return 'account';
+}
+
+function cloudSelectedOptions() {
+  return Array.from(
+    document.querySelectorAll('input[name="backupOptions"]:checked')
+  ).map((box) => box.value);
+}
+
+function toggleCloudMode() {
+  document.getElementById('cloudPassphraseFields')?.classList.add('d-none');
+  document.getElementById('cloudAccountModeHint')?.classList.remove('d-none');
+}
+
+/** Wire the cloud tab. Safe to call on pages without it. */
+async function initCloudBackup() {
+  if (!document.getElementById('b_cloud_backup')) return;
+
+  const base = document.getElementById('cloudSiteBase');
+  if (base) base.textContent = SITE_BASE;
+
+  const link = document.getElementById('a_open_cloud_account');
+  if (link) {
+    link.href = siteUrl(websiteLocale(), 'account');
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await browser.tabs.create({ url: link.href }); } catch (_) { /* ignore */ }
+    });
+  }
+
+  document.querySelectorAll('input[name="cloudBackupMode"]').forEach((el) => {
+    el.addEventListener('change', toggleCloudMode);
+  });
+  toggleCloudMode();
+
+  document.getElementById('b_cloud_save_token')?.addEventListener('click', async () => {
+    const input = document.getElementById('cloudShareToken');
+    const token = String(input?.value || '').trim();
+    if (!token) {
+      balert(cloudMsg('siteShareTokenRequired', 'Paste a share token first.'));
+      input?.focus();
+      return;
+    }
+    await saveShareToken(token);
+    if (input) input.value = '';
+    await refreshCloudAccount();
+    await refreshCloudStatus();
+  });
+  document.getElementById('b_cloud_test_token')?.addEventListener('click', async () => {
+    const input = document.getElementById('cloudShareToken');
+    const typed = String(input?.value || '').trim();
+    const result = await testShareToken(typed || undefined);
+    if (result.ok) {
+      balert(cloudMsg('siteShareTestOk', 'Token is valid.'));
+      return;
+    }
+    balert(result.code === 'E_TOKEN_INVALID' || result.code === 'E_TOKEN_MISSING'
+      ? cloudMsg('siteShareTokenInvalid', 'Token is invalid or revoked.')
+      : (result.message || cloudMsg('siteShareNetworkError', 'Could not reach the website.')));
+  });
+  document.getElementById('b_cloud_connect')?.addEventListener('click', async () => {
+    const result = await connectAccount(websiteLocale());
+    if (!result.ok) {
+      balert(result.code === 'E_NO_IDENTITY'
+        ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token instead.')
+        : (result.message || cloudMsg('connectFailed', 'Could not connect.')));
+      return;
+    }
+    balert(cloudMsg('connectDone', 'Connected.'));
+    await refreshCloudAccount();
+    await refreshCloudStatus();
+  });
+
+  document.getElementById('b_cloud_backup')?.addEventListener('click', cloudBackupNow);
+  document.getElementById('b_cloud_restore')?.addEventListener('click', cloudRestoreNow);
+  document.getElementById('b_cloud_delete')?.addEventListener('click', cloudDeleteNow);
+
+  await refreshCloudAccount();
+  // Status needs the network; never block the settings page when offline.
+  refreshCloudStatus().catch(() => {});
+}
+
+async function refreshCloudAccount() {
+  const el = document.getElementById('cloudAccountStatus');
+  if (!el) return;
+  const token = await loadShareToken();
+  if (!token) {
+    el.textContent = cloudMsg('siteShareNotConfigured', 'No share token configured.');
+    return;
+  }
+  el.textContent = `${cloudMsg('siteShareConfigured', 'Configured: ')} ${maskShareToken(token)}`;
+}
+
+async function refreshCloudStatus() {
+  const el = document.getElementById('cloudBackupStatus');
+  const elRestore = document.getElementById('cloudRestoreStatus');
+  if (!el && !elRestore) return;
+  const set = (text) => {
+    if (el) el.textContent = text;
+    if (elRestore) elRestore.textContent = text;
+  };
+  const token = await loadShareToken();
+  if (!token) {
+    cloudBackupMeta = null;
+    set(cloudMsg('cloudBackupNeedToken', 'Configure a share token first.'));
+    return;
+  }
+  const res = await getBackupStatus(token);
+  if (!res.ok) {
+    cloudBackupMeta = null;
+    set(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+      { message: res.message || res.code }));
+    return;
+  }
+  if (!res.data.hasBackup) {
+    cloudBackupMeta = null;
+    set(res.data.entitled === false
+      ? cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.')
+      : cloudMsg('cloudBackupNoBackup', 'No cloud backup yet.'));
+    return;
+  }
+  cloudBackupMeta = res.data;
+  const modeLabel = res.data.mode === 'account'
+    ? cloudMsg('cloudModeAccount', 'Account')
+    : cloudMsg('cloudModePassphrase', 'Passphrase');
+  const when = res.data.createdAt ? new Date(res.data.createdAt).toLocaleString() : '';
+  const suffix = res.data.entitled === false
+    ? ` · ${cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.')}`
+    : '';
+  set(`${modeLabel} · ${formatBytes(res.data.sizeBytes || 0)} · ${when} · rev ${res.data.revision}${suffix}`);
+}
+
+/** Read all of storage.local in a way that works on Chrome callbacks and Firefox promises. */
+function readAllStorage() {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value && typeof value === 'object' ? value : {});
+    };
+    try {
+      const maybe = browser.storage.local.get(null, done);
+      if (maybe && typeof maybe.then === 'function') maybe.then(done).catch(() => done({}));
+    } catch (_) {
+      done({});
+    }
+  });
+}
+
+/** Short, count-only report shown after a backup. */
+function formatBackupReport(stats) {
+  const rows = [];
+  const add = (key, fallback, value) => {
+    if (value) rows.push(`${cloudMsg(key, fallback)}: ${value}`);
+  };
+  if (stats.base) rows.push(`${cloudMsg('reportBase', 'Base settings')}: ✓`);
+  add('reportProviders', 'Providers', stats.providers);
+  add('reportSkills', 'Skills', stats.skills);
+  add('reportMcp', 'MCP servers', stats.mcp);
+  add('reportBookmarks', 'Bookmarks', stats.bookmarks);
+  add('reportInsights', 'Insights', stats.insights);
+  if (stats.learnScenarios) {
+    rows.push(`${cloudMsg('reportLearn', 'Learned notes')}: ${stats.learnScenarios} / ${stats.learnNotes}`);
+  }
+  if (stats.chatScenarios) {
+    rows.push(`${cloudMsg('reportChat', 'Chat history')}: ${stats.chatScenarios} / ${stats.chatSessions}`);
+  }
+  add('reportUrls', 'Site adapters', stats.urls);
+  add('reportActions', 'Actions', stats.actions);
+  add('reportScenarios', 'Scenarios', stats.scenarios);
+  return rows.join('\n');
+}
+
+/** Preview shown before a restore: what will be replaced, plus the snapshot note. */
+function restorePreviewText(plan, payload) {
+  return [
+    cloudMsg('restorePreviewTitle', 'Restore preview'),
+    formatBackupReport(describeBackup(payload)),
+    '',
+    cloudMsg('restoreReplaceHint', 'The categories above replace local data; other categories stay unchanged.'),
+    cloudMsg('restoreSnapshotHint', 'A local snapshot is saved automatically before restoring.')
+  ].filter(Boolean).join('\n');
+}
+
+/**
+ * Restore with a safety net:
+ *   1. snapshot the current storage (token excluded);
+ *   2. delete only the categories present in the backup;
+ *   3. write the backup.
+ * If the snapshot cannot be written, the restore is aborted.
+ */
+async function applyRestore(plan) {
+  const snapshot = await readAllStorage();
+  delete snapshot[BACKUP_SNAPSHOT_KEY];
+  delete snapshot[SHARE_TOKEN_KEY];
+  await browser.storage.local.set({
+    [BACKUP_SNAPSHOT_KEY]: { at: Date.now(), data: snapshot }
+  });
+  if (plan.clearChat && plan.localChatKeys.length) {
+    await browser.storage.local.remove(plan.localChatKeys);
+  }
+  if (plan.fixedKeys.length) {
+    await browser.storage.local.remove(plan.fixedKeys);
+  }
+  await browser.storage.local.set(plan.write);
+}
+
+/** Roll back to the snapshot saved before the last restore. */
+async function undoRestore() {
+  const all = await readAllStorage();
+  const snap = all[BACKUP_SNAPSHOT_KEY];
+  if (!snap || !snap.data) {
+    balert(cloudMsg('restoreUndoNone', 'No restore snapshot found.'));
+    return;
+  }
+  if (!(await confirm(cloudMsg('restoreUndoConfirm',
+    'Restore the snapshot from before the last restore? Current changes will be overwritten.')))) {
+    return;
+  }
+  const currentChatKeys = Object.keys(all).filter((key) => key.startsWith('chatHistory_'));
+  const removeKeys = [...IMPORT_ALLOWED_KEYS, ...currentChatKeys];
+  if (removeKeys.length) {
+    await browser.storage.local.remove(removeKeys);
+  }
+  await browser.storage.local.set(snap.data);
+  await browser.storage.local.remove(BACKUP_SNAPSHOT_KEY);
+  balert(cloudMsg('restoreUndoDone', 'Restored the pre-restore snapshot.'));
+  await initPage();
+}
+
+/** Return a usable account token, connecting the website if needed. */
+async function ensureAccountToken() {
+  const existing = await loadShareToken();
+  if (existing) return { ok: true, token: existing };
+  const connected = await connectAccount(websiteLocale());
+  if (!connected.ok) return { ok: false, error: connected };
+  return { ok: true, token: await loadShareToken() };
+}
+
+/** Drop a stale token (e.g. after the server rebuilt share_token) and reconnect. */
+async function reconnectAccount() {
+  await clearShareToken();
+  const connected = await connectAccount(websiteLocale());
+  if (!connected.ok) return { ok: false, error: connected };
+  return { ok: true, token: await loadShareToken() };
+}
+
+async function cloudBackupNow() {
+  const auth = await ensureAccountToken();
+  if (!auth.ok) {
+    const err = auth.error || {};
+    balert(err.code === 'E_NO_IDENTITY'
+      ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token in the Account tab.')
+      : (err.message || cloudMsg('connectFailed', 'Could not connect.')));
+    return;
+  }
+  let token = auth.token;
+  const selected = cloudSelectedOptions();
+  if (selected.length === 0) {
+    balert(browser.i18n.getMessage('exportOptionEmptyError'));
+    return;
+  }
+
+  const mode = cloudMode();
+  let passphrase = '';
+  let keyVersion = 0;
+  if (mode === 'account') {
+    const keyRes = await getAccountPassphrase(token);
+    if (!keyRes.ok) {
+      balert(keyRes.code === 'E_EMAIL_UNVERIFIED'
+        ? cloudMsg('cloudBackupUnverified', 'Verify your email on the website first.')
+        : cloudMsg('cloudBackupNotConfigured', 'Account backup is not available on this site.'));
+      return;
+    }
+    passphrase = keyRes.data.passphrase;
+    keyVersion = keyRes.data.keyVersion || 1;
+  } else {
+    passphrase = document.getElementById('cloudPassphrase').value;
+    const confirmPass = document.getElementById('cloudPassphraseConfirm').value;
+    if (!passphrase) {
+      balert(cloudMsg('cloudBackupNeedPassphrase', 'Enter your backup passphrase.'));
+      return;
+    }
+    if (passphrase !== confirmPass) {
+      balert(cloudMsg('cloudBackupPassMismatch', 'The two passphrases do not match.'));
+      return;
+    }
+  }
+
+  const hint = (document.getElementById('cloudHint')?.value || '').trim();
+  const all = await readAllStorage();
+  const payload = collectBackupPayload(all, selected);
+
+  let envelope;
+  try {
+    envelope = await encryptBackup(payload, passphrase, {
+      mode: mode === 'account' ? BACKUP_MODE_ACCOUNT : BACKUP_MODE_PASSPHRASE,
+      provider: 'cllama',
+      keyVersion,
+      scope: selected,
+      appVersion: browser.runtime.getManifest?.().version || '',
+      deviceLabel: cloudDeviceLabel(),
+      hint
+    });
+  } catch (err) {
+    balert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+      { message: err.message || err }));
+    return;
+  }
+
+  const baseRevision = Number(cloudBackupMeta?.revision) || 0;
+  let res = await uploadBackup(token, envelope, baseRevision);
+  if (!res.ok && (res.code === 'E_TOKEN_INVALID' || res.code === 'E_TOKEN_MISSING')) {
+    const re = await reconnectAccount();
+    if (re.ok) {
+      token = re.token;
+      res = await uploadBackup(token, envelope, baseRevision);
+    }
+  }
+  if (!res.ok && res.code === 'E_BACKUP_CONFLICT') {
+    const overwrite = await confirm(cloudFill(
+      cloudMsg('cloudBackupConflict', 'The cloud has a newer backup (revision {revision}). Overwrite it?'),
+      { revision: res.revision ?? '' }));
+    if (!overwrite) return;
+    res = await uploadBackup(token, envelope, Number(res.revision) || 0);
+  }
+  if (!res.ok && res.code === 'E_SUBSCRIPTION_REQUIRED') {
+    balert(cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.'));
+    if (res.upgradeUrl) {
+      const opened = window.open(res.upgradeUrl, '_blank', 'noopener');
+      if (!opened) balert(res.upgradeUrl);
+    }
+    return;
+  }
+  if (!res.ok) {
+    balert(res.code === 'E_BACKUP_TOO_LARGE'
+      ? cloudMsg('cloudBackupTooLarge', 'Backup is too large for the cloud. Use a local backup instead.')
+      : cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+        { message: res.message || res.code }));
+    return;
+  }
+
+  balert(cloudMsg('cloudBackupDone', 'Backup uploaded.') + '\n' + formatBackupReport(describeBackup(payload)));
+  await refreshCloudStatus();
+}
+
+async function cloudRestoreNow() {
+  const auth = await ensureAccountToken();
+  if (!auth.ok) {
+    const err = auth.error || {};
+    balert(err.code === 'E_NO_IDENTITY'
+      ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token in the Account tab.')
+      : (err.message || cloudMsg('connectFailed', 'Could not connect.')));
+    return;
+  }
+  let token = auth.token;
+
+  let dl = await downloadBackup(token);
+  if (!dl.ok && (dl.code === 'E_TOKEN_INVALID' || dl.code === 'E_TOKEN_MISSING')) {
+    const re = await reconnectAccount();
+    if (re.ok) {
+      token = re.token;
+      dl = await downloadBackup(token);
+    }
+  }
+  if (!dl.ok) {
+    if (dl.code === 'E_SUBSCRIPTION_EXPIRED' || dl.code === 'E_SUBSCRIPTION_REQUIRED') {
+      balert(cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.'));
+      return;
+    }
+    balert(dl.code === 'E_BACKUP_EMPTY'
+      ? cloudMsg('cloudBackupNoBackup', 'No cloud backup yet.')
+      : cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+        { message: dl.message || dl.code }));
+    return;
+  }
+
+  const envelope = dl.data.envelope;
+  let passphrase = '';
+  if (envelope?.mode === 'account') {
+    // Use the envelope's key version: a rotated master key must not break old backups.
+    const keyRes = await getAccountPassphrase(token, envelope?.key?.version);
+    if (!keyRes.ok) {
+      balert(keyRes.code === 'E_EMAIL_UNVERIFIED'
+        ? cloudMsg('cloudBackupUnverified', 'Verify your email on the website first.')
+        : cloudMsg('cloudBackupNotConfigured', 'Account backup is not available on this site.'));
+      return;
+    }
+    passphrase = keyRes.data.passphrase;
+  } else {
+    passphrase = document.getElementById('cloudPassphrase').value;
+    if (!passphrase) {
+      balert(cloudMsg('cloudBackupNeedPassphrase', 'Enter your backup passphrase.'));
+      return;
+    }
+  }
+
+  let payload;
+  try {
+    payload = await decryptBackup(envelope, passphrase);
+  } catch (_) {
+    balert(cloudMsg('cloudBackupDecryptFailed', 'Cannot decrypt: wrong passphrase or corrupted backup.'));
+    return;
+  }
+
+  const plan = planRestore(await readAllStorage(), payload);
+  if (Object.keys(plan.write).length === 0) {
+    balert(cloudMsg('cloudBackupRestoreEmpty', 'The backup contains no restorable data.'));
+    return;
+  }
+  const proceed = await confirm(restorePreviewText(plan, payload));
+  if (!proceed) return;
+  await applyRestore(plan);
+  balert(cloudMsg('cloudBackupRestoreDone', 'Restored from cloud backup.') + '\n' + formatBackupReport(describeBackup(payload)));
+  await initPage();
+  await refreshCloudStatus();
+}
+
+async function cloudDeleteNow() {
+  const token = await loadShareToken();
+  if (!token) {
+    balert(cloudMsg('cloudBackupNeedToken', 'Configure a share token first.'));
+    return;
+  }
+  if (!(await confirm(cloudMsg('cloudBackupConfirmDelete', 'Delete the cloud backup? This cannot be undone.')))) {
+    return;
+  }
+  const res = await deleteBackup(token);
+  if (!res.ok) {
+    balert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+      { message: res.message || res.code }));
+    return;
+  }
+  balert(cloudMsg('cloudBackupDeleted', 'Cloud backup deleted.'));
+  await refreshCloudStatus();
 }
