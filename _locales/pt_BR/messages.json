@@ -565,9 +565,6 @@
     "tool_ask_user_choice_desc": {
         "message": "Mostra no chat uma lista de opções clicáveis para o usuário escolher com um clique em vez de digitar; nada é selecionado antes de confirmar."
     },
-    "modelOverrideNote": {
-        "message": "This message runs on {name}."
-    },
     "toolStepFailed": {
         "message": "failed"
     },
@@ -1590,5 +1587,176 @@
     },
     "cloudBackupNeedSubscription": {
         "message": "O backup na nuvem requer uma assinatura ativa."
+    },
+    "replyModeLabel": {
+        "message": "Discussion mode"
+    },
+    "replyModeSingle": {
+        "message": "Single character"
+    },
+    "replyModeCompare": {
+        "message": "Compare"
+    },
+    "replyModeRoundtable": {
+        "message": "Roundtable"
+    },
+    "replyModeSingleSuffix": {
+        "message": "Single"
+    },
+    "replyModeCompareSuffix": {
+        "message": "Compare"
+    },
+    "replyModeRoundtableSuffix": {
+        "message": "Roundtable"
+    },
+    "replyModeImmutableHint": {
+        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+    },
+    "judgeModelLabel": {
+        "message": "Default judge model"
+    },
+    "judgeModelNone": {
+        "message": "No decision model configured"
+    },
+    "judgeModelMissing": {
+        "message": "Configure a default judge model before using roundtable scenarios."
+    },
+    "judgeModelNotDecision": {
+        "message": "The default judge must be a decision model."
+    },
+    "judgeRequiredForRoundtable": {
+        "message": "Roundtable scenarios require a default judge model."
+    },
+    "scenarioCharactersLabel": {
+        "message": "Characters"
+    },
+    "scenarioCharactersHint": {
+        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+    },
+    "addCharacter": {
+        "message": "Add character"
+    },
+    "removeCharacter": {
+        "message": "Remove"
+    },
+    "characterNameLabel": {
+        "message": "Name"
+    },
+    "characterPromptLabel": {
+        "message": "Character prompt"
+    },
+    "characterModelLabel": {
+        "message": "Model"
+    },
+    "characterInheritModel": {
+        "message": "Inherit scenario model"
+    },
+    "duplicateScenario": {
+        "message": "Duplicate"
+    },
+    "duplicateAsMode": {
+        "message": "Duplicate as {mode}"
+    },
+    "variantReadOnly": {
+        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+    },
+    "variantBadge": {
+        "message": "Variant"
+    },
+    "mainScenarioBadge": {
+        "message": "Main"
+    },
+    "needsJudge": {
+        "message": "Judge model missing"
+    },
+    "bindJudge": {
+        "message": "Open settings"
+    },
+    "scenarioNeedsCharacter": {
+        "message": "Add at least one character before choosing a multi-character mode."
+    },
+    "characterModelType": {
+        "message": "A scenario with characters must use a text or decision model."
+    },
+    "variantMissingMain": {
+        "message": "This variant inherits from a main scenario that no longer exists."
+    },
+    "multiCharacterPending": {
+        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+    },
+    "deleteMainWithVariants": {
+        "message": "Delete this main scenario and its variants?"
+    },
+    "variantAlreadyExists": {
+        "message": "This mode already exists in the scenario family."
+    },
+    "unknownCharacterMention": {
+        "message": "Unknown character: {names}"
+    },
+    "mentionPickerTitle": {
+        "message": "Mention a character"
+    },
+    "mentionPickerEmpty": {
+        "message": "This scenario has no characters."
+    },
+    "mentionPickerNoMatch": {
+        "message": "No matching character."
+    },
+    "singleCannotAddCharacters": {
+        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+    },
+    "compressHistory": {
+        "message": "Compress history"
+    },
+    "compressShared": {
+        "message": "Shared"
+    },
+    "compressEmpty": {
+        "message": "Nothing compressed yet."
+    },
+    "compressFailed": {
+        "message": "Failed to generate a summary."
+    },
+    "compressInProgress": {
+        "message": "Compressing context…"
+    },
+    "compressBadgeTitle": {
+        "message": "View compression summaries"
+    },
+    "compressCharacter": {
+        "message": "Character"
+    },
+    "compressClearAll": {
+        "message": "Clear all"
+    },
+    "compressClearConfirm": {
+        "message": "Delete all compression summaries?"
+    },
+    "compressAsk": {
+        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+    },
+    "compressConfirmTitle": {
+        "message": "Compress context"
+    },
+    "compressConfirmOk": {
+        "message": "Compress and send"
+    },
+    "compressConfirmCancel": {
+        "message": "Send without compressing"
+    },
+    "roundtableMaxSpeakersLabel": {
+        "message": "Speakers per round"
+    },
+    "roundtableMaxSpeakersHint": {
+        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+    },
+    "characterNameWithModelLabel": {
+        "message": "Show model with character name"
+    },
+    "characterNameWithModelDesc": {
+        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+    },
+    "judgeDecisionFailed": {
+        "message": "The judge could not decide ({error}); waiting for your input."
     }
 }

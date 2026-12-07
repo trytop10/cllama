@@ -1,10 +1,22 @@
 import { i18n, DB_KEY, applyArtifact, isBuiltinArtifact, getRuntimeConfig } from '../js/cllama.js';
 import { browser } from '../js/browser.mjs';
-import { escapeHtml, getLanguageCode, replaceElementContent } from '../js/util.js';
+import { confirm } from '../js/dialog.mjs';
+import { escapeHtml, getLanguageCode } from '../js/util.js';
 import { buildScenarioItem, shareLocale } from '../js/share-export.mjs';
 import { shareArtifact } from '../js/share-action.mjs';
 import { SITE_BASE, siteKindUrl } from '../js/site-config.mjs';
 import { countNameChars, nameMaxLength, nameTooLong } from '../js/name-limits.mjs';
+import {
+    normalizeCharacters,
+    normalizeScenarioList,
+    resolveScenario,
+    scenarioMainOf,
+    scenarioFamilyGroups,
+    makeCharacterId,
+    resolveJudgeEntry,
+    normalizeRoundtableMaxSpeakers
+} from '../js/scenario-roles.mjs';
+import { REPLY_MODES, replyModeLabel, normalizeReplyMode } from '../js/reply-modes.mjs';
 import {
     ARTIFACT_MODEL_TYPE_DEFAULT,
     ARTIFACT_MODEL_TYPES,
@@ -14,6 +26,7 @@ import {
     isArtifactDefaultModelType,
     modelTypeLabel,
     normalizeArtifactModelType,
+    normalizeModelType,
     resolveApiEntry
 } from '../js/api-providers.mjs';
 
@@ -32,6 +45,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     const importPreviewError = document.getElementById('importPreviewError');
     const importPreviewConfirm = document.getElementById('importPreviewConfirm');
     const importPreviewCancel = document.getElementById('importPreviewCancel');
+    const importPreviewCharacters = document.getElementById('importPreviewCharacters');
+    const importPreviewCharactersWrap = document.getElementById('importPreviewCharactersWrap');
+    const replyModeSelect = document.getElementById('scenarioReplyMode');
+    const charactersSection = document.getElementById('charactersSection');
+    const characterList = document.getElementById('characterList');
+    const addCharacterBtn = document.getElementById('addCharacterBtn');
+    const judgeRequirement = document.getElementById('judgeRequirement');
+    const roundtableMaxSpeakersSection = document.getElementById('roundtableMaxSpeakersSection');
+    const roundtableMaxSpeakersInput = document.getElementById('roundtableMaxSpeakers');
     const wordsRemaining = browser.i18n.getMessage("wordsRemaining");
 
     let configurations = [];
@@ -39,6 +61,57 @@ document.addEventListener('DOMContentLoaded', async () => {
     const parser = new DOMParser();
     const tr = (key) => browser.i18n.getMessage(key);
     let serviceEntries = []; // Configured LLM APIs available for binding
+    let judgeService = ''; // Global default judge (base.judgeService)
+
+    /** Fill the reply-mode select once. */
+    function loadReplyModeOptions() {
+        if (!replyModeSelect || replyModeSelect.options.length) return;
+        REPLY_MODES.forEach((mode) => {
+            replyModeSelect.add(new Option(replyModeLabel(mode.value, tr), mode.value));
+        });
+        replyModeSelect.value = 'single';
+    }
+
+    /** The judge entry currently configured, or null. */
+    function currentJudgeEntry() {
+        const entry = resolveJudgeEntry(serviceEntries, judgeService);
+        return entry && normalizeModelType(entry.modelType) === 'decision' ? entry : null;
+    }
+
+    /** Toggle the roundtable judge warning and the save button state. */
+    function updateJudgeRequirement() {
+        if (!judgeRequirement) return;
+        const needsJudge = replyModeSelect?.value === 'roundtable' && !currentJudgeEntry();
+        judgeRequirement.classList.toggle('d-none', !needsJudge);
+    }
+
+    /** Characters only exist in compare/roundtable modes. */
+    function updateCharactersVisibility() {
+        if (!charactersSection) return;
+        charactersSection.classList.toggle('d-none', (replyModeSelect?.value || 'single') === 'single');
+    }
+
+    /**
+     * The roundtable cap belongs to the family's shared content. Show it when
+     * this editor is actually about roundtable mode, or when the family already
+     * has a roundtable variant (a compare main can carry the roundtable copy).
+     * @returns {boolean} Whether the setting applies here
+     */
+    function roundtableCapApplies() {
+        if ((replyModeSelect?.value || 'single') === 'roundtable') return true;
+        const id = document.getElementById('aidId')?.value;
+        const existing = configurations.find((item) => String(item.id) === String(id));
+        const familyId = String(existing?.familyId || existing?.id || '');
+        return configurations.some((item) =>
+            String(item.familyId || item.id) === familyId
+            && item.replyMode === 'roundtable'
+        );
+    }
+
+    function updateRoundtableMaxSpeakersVisibility() {
+        if (!roundtableMaxSpeakersSection) return;
+        roundtableMaxSpeakersSection.classList.toggle('d-none', !roundtableCapApplies());
+    }
 
     /**
      * Fill the model-type select once (labels are localised). The default option
@@ -59,6 +132,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function loadServiceConfig() {
         const config = await getRuntimeConfig();
         serviceEntries = Array.isArray(config?.dsList) ? config.dsList : [];
+        judgeService = String(config?.judgeService || '');
     }
 
     /**
@@ -142,17 +216,103 @@ document.addEventListener('DOMContentLoaded', async () => {
             updateCounter();
         });
     }
+    /**
+     * Options of the per-character model select. Empty means "inherit the
+     * scenario model"; only text/decision entries are offered (image/video
+     * models cannot host a persona).
+     * @param {string} selectedId - Currently bound entry id
+     * @returns {string} HTML options
+     */
+    function characterModelOptions(selectedId) {
+        const options = [`<option value="">${escapeHtml(tr('characterInheritModel') || 'Inherit scenario model')}</option>`];
+        serviceEntries
+            .filter((entry) => {
+                const type = normalizeModelType(entry.modelType);
+                return type === 'text' || type === 'decision';
+            })
+            .forEach((entry) => {
+                const id = apiEntryId(entry);
+                options.push(`<option value="${escapeHtml(id)}"${id === selectedId ? ' selected' : ''}>${escapeHtml(apiEntryDisplay(entry, tr) || entry.service)}</option>`);
+            });
+        return options.join('');
+    }
+
+    /**
+     * Append one editable character row.
+     * @param {Object} [character] - Existing character (or empty for a new one)
+     */
+    function addCharacterRow(character = {}) {
+        if (!characterList) return;
+        const id = String(character.id || makeCharacterId());
+        const row = document.createElement('div');
+        row.className = 'character-row border rounded p-2 mb-2';
+        row.dataset.characterRow = '1';
+        row.innerHTML = `
+            <input type="hidden" data-field="id" value="${escapeHtml(id)}">
+            <div class="row g-2">
+                <div class="col-sm-7">
+                    <label class="form-label small mb-0">${escapeHtml(tr('characterNameLabel') || 'Name')}</label>
+                    <input class="form-control form-control-sm" data-field="name" maxlength="100" value="${escapeHtml(character.name || '')}">
+                </div>
+                <div class="col-sm-5">
+                    <label class="form-label small mb-0">${escapeHtml(tr('characterModelLabel') || 'Model')}</label>
+                    <select class="form-select form-select-sm" data-field="dsService">${characterModelOptions(character.dsService || '')}</select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small mb-0">${escapeHtml(tr('characterPromptLabel') || 'Character prompt')}</label>
+                    <textarea class="form-control form-control-sm" data-field="prompt" rows="3">${escapeHtml(character.prompt || '')}</textarea>
+                </div>
+            </div>
+            <div class="text-end mt-1">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-remove>${escapeHtml(tr('removeCharacter') || 'Remove')}</button>
+            </div>`;
+        row.querySelector('[data-remove]')?.addEventListener('click', () => row.remove());
+        characterList.appendChild(row);
+    }
+
+    /** Replace the editor's character list. */
+    function renderCharacters(characters = []) {
+        if (!characterList) return;
+        characterList.innerHTML = '';
+        (Array.isArray(characters) ? characters : []).forEach((character) => addCharacterRow(character));
+    }
+
+    /**
+     * Read + validate the character rows.
+     * @returns {Array<Object>|null} Normalized characters, or null on error
+     */
+    function readCharacters() {
+        const rows = characterList
+            ? Array.from(characterList.querySelectorAll('[data-character-row]'))
+            : [];
+        const raw = rows.map((row) => ({
+            id: row.querySelector('[data-field="id"]')?.value || '',
+            name: row.querySelector('[data-field="name"]')?.value || '',
+            prompt: row.querySelector('[data-field="prompt"]')?.value || '',
+            dsService: row.querySelector('[data-field="dsService"]')?.value || ''
+        }));
+        const normalized = normalizeCharacters(raw);
+        if (!normalized.ok) {
+            alert(normalized.errors[0]?.message || 'Invalid character.');
+            return null;
+        }
+        return normalized.characters;
+    }
+
+
 
     /**
      * Save configuration handler
      */
-    document.getElementById('save-config-btn').addEventListener('click', () => {
+    document.getElementById('save-config-btn').addEventListener('click', async () => {
         const aidId = document.getElementById("aidId").value.trim() * 1;
         const name = document.getElementById('name').value.trim();
         const prompt = document.getElementById('prompt').value.trim();
         const sample = document.getElementById('sample').value.trim();
         const modelType = normalizeArtifactModelType(document.getElementById('scenarioModelType').value);
         const dsService = (document.getElementById('scenarioService').value || '').trim();
+        const characters = readCharacters();
+        if (!characters) return;
 
         // A concrete model type requires a matching configured API; otherwise the
         // scenario would silently run on an unrelated default provider.
@@ -161,49 +321,101 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         const binding = isArtifactDefaultModelType(modelType) ? '' : dsService;
-        
-        if (name.length > 0 && prompt.length > 1) {
-            if (nameTooLong(name)) {
-                alert(browser.i18n.getMessage("nameLimitError") ||
-                    `Name is too long: use at most ${nameMaxLength(name)} characters.`);
-                return;
-            }
-            if (aidId > 0) {
-                // Update existing configuration
-                const data = configurations.find(it => it.id === aidId);
-                if (data) {
-                    data.name = name;
-                    data.prompt = prompt;
-                    data.sample = sample || "";
-                    data.modelType = modelType;
-                    setServiceBinding(data, binding);
-                    
-                    const targetDom = document.getElementById("sp_" + aidId);
-                    if (targetDom) {
-                        targetDom.querySelector(".card-title").innerText = name;
-                        replaceElementContent(targetDom.querySelector(".card-text"), prompt);
-                        targetDom.querySelector(".card-sample").innerText = sample;
-                        const service = targetDom.querySelector(".card-service");
-                        if (service) service.textContent = describeService(data);
-                    }
-                } else {
-                    alert(browser.i18n.getMessage("noUpdateDataError"));
-                }
-            } else {
-                // Create new configuration
-                const acId = Date.now();
-                const data = { id: acId, name, prompt, sample, modelType };
-                setServiceBinding(data, binding);
-                configurations.push(data);
-                appendConfigItem(data);
-            }
-            
-            browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
-            addConfigModal.hide();
-            resetForm();
-        } else {
+
+        if (!(name.length > 0 && prompt.length > 1)) {
             alert(browser.i18n.getMessage("requiredError"));
+            return;
         }
+        if (nameTooLong(name)) {
+            alert(browser.i18n.getMessage("nameLimitError") ||
+                `Name is too long: use at most ${nameMaxLength(name)} characters.`);
+            return;
+        }
+
+        const existing = aidId > 0
+            ? configurations.find((item) => String(item.id) === String(aidId))
+            : null;
+        if (existing?.isVariant) {
+            alert(tr('variantReadOnly') || 'Edit the main scenario to change this variant.');
+            return;
+        }
+        // The mode is fixed at creation: a single-character scenario cannot gain
+        // characters (that would silently turn it into compare), and a
+        // multi-character scenario cannot lose all of them.
+        if (existing?.replyMode === 'single' && characters.length > 0) {
+            alert(tr('singleCannotAddCharacters') || 'Create a new scenario to use characters.');
+            return;
+        }
+        if (existing && existing.replyMode !== 'single' && characters.length === 0) {
+            alert(tr('scenarioNeedsCharacter') || 'A multi-character scenario needs at least one character.');
+            return;
+        }
+
+        // The mode is chosen when the scenario is created and never switched in
+        // a chat. Editing a scenario keeps its original mode; use "duplicate"
+        // to get the other mode.
+        const requestedMode = replyModeSelect?.value || 'single';
+        if (!existing && characters.length === 0 && requestedMode !== 'single') {
+            alert(tr('scenarioNeedsCharacter') || 'Add at least one character before choosing this mode.');
+            return;
+        }
+        if (!existing && characters.length > 0 && requestedMode === 'single') {
+            alert(tr('scenarioNeedsCharacter') || 'Add at least one character before choosing this mode.');
+            return;
+        }
+        const replyMode = existing
+            ? existing.replyMode
+            : normalizeReplyMode(requestedMode, { hasCharacters: characters.length > 0 });
+        if (!existing && characters.length > 0 && replyMode === 'single') {
+            alert(tr('scenarioNeedsCharacter') || 'Add at least one character before choosing this mode.');
+            return;
+        }
+        if (characters.length > 0 && (normalizeModelType(modelType) === 'image' || normalizeModelType(modelType) === 'video')) {
+            alert(tr('characterModelType') || 'A scenario with characters must use a text or decision model.');
+            return;
+        }
+        if (replyMode === 'roundtable' && !currentJudgeEntry()) {
+            alert(tr('judgeRequiredForRoundtable') || 'Configure a default judge model first.');
+            return;
+        }
+
+        if (existing) {
+            existing.name = name;
+            existing.prompt = prompt;
+            existing.sample = sample || "";
+            existing.modelType = modelType;
+            existing.characters = characters;
+            if (characters.length > 0) {
+                existing.roundtableMaxSpeakers = normalizeRoundtableMaxSpeakers(roundtableMaxSpeakersInput?.value);
+            } else {
+                delete existing.roundtableMaxSpeakers;
+            }
+            setServiceBinding(existing, binding);
+        } else {
+            const acId = Date.now();
+            const data = {
+                id: acId,
+                familyId: String(acId),
+                isVariant: false,
+                variantOf: '',
+                name,
+                prompt,
+                sample,
+                modelType,
+                replyMode,
+                characters
+            };
+            if (characters.length > 0) {
+                data.roundtableMaxSpeakers = normalizeRoundtableMaxSpeakers(roundtableMaxSpeakersInput?.value);
+            }
+            setServiceBinding(data, binding);
+            configurations.push(data);
+        }
+
+        await browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
+        addConfigModal.hide();
+        resetForm();
+        window.location.reload();
     });
 
     /**
@@ -212,6 +424,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     function resetForm() {
         document.getElementById('add-config-form').reset();
         document.querySelectorAll('.character-counter').forEach(c => c.textContent = '');
+        if (characterList) characterList.innerHTML = '';
+        if (replyModeSelect) {
+            replyModeSelect.value = 'single';
+            replyModeSelect.disabled = false;
+        }
+        if (roundtableMaxSpeakersInput) {
+            roundtableMaxSpeakersInput.value = String(normalizeRoundtableMaxSpeakers(undefined));
+        }
+        updateJudgeRequirement();
+        updateCharactersVisibility();
+        updateRoundtableMaxSpeakersVisibility();
     }
 
     /**
@@ -222,7 +445,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById("aidId").value = "";
         const typeSelect = document.getElementById('scenarioModelType');
         if (typeSelect) typeSelect.value = ARTIFACT_MODEL_TYPE_DEFAULT;
+        if (replyModeSelect) {
+            replyModeSelect.disabled = false;
+            replyModeSelect.value = 'single';
+        }
+        renderCharacters([]);
         rebuildServiceOptions('');
+        updateJudgeRequirement();
         addConfigModal.show();
         setTimeout(setupCharacterCounters, 100);
     });
@@ -233,72 +462,210 @@ document.addEventListener('DOMContentLoaded', async () => {
         rebuildServiceOptions('');
     });
 
-    /**
-     * Append configuration item to the list
-     */
-    function appendConfigItem(item) {
-        const itemStr = createItemHTML(item);
-        const doc = parser.parseFromString(itemStr, 'text/html').body.firstChild.cloneNode(true);
-        
-        // Delete button handler
-        doc.querySelector(".delete-btn").addEventListener('click', () => {
-            configurations = configurations.filter(it => it.id !== item.id);
-            document.getElementById("sp_" + item.id).remove();
-            browser.storage.local.remove("chatHistory_" + item.id);
-            browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
+    replyModeSelect?.addEventListener('change', () => {
+        updateJudgeRequirement();
+        updateCharactersVisibility();
+        updateRoundtableMaxSpeakersVisibility();
+    });
+    addCharacterBtn?.addEventListener('click', () => addCharacterRow());
+
+    /** Resolve a scenario (variant -> main content) for display. */
+    function resolvedOf(item) {
+        return resolveScenario(item, configurations, { translate: tr }) || item;
+    }
+
+    /** Persist configurations and reload the page (cards are cheap to rebuild). */
+    async function saveAndReload() {
+        await browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
+        window.location.reload();
+    }
+
+    /** Remove a scenario and (optionally) its family variants + histories. */
+    async function deleteScenario(item) {
+        const main = item.isVariant ? scenarioMainOf(item, configurations) : item;
+        const familyId = String(item.familyId || item.id);
+        const variants = configurations.filter((entry) => entry.isVariant && String(entry.familyId) === familyId);
+        let remove = [item];
+        if (!item.isVariant && variants.length) {
+            const ok = await confirm(tr('deleteMainWithVariants') || `Delete this main scenario and its ${variants.length} variant(s)?`);
+            if (!ok) return;
+            remove = [item, ...variants];
+        } else if (item.isVariant && main) {
+            remove = [item];
+        }
+        const ids = new Set(remove.map((entry) => String(entry.id)));
+        configurations = configurations.filter((entry) => !ids.has(String(entry.id)));
+        await browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
+        await Promise.all(Array.from(ids).map((id) => browser.storage.local.remove(`chatHistory_${id}`)));
+        window.location.reload();
+    }
+
+    /** Create the other-mode variant of a family. */
+    async function duplicateScenario(item, targetMode) {
+        const main = item.isVariant ? scenarioMainOf(item, configurations) : item;
+        if (!main) return;
+        const familyId = String(main.familyId || main.id);
+        const family = configurations.filter((entry) => String(entry.familyId || entry.id) === familyId);
+        if (family.some((entry) => entry.replyMode === targetMode)) {
+            alert(tr('variantAlreadyExists') || 'This mode already exists in the family.');
+            return;
+        }
+        if (targetMode === 'roundtable' && !currentJudgeEntry()) {
+            alert(tr('judgeRequiredForRoundtable') || 'Configure a default judge model first.');
+            return;
+        }
+        const id = Date.now();
+        configurations.push({
+            id,
+            familyId,
+            isVariant: true,
+            variantOf: main.id,
+            replyMode: targetMode
         });
-        
-        // Share button handler
-        doc.querySelector(".share-btn")?.addEventListener('click', () => {
+        await saveAndReload();
+    }
+
+    /** Open the editor for a scenario (variants open their main). */
+    function openEditor(item) {
+        const target = item.isVariant ? scenarioMainOf(item, configurations) : item;
+        if (!target) return;
+        resetForm();
+        document.getElementById('aidId').value = target.id;
+        document.getElementById('name').value = target.name || '';
+        document.getElementById('prompt').value = target.prompt || '';
+        document.getElementById('sample').value = target.sample || '';
+        const typeSelect = document.getElementById('scenarioModelType');
+        if (typeSelect) typeSelect.value = normalizeArtifactModelType(target.modelType);
+        rebuildServiceOptions(target.dsService || '');
+        if (replyModeSelect) {
+            replyModeSelect.value = target.replyMode || 'single';
+            replyModeSelect.disabled = true; // mode is fixed after creation
+        }
+        renderCharacters(target.characters || []);
+        if (roundtableMaxSpeakersInput) {
+            roundtableMaxSpeakersInput.value = String(normalizeRoundtableMaxSpeakers(target.roundtableMaxSpeakers));
+        }
+        updateJudgeRequirement();
+        updateCharactersVisibility();
+        updateRoundtableMaxSpeakersVisibility();
+        addConfigModal.show();
+        setTimeout(setupCharacterCounters, 100);
+    }
+
+    function appendConfigItem(item, container = configList) {
+        const resolved = resolvedOf(item);
+        const itemStr = createItemHTML(item, resolved);
+        const doc = parser.parseFromString(itemStr, 'text/html').body.firstElementChild?.cloneNode(true);
+        if (!doc) return;
+
+        doc.querySelector('.delete-btn')?.addEventListener('click', () => deleteScenario(item));
+        doc.querySelector('.share-btn')?.addEventListener('click', () => {
             const locale = shareLocale(getLanguageCode());
-            shareArtifact(buildScenarioItem(item, locale), { kind: 'scenario', entry: item, locale });
+            shareArtifact(buildScenarioItem(resolved, locale), { kind: 'scenario', entry: resolved, locale });
+        });
+        doc.querySelector('.edit-btn')?.addEventListener('click', () => openEditor(item));
+        doc.querySelector('.duplicate-btn')?.addEventListener('click', () => {
+            const mode = doc.querySelector('.duplicate-btn')?.dataset.mode || '';
+            if (mode) duplicateScenario(item, mode);
         });
 
-        // Edit button handler
-        doc.querySelector(".edit-btn").addEventListener('click', () => {
-            resetForm();
-            document.getElementById("aidId").value = item.id;
-            document.getElementById('name').value = item.name;
-            document.getElementById('prompt').value = item.prompt;
-            document.getElementById('sample').value = item.sample || "";
-            const typeSelect = document.getElementById('scenarioModelType');
-            if (typeSelect) typeSelect.value = normalizeArtifactModelType(item.modelType);
-            rebuildServiceOptions(item.dsService || '');
-            addConfigModal.show();
-            setTimeout(setupCharacterCounters, 100);
-        });
-        
-        configList.appendChild(doc);
+        container.appendChild(doc);
     }
 
     /**
-     * Create HTML string for configuration item card
+     * Render the scenario list grouped by family. A family with several modes
+     * (main + variants) gets one bordered section, so the main card and its
+     * read-only mode copies are always adjacent instead of being separated by
+     * unrelated scenarios in storage order.
      */
-    function createItemHTML(item) {
-        const sample = item.sample || "";
+    function renderConfigList() {
+        configList.innerHTML = '';
+        const groups = scenarioFamilyGroups(configurations, { translate: tr });
+        groups.forEach((group) => {
+            const items = Array.isArray(group.items) ? group.items : [];
+            if (items.length <= 1) {
+                items.forEach((item) => appendConfigItem(item));
+                return;
+            }
+            const section = document.createElement('div');
+            section.className = 'col-12 scenario-family';
+            const header = document.createElement('div');
+            header.className = 'scenario-family-header';
+            header.textContent = group.label;
+            section.appendChild(header);
+            const body = document.createElement('div');
+            body.className = 'row g-3';
+            section.appendChild(body);
+            configList.appendChild(section);
+            items.forEach((item) => appendConfigItem(item, body));
+        });
+    }
+
+    /**
+     * Compact card for a read-only mode copy. Content and model live on the
+     * main scenario, so the only action here is deleting the copy; the main
+     * card (in the same family section) owns editing.
+     */
+    function createVariantHTML(item, resolved) {
+        const modeLabel = replyModeLabel(resolved.replyMode, tr);
+        const displayName = resolved.displayName || resolved.name || String(item.id);
         return `
             <div class="col-12" id="sp_${item.id}">
-                <div class="config-card card mb-3">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h3 class="card-title">${item.name}</h3>
-                            <div class="btn-group flex-shrink-0">
-                                ${isBuiltinArtifact('scenario', item) ? '' : `<button class="btn btn-sm btn-outline-secondary share-btn" type="button" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
-                                <button class="btn btn-sm btn-outline-secondary delete-btn" type="button">✘</button>
-                                <button class="btn btn-sm btn-outline-secondary edit-btn" type="button">✍</button>
-                            </div>
+                <div class="config-card card variant-card mb-2" title="${escapeHtml(displayName)}">
+                    <div class="card-body py-2 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge text-bg-secondary">${escapeHtml(tr('variantBadge') || 'Variant')}</span>
+                            <span class="badge text-bg-light border">${escapeHtml(modeLabel)}</span>
                         </div>
-                        <div class="card-service text-muted small mb-1">${escapeHtml(describeService(item))}</div>
-                        <div class="card-text text-muted card-cust-height markdown-body">${escapeHtml(item.prompt)}</div>
-                        <div class="card-sample">${sample}</div>
+                        <button class="btn btn-sm btn-outline-secondary delete-btn" type="button" title="${escapeHtml(tr('delete') || 'Delete')}">✘</button>
                     </div>
                 </div>
             </div>
         `;
     }
-    
+
+    function createItemHTML(item, resolved) {
+        if (item.isVariant) return createVariantHTML(item, resolved);
+        const sample = resolved.sample || '';
+        const displayName = resolved.displayName || resolved.name || String(item.id);
+        const modeLabel = replyModeLabel(resolved.replyMode, tr);
+        const modeBadge = `<span class="badge text-bg-light border ms-1">${escapeHtml(modeLabel)}</span>`;
+        const family = configurations.filter((entry) => String(entry.familyId || entry.id) === String(item.familyId || item.id));
+        const usedModes = new Set(family.map((entry) => entry.replyMode));
+        const targetMode = REPLY_MODES.find((mode) =>
+            mode.value !== 'single'
+            && mode.value !== resolved.replyMode
+            && !usedModes.has(mode.value)
+        );
+        const duplicate = (resolved.characters?.length && targetMode)
+            ? `<button class="btn btn-sm btn-outline-secondary duplicate-btn" type="button" data-mode="${targetMode.value}" title="${escapeHtml((tr('duplicateAsMode') || 'Duplicate as {mode}').replace('{mode}', replyModeLabel(targetMode.value, tr)))}">⧉</button>`
+            : '';
+        const editButton = `<button class="btn btn-sm btn-outline-secondary edit-btn" type="button">✍</button>`;
+        return `
+            <div class="col-12" id="sp_${item.id}">
+                <div class="config-card card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h3 class="card-title">${escapeHtml(displayName)}${modeBadge}</h3>
+                            <div class="btn-group flex-shrink-0">
+                                ${isBuiltinArtifact('scenario', resolved) ? '' : `<button class="btn btn-sm btn-outline-secondary share-btn" type="button" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
+                                ${duplicate}
+                                <button class="btn btn-sm btn-outline-secondary delete-btn" type="button">✘</button>
+                                ${editButton}
+                            </div>
+                        </div>
+                        <div class="card-service text-muted small mb-1">${escapeHtml(describeService(resolved))}</div>
+                        <div class="card-text text-muted card-cust-height markdown-body">${escapeHtml(resolved.prompt || '')}</div>
+                        <div class="card-sample">${escapeHtml(sample)}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
     // Model types / API options must exist before the first card is rendered.
     loadModelTypeOptions();
+    loadReplyModeOptions();
     await loadServiceConfig();
 
     /**
@@ -307,8 +674,9 @@ document.addEventListener('DOMContentLoaded', async () => {
      */
     const configurationsReady = new Promise((resolve) => {
         browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
-            configurations = sysp[DB_KEY.chatTpaList] || [];
-            configurations.forEach(item => appendConfigItem(item));
+            const normalized = normalizeScenarioList(sysp[DB_KEY.chatTpaList] || []);
+            configurations = normalized.scenarios;
+            renderConfigList();
             resolve();
         });
     });
@@ -406,6 +774,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         importPreviewPrompt.textContent = item.prompt;
         importPreviewSample.textContent = item.sample || '';
         importPreviewSampleWrap.classList.toggle('d-none', !item.sample);
+        const characters = Array.isArray(item.characters) ? item.characters : [];
+        if (importPreviewCharactersWrap) {
+            importPreviewCharactersWrap.classList.toggle('d-none', characters.length === 0);
+        }
+        if (importPreviewCharacters) {
+            importPreviewCharacters.innerHTML = characters.map((character) => `
+                <div class="mb-2">
+                    <div class="fw-semibold">${escapeHtml(character.name || '')}</div>
+                    <pre class="import-preview-pre">${escapeHtml(character.prompt || '')}</pre>
+                </div>
+            `).join('');
+        }
         importPreviewError.classList.add('d-none');
         importPreviewError.textContent = '';
         importPreviewOverwrite.checked = false;
@@ -453,12 +833,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 name: pendingImport.item.name,
                 prompt: pendingImport.item.prompt,
                 sample: pendingImport.item.sample || '',
-                modelType: pendingImport.item.modelType
+                modelType: pendingImport.item.modelType,
+                replyMode: pendingImport.item.replyMode,
+                characters: pendingImport.item.characters || []
             }, { overwrite: importPreviewOverwrite.checked });
             if (!res.ok) {
                 importPreviewError.textContent = res.error === 'exists'
                     ? msg('shareImportConflict', 'A scenario with this name already exists. Tick “overwrite” to replace it.')
-                    : (res.message || msg('shareImportFail', 'Import failed.'));
+                    : res.error === 'needsJudge'
+                        ? msg('judgeModelMissing', 'Configure a default judge model first.')
+                        : (res.message || msg('shareImportFail', 'Import failed.'));
                 importPreviewError.classList.remove('d-none');
                 if (res.error === 'exists') importPreviewConflict.classList.remove('d-none');
                 return;

@@ -8,6 +8,8 @@
 
 import { nameMaxLength, nameTooLong } from './name-limits.mjs';
 import { normalizeArtifactModelType } from './api-providers.mjs';
+import { normalizeCharacters, normalizeRoundtableMaxSpeakers } from './scenario-roles.mjs';
+import { normalizeReplyMode } from './reply-modes.mjs';
 
 export const SHARE_FORMAT = 'cllama.item';
 export const SHARE_FORMAT_VERSION = 1;
@@ -93,12 +95,16 @@ export function normalizeShareItem(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return fail('E_FORMAT', 'The import payload is not a cllama.item object.');
   }
-  if (raw.format !== SHARE_FORMAT || Number(raw.formatVersion) !== SHARE_FORMAT_VERSION) {
+  const formatVersion = Number(raw.formatVersion);
+  if (raw.format !== SHARE_FORMAT || (formatVersion !== 1 && formatVersion !== 2)) {
     return fail('E_FORMAT', 'Unsupported cllama.item format version.');
   }
   const kind = text(raw.kind);
   if (!SHARE_KINDS.includes(kind)) {
     return fail('E_KIND', 'Unsupported content kind.');
+  }
+  if (formatVersion === 2 && kind !== 'scenario') {
+    return fail('E_FORMAT', 'Only scenarios use format version 2.');
   }
   const p = raw.payload;
   if (!p || typeof p !== 'object' || Array.isArray(p)) {
@@ -130,7 +136,25 @@ export function normalizeShareItem(raw) {
     if (nameTooLong(name)) return fail('E_SCHEMA', `A scenario name must be at most ${nameMaxLength(name)} characters.`);
     if (!prompt) return fail('E_SCHEMA', 'A scenario needs a prompt.');
     if (countChars(prompt) > 20000) return fail('E_SCHEMA', 'A scenario prompt must be at most 20000 characters.');
-    return { ok: true, item: { ...base, prompt, sample: text(p.sample, 300), modelType: normalizeArtifactModelType(p.modelType) } };
+    const characterResult = normalizeCharacters(p.characters);
+    if (!characterResult.ok) {
+      return fail('E_SCHEMA', characterResult.errors[0]?.message || 'Invalid character.');
+    }
+    // Never import a local provider binding: only content travels.
+    const characters = characterResult.characters.map(({ dsService, ...rest }) => rest);
+    const replyMode = normalizeReplyMode(p.replyMode, { hasCharacters: characters.length > 0 });
+    const item = {
+      ...base,
+      prompt,
+      sample: text(p.sample, 300),
+      modelType: normalizeArtifactModelType(p.modelType),
+      characters,
+      replyMode
+    };
+    if (characters.length) {
+      item.roundtableMaxSpeakers = normalizeRoundtableMaxSpeakers(p.roundtableMaxSpeakers);
+    }
+    return { ok: true, item };
   }
 
   if (kind === 'skill') {

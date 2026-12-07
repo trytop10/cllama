@@ -80,6 +80,16 @@ export function sanitizeArtifactList(value) {
     if (!item || typeof item !== 'object') return item;
     const out = { ...item };
     delete out.dsService;
+    // Character-level bindings are local too: a backup must never carry a
+    // provider id that only exists on this device.
+    if (Array.isArray(out.characters)) {
+      out.characters = out.characters.map((character) => {
+        if (!character || typeof character !== 'object') return character;
+        const copy = { ...character };
+        delete copy.dsService;
+        return copy;
+      });
+    }
     out.modelType = normalizeArtifactModelType(out.modelType);
     return out;
   });

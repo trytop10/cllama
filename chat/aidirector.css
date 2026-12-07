@@ -64,3 +64,32 @@
     border-left: 3px solid #dee2e6;
 }
 
+
+/* A scenario family (main + mode copies) stays together in one section. */
+.scenario-family {
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    background: var(--bs-tertiary-bg);
+}
+
+.scenario-family-header {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--bs-body-color);
+}
+
+.scenario-family .card {
+    background: var(--bs-body-bg);
+}
+
+/* Read-only mode copies are compact rows: no prompt/sample/edit action. */
+.config-card.variant-card {
+    border-left-color: var(--bs-secondary);
+    box-shadow: none;
+}
+
+.config-card.variant-card .card-body {
+    min-height: 0;
+}

@@ -146,7 +146,7 @@ export function recordToHtml(record, context = {}) {
   const time = formatDateTime(record?.rtime);
   const sender = isUser
     ? (labels.user || 'You')
-    : (record?.model || labels.assistant || 'Assistant');
+    : (record?.characterName || record?.model || labels.assistant || 'Assistant');
 
   let body = '';
   if (isUser) {

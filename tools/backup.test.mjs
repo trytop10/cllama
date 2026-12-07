@@ -56,18 +56,19 @@ check('chatData defaults bookmarks to an empty array', () => {
   assert.deepEqual(out.chatBookmarks, []);
 });
 
-check('base pulls dsList and toolMaxIterations', () => {
+check('base pulls dsList, the judge binding and toolMaxIterations', () => {
   const data = {
-    base: { service: 'openai' },
-    dsList: [{ id: 'a' }],
+    base: { service: 'openai', judgeService: 'judge-1' },
+    dsList: [{ id: 'a' }, { id: 'judge-1', modelType: 'decision' }],
     toolMaxIterations: 6
   };
   const out = collectBackupPayload(data, ['base']);
   assert.deepEqual(out, {
-    base: { service: 'openai' },
-    dsList: [{ id: 'a' }],
+    base: { service: 'openai', judgeService: 'judge-1' },
+    dsList: [{ id: 'a' }, { id: 'judge-1', modelType: 'decision' }],
     toolMaxIterations: 6
   });
+  assert.equal(normalizeImportPayload(out).base.judgeService, 'judge-1');
 });
 
 check('other options copy their key directly', () => {
@@ -91,7 +92,13 @@ check('recipes and scenarios drop local API bindings but keep modelType', () => 
       { id: 1, name: 'r', prompt: 'p', modelType: 'image', dsService: 'api-local-1' }
     ],
     chatTpaList: [
-      { id: 2, name: 's', prompt: 'p', dsService: 'api-local-2' }
+      {
+        id: 2,
+        name: 's',
+        prompt: 'p',
+        dsService: 'api-local-2',
+        characters: [{ id: 'c1', name: 'A', prompt: 'x', dsService: 'api-character' }]
+      }
     ]
   };
   const out = collectBackupPayload(data, ['actionList', 'chatTpaList']);
@@ -100,7 +107,13 @@ check('recipes and scenarios drop local API bindings but keep modelType', () => 
   ]);
   // A missing model type follows the default provider and is exported as such.
   assert.deepEqual(out.chatTpaList, [
-    { id: 2, name: 's', prompt: 'p', modelType: 'default' }
+    {
+      id: 2,
+      name: 's',
+      prompt: 'p',
+      modelType: 'default',
+      characters: [{ id: 'c1', name: 'A', prompt: 'x' }]
+    }
   ]);
   // The stored data is not mutated.
   assert.equal(data.actionList[0].dsService, 'api-local-1');

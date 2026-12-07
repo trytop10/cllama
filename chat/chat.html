@@ -114,10 +114,21 @@
   </div>
 </div>
 <hr />
+<div id="scenarioRuntimeNotice" class="alert alert-warning mx-3 mt-2 mb-0 d-none" role="alert"></div>
 <div class="container-fluid" style="--bs-gutter-x: 0rem;">
 
-    <div class="chat-container" id="messages">
+    <div class="chat-area">
+      <div class="chat-container" id="messages">
 
+      </div>
+      <button type="button" id="compressBadge" class="compress-badge" hidden>
+        <svg class="bi theme-icon-active"><use href="#svg_collapse"></use></svg>
+        <span id="compressBadgeCount">0</span>
+      </button>
+      <div id="compressStatus" class="compress-status" hidden>
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span class="i18n">compressInProgress</span>
+      </div>
     </div>
 
     <!-- Chat-history search. The bar is a normal flex row of .container-fluid
@@ -260,6 +271,9 @@
       <!-- Skill picker (shown when typing "/") -->
       <div id="skillPicker" class="skill-picker" style="display: none;"></div>
 
+      <!-- Character mention picker (shown when typing "@") -->
+      <div id="mentionPicker" class="skill-picker" style="display: none;"></div>
+
       <!-- Skill toolbar: two columns - left: skill picker bar, right: skill settings -->
       <div id="skillToolbar" class="d-flex align-items-stretch">
         <div id="skillBar" class="skill-bar d-none align-items-center p-1 border border-bottom-0 rounded-top flex-grow-1" style="border-top-right-radius: 0px !important;">
@@ -317,6 +331,24 @@
       </div>
     </div>
 </div>
+<div class="modal fade" id="compressModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title i18n">compressHistory</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="compressList" class="compress-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="compressClearAll" class="btn btn-outline-danger i18n">compressClearAll</button>
+        <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="chat.js" type="module"></script>
 </body>
 </html>

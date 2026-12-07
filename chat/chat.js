@@ -2,6 +2,9 @@ import { getService, getImageServiceInstance } from '../js/client/client.mjs';
 import { providerLabel, apiEntryLabel, apiEntryId, resolveApiEntry } from '../js/api-providers.mjs';
 import { chat, i18n, DB_KEY, getRuntimeConfig, setRuntimeConfig, abortSession, generateImages, loadSkills, applySkillArguments, applyArtifact, loadPendingArtifact, loadPendingChoice, clearPendingChoice, clearPendingArtifact, clearPendingRejected, removePendingDraft, artifactTargetLabel, parseChoiceOptions, collectArtifactDraftsDetailed, setPendingChoice, setPendingArtifact, recordUserAction, recordPageEvent, recordAppViewEvent, loadScenarioLearn, setLearnEnabled, removeLesson, clearLessons, loadBookmarks, toggleBookmark, deleteBookmark, buildToolContext, startSkillRun, finishSkillRun, loadMcpAppAutoRender, loadMcpAppDebug, loadSkillSelection, saveSkillSelection, removeSkillSelection } from '../js/cllama.js';
 import { buildLessonsBlock, buildReflectExcerpt, reflectReadiness, REFLECT_PROMPT, LESSONS_INJECT_CHARS, REFLECT_MIN_MESSAGES } from '../js/scenario-learn.mjs';
+import { normalizeScenarioList, resolveScenario, scenarioFamilyGroups, validateScenarioRuntime, parseLeadingMentions, applyCompressions, resolveJudgeEntry, normalizeRoundtableMaxSpeakers } from '../js/scenario-roles.mjs';
+import { buildCharacterSystemPrompt, buildCompareMessages, buildRoundtableMessages, buildJudgeContext, parseJudgeAnswer, sanitizeCharacterAnswer, COMPRESSION_SYSTEM_PROMPT, buildCompressionInput, formatCompressedBlock } from '../js/prompt-assembly.mjs';
+import { replyModeLabel } from '../js/reply-modes.mjs';
 import { bookmarkId, bookmarkText, groupBookmarks, sortBookmarks } from '../js/chat-bookmarks.mjs';
 import { getMcpServerByName, initMcpTools, loadMcpServers, readMcpResource } from '../js/mcp.mjs';
 import { runTool, getTool, getMcpReady, listTools } from '../js/skill-tools.mjs';
@@ -9,7 +12,8 @@ import { buildMcpSkills, serverIdFromSkillId } from '../js/mcp-skills.mjs';
 import { MCP_APP_CONSOLE_TYPE, MCP_APP_ERROR_TYPE, MCP_APP_GET_HTML_TYPE, MCP_APP_HTML_MAX, MCP_APP_HTML_TYPE, MCP_APP_NETWORK_TYPE, MCP_APP_HTML_MIME_PREFIX, MCP_APP_INIT_TIMEOUT_MS, MCP_APP_METHODS, MCP_APP_PROTOCOL_VERSION, MCP_APP_READY_TIMEOUT_MS, MCP_APP_READY_TYPE, MCP_APP_RENDERED_TYPE, MCP_APP_RENDER_TYPE, MCP_APP_SANDBOX_PAGE, MCP_APP_TRACE_TEXT_MAX, MCP_APP_VIEW_ERROR_TYPE, buildAppDiagnostics, buildInitResult, clampPayload, createAppTrace, formatTraceEntry, hostCapabilities, hostSupportsSandboxPages, isAllowedAppLink, isAppToolAllowed, makeAppRef, normalizeAppRefs, parseAppMessage, pickViewHtml, resolveAppToolName } from '../js/mcp-apps.mjs';
 import { browser } from '../js/browser.mjs';
 import { marked } from '../js/marked.mjs';
-import { balert } from '../js/dialog.mjs';
+import { balert, confirm } from '../js/dialog.mjs';
+import { TextProcessor } from '../js/text-processor.mjs';
 import { buildChatHtml, buildExportFileName } from '../js/chat-export.mjs';
 import { findMatches, searchHistoryStore } from '../js/chat-search.mjs';
 import { formatUsage } from '../js/token-usage.mjs';
@@ -36,6 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bCollapseAll = document.getElementById("b_collapseAll");
     const bExpandAll = document.getElementById("b_expandAll");
     const skillPicker = document.getElementById("skillPicker");
+    const mentionPicker = document.getElementById("mentionPicker");
     const skillBar = document.getElementById("skillBar");
     const skillNameSpan = document.getElementById("skillName");
     const bSkillSettings = document.getElementById("b_skillSettings");
@@ -50,6 +55,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const searchClose = document.getElementById("searchClose");
     const searchResults = document.getElementById("chatSearchResults");
     const bBookmarks = document.getElementById("b_bookmarks");
+    const compressBadge = document.getElementById("compressBadge");
+    const compressBadgeCount = document.getElementById("compressBadgeCount");
+    const compressStatus = document.getElementById("compressStatus");
+    const compressModalEl = document.getElementById("compressModal");
+    const compressList = document.getElementById("compressList");
+    const compressClearAll = document.getElementById("compressClearAll");
     const bookmarkPanel = document.getElementById("bookmarkPanel");
     const scenarioCluster = document.getElementById("scenarioCluster");
 
@@ -185,6 +196,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     // State variables
     let stopFlag = true;
     let historyMessages = [];
+    // Compression summaries of the conversation on screen. They are persisted
+    // with the session and applied when building a model context (never shown
+    // as chat bubbles).
+    let currentCompressions = [];
+    // Compression panel state: the modal instance and whether an automatic
+    // compression request is currently running.
+    let compressModal = null;
+    let compressing = false;
+    // Ask before sending once a context grows past this estimate; keep the most
+    // recent exchanges raw so the model still sees the immediate conversation.
+    const COMPRESSION_TRIGGER_TOKENS = 6000;
+    const COMPRESSION_KEEP_RECENT = 6;
     let responseId = null;
     // Image generation has no text session: its own controller is what the
     // stop button aborts (and what cancels the 180s request timeout).
@@ -212,6 +235,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     let mcpSkillServerIds = new Set();
     let skillPickerOpen = false;
     let skillHighlight = -1;
+    // Character mention picker (typing "@"): keyboard-driven single pick; the
+    // inserted token is `@[name]` so it can be removed as one unit.
+    let mentionPickerOpen = false;
+    let mentionHighlight = -1;
     // Scenario samples the user closed in this page session, keyed by
     // "<scenarioId>:<sessionId>", so switching sessions back and forth does not
     // bring a dismissed hint back.
@@ -238,10 +265,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     // shows its handshake timeline on the card (see AGENTS.md §7.13). The trace
     // itself is always recorded — this only controls what is *shown*.
     let mcpAppDebug = false;
+    // Character bubbles normally show only the character name. When this
+    // preference is on, the header becomes "Name · model" so it is easy to see
+    // which persona answered with which model.
+    let characterNameWithModel = false;
     let pendingAppRefs = [];
-    // Cached data source list, so the "@name" model override can be resolved
-    // synchronously while typing/sending.
+    // Cached data source list, so scenario/Skill model bindings can be resolved
+    // synchronously while sending.
     let dsListCache = [];
+    // Global roundtable judge (base.judgeService), read with the data sources.
+    let judgeServiceCache = '';
     // Scenario learning (see js/scenario-learn.mjs): the notes imported for this
     // scenario and whether they are injected. Always driven by explicit clicks -
     // nothing here changes on its own.
@@ -293,7 +326,117 @@ document.addEventListener("DOMContentLoaded", async () => {
      */
     function currentScenarioConfig() {
         if (!ccId || ccId === '0' || !currentConfigurations.length) return null;
-        return currentConfigurations.find((config) => String(config.id) === String(ccId)) || null;
+        return resolveScenario(ccId, currentConfigurations, { translate: (key) => browser.i18n.getMessage(key) }) || null;
+    }
+
+    /**
+     * Header text of a character answer. The default is just the character
+     * name; the user can turn on "Name · model" to see which model answered.
+     * @param {Object} record - Assistant history record
+     * @returns {string} Display name
+     */
+    function characterDisplayName(record) {
+        const name = String(record?.characterName || '').trim();
+        if (!name) return '';
+        if (!characterNameWithModel) return name;
+        const model = String(record?.model || '').trim();
+        return model ? `${name} · ${model}` : name;
+    }
+
+    /**
+     * Refresh the sender labels of the character bubbles that are on screen.
+     * Only records with a `characterName` are touched, so single-chat answers
+     * keep showing the model name they always used.
+     * @returns {void}
+     */
+    function updateCharacterNameDisplay() {
+        if (!messagesContainer) return;
+        messagesContainer.querySelectorAll('.bot-message').forEach((block) => {
+            const timestamp = block.dataset.timestamp;
+            const record = historyMessages.find((item) =>
+                item?.role === 'assistant'
+                && String(item.rtime) === String(timestamp)
+            );
+            if (!record?.characterName) return;
+            const sender = block.querySelector('.message-sender');
+            if (sender) sender.textContent = characterDisplayName(record);
+        });
+    }
+
+    /**
+     * Resolve mention ids to display names. Stored records keep only ids, so a
+     * reloaded conversation uses the scenario's current names; a record written
+     * before `mentionNames` existed falls back to the id when the character is
+     * gone.
+     * @param {Array<string>|string|null} ids - Addressed character ids
+     * @param {Array<Object>} [characters] - Characters to resolve against
+     * @returns {Array<string>} Display names
+     */
+    function mentionNamesForIds(ids, characters = null) {
+        const list = Array.isArray(ids) ? ids : (ids ? [ids] : []);
+        if (!list.length) return [];
+        const source = Array.isArray(characters)
+            ? characters
+            : (currentScenarioConfig()?.characters || []);
+        return list.map((id) => {
+            const character = source.find((item) => String(item.id) === String(id));
+            return character?.name || String(id);
+        });
+    }
+
+    /**
+     * Text a user bubble shows/copies: the stored content is clean (no routing
+     * tokens), so mentions are prefixed here for display and clipboard.
+     * @param {Object} record - User history record
+     * @returns {string} Display text
+     */
+    function userDisplayContent(record) {
+        const content = String(record?.content ?? '');
+        const names = Array.isArray(record?.mentionNames) && record.mentionNames.length
+            ? record.mentionNames
+            : mentionNamesForIds(record?.addressedTo);
+        if (!names.length) return content;
+        const prefix = names.map((name) => `@${String(name)}`).join(' ');
+        return content ? `${prefix} ${content}` : prefix;
+    }
+
+    /**
+     * Show a blocking notice when the selected scenario cannot run on this
+     * device (missing judge, missing main scenario, image model with personas).
+     * Roundtable execution itself is added in the next stage; until then the
+     * notice also explains that the mode is not runnable yet.
+     * @returns {Object} Runtime validation result
+     */
+    function updateScenarioRuntimeNotice() {
+        const notice = document.getElementById('scenarioRuntimeNotice');
+        const scenario = currentScenarioConfig();
+        if (!notice) return { ok: true };
+        if (!scenario) {
+            notice.classList.add('d-none');
+            notice.textContent = '';
+            return { ok: true };
+        }
+
+        const result = validateScenarioRuntime(scenario, {
+            dsList: dsListCache,
+            judgeService: judgeServiceCache
+        });
+        if (result.ok) {
+            notice.classList.add('d-none');
+            notice.textContent = '';
+            return result;
+        }
+
+        const key = result.reason === 'needsJudge' ? 'judgeModelMissing'
+            : result.reason === 'judgeNotDecision' ? 'judgeModelNotDecision'
+                : result.reason === 'missingMain' ? 'variantMissingMain'
+                    : 'characterModelType';
+        const message = browser.i18n.getMessage(key)
+            || result.message
+            || 'This scenario cannot run here.';
+        notice.textContent = message;
+        notice.classList.toggle('d-none', !notice.textContent);
+        return result;
     }
 
     /**
@@ -305,26 +448,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /**
-     * Resolve the data-source key that will answer the next message. A typed
-     * "@name" prefix wins for that single message, then a Skill bound to a
-     * specific source, then the scenario's own binding, and finally the source
-     * selected in the toolbar.
-     * @param {string|null} [overrideId] - Already-resolved override entry id
+     * Resolve the data-source key that will answer the next message.
+     * A Skill bound to a specific source wins, then the scenario's own binding,
+     * and finally the source selected in the toolbar. Character-level bindings
+     * are inserted here once the multi-character pipeline lands.
      * @returns {string|null} Entry id, or null for the current/default source
      */
-    function effectiveServiceKey(overrideId = null) {
-        if (overrideId) return overrideId;
-        const typed = parseServiceOverride(msgInput?.value || '');
-        return typed?.id || activeSkill?.dsService || scenarioServiceId() || null;
+    function effectiveServiceKey() {
+        return activeSkill?.dsService || scenarioServiceId() || null;
     }
 
     /**
      * The data-source configuration that will answer the next message.
-     * @param {string|null} [overrideId] - Already-resolved override entry id
+     * @param {string|null} [overrideId] - Already-resolved entry id
      * @returns {Object|null} Data-source entry (or the base config)
      */
     function effectiveServiceConfig(overrideId = null) {
-        const key = effectiveServiceKey(overrideId);
+        const key = overrideId || effectiveServiceKey();
         if (key) {
             const entry = resolveApiEntry(dsListCache, key);
             if (entry) return entry;
@@ -705,6 +845,120 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /**
+     * Close the character mention picker.
+     */
+    function closeMentionPicker() {
+        if (!mentionPicker) return;
+        mentionPicker.style.display = 'none';
+        mentionPicker.innerHTML = '';
+        mentionPickerOpen = false;
+        mentionHighlight = -1;
+    }
+
+    /**
+     * Insert one character as `@[name]` (removable as one unit). Names that
+     * still contain brackets (legacy data) fall back to the stable handle.
+     * @param {Object} character - Character to insert
+     */
+    function insertMention(character) {
+        if (!character) {
+            closeMentionPicker();
+            return;
+        }
+        const name = String(character.name || '').trim();
+        if (!name) {
+            closeMentionPicker();
+            return;
+        }
+        const token = `@[${name}]`;
+        // Replace the trailing "@query" only: earlier mentions stay intact.
+        const rest = String(msgInput.value || '').replace(/@[^\s@]*$/, '').trimEnd();
+        msgInput.value = `${rest}${rest ? ' ' : ''}${token} `;
+        closeMentionPicker();
+        msgInput.focus();
+    }
+
+    /**
+     * Move the keyboard highlight in the mention picker.
+     * @param {number} index - Target index
+     */
+    function setMentionHighlight(index) {
+        if (!mentionPicker) return;
+        const items = mentionPicker.querySelectorAll('.mention-picker-item[data-id]');
+        if (!items.length) {
+            mentionHighlight = -1;
+            return;
+        }
+        mentionHighlight = Math.max(0, Math.min(items.length - 1, index));
+        items.forEach((item, i) => item.classList.toggle('skill-picker-active', i === mentionHighlight));
+        items[mentionHighlight]?.scrollIntoView?.({ block: 'nearest' });
+    }
+
+    /**
+     * Commit the highlighted character (Enter / Tab).
+     */
+    function commitHighlightedMention() {
+        const items = mentionPicker?.querySelectorAll('.mention-picker-item[data-id]') || [];
+        const el = items[mentionHighlight];
+        if (!el) {
+            closeMentionPicker();
+            return;
+        }
+        const characters = currentScenarioConfig()?.characters || [];
+        const character = characters.find((item) => String(item.id) === String(el.dataset.id));
+        insertMention(character);
+    }
+
+    /**
+     * Render the mention picker for the current scenario.
+     * @param {string} query - Text typed after "@"
+     */
+    function openMentionPicker(query = '') {
+        if (!mentionPicker) return;
+        const characters = currentScenarioConfig()?.characters || [];
+        const q = String(query || '').toLowerCase();
+        const matches = characters.filter((character) =>
+            !q || String(character.name || '').toLowerCase().includes(q)
+        );
+
+        if (!characters.length) {
+            mentionPicker.innerHTML = `<div class="skill-picker-empty">${escapeHtml(browser.i18n.getMessage('mentionPickerEmpty') || 'This scenario has no characters.')}</div>`;
+            mentionPicker.style.display = 'block';
+            mentionPickerOpen = true;
+            mentionHighlight = -1;
+            return;
+        }
+        if (!matches.length) {
+            mentionPicker.innerHTML = `<div class="skill-picker-empty">${escapeHtml(browser.i18n.getMessage('mentionPickerNoMatch') || 'No matching character.')}</div>`;
+            mentionPicker.style.display = 'block';
+            mentionPickerOpen = true;
+            mentionHighlight = -1;
+            return;
+        }
+
+        mentionPicker.innerHTML = `
+            <div class="mention-picker-title">${escapeHtml(browser.i18n.getMessage('mentionPickerTitle') || 'Mention a character')}</div>
+            ${matches.map((character) => `
+                <div class="skill-picker-item mention-picker-item" data-id="${escapeHtml(character.id)}">
+                    <span class="skill-picker-name">${escapeHtml(character.name || '')}</span>
+                    <span class="skill-picker-desc">${escapeHtml(character.description || '')}</span>
+                </div>`).join('')}`;
+        mentionPicker.style.display = 'block';
+        mentionPickerOpen = true;
+        mentionHighlight = -1;
+
+        mentionPicker.querySelectorAll('.mention-picker-item[data-id]').forEach((el) => {
+            el.addEventListener('mousedown', (event) => {
+                event.preventDefault();
+                const character = matches.find((item) => String(item.id) === String(el.dataset.id));
+                insertMention(character);
+            });
+        });
+        setMentionHighlight(0);
+    }
+
+
+    /**
      * Keep the highlighted item visible by scrolling the picker's own scroll
      * container so the active row is not hidden above / below the visible area.
      * The .skill-picker div is the scroll container (overflow-y: auto). Uses
@@ -837,40 +1091,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /**
-     * Parse a leading "@<data-source> " prefix, which runs this single message
-     * against another configured data source (see chat()'s dsService option)
-     * without touching the global model setting. Returns null when the text has
-     * no prefix or the name does not match a configured data source.
-     * @param {string} text - Raw input
-     * @returns {Object|null} { name, rest } when matched
-     */
-    function parseServiceOverride(text) {
-        if (!text) return null;
-        const m = /^@([^\s@]+)[ \t]+([\s\S]*)$/.exec(text);
-        if (!m) return null;
-        const wanted = m[1].toLowerCase();
-        const list = dsListCache;
-
-        // New values are entry ids, but @<service> and @<display name> keep
-        // working (including the historic case-insensitive match).
-        let entry = resolveApiEntry(list, m[1]);
-        if (!entry) {
-            entry = list.find(d =>
-                String(apiEntryId(d)).toLowerCase() === wanted
-                || String(d.id || '').toLowerCase() === wanted
-                || String(d.name || '').toLowerCase() === wanted
-                || String(d.service || '').toLowerCase() === wanted);
-        }
-        if (!entry) return null;
-
-        return {
-            id: apiEntryId(entry),
-            label: apiEntryLabel(entry, (key) => browser.i18n.getMessage(key)) || entry.service,
-            rest: m[2]
-        };
-    }
-
-    /**
      * Commit the currently highlighted item of the skill picker (arrow navigation).
      */
     function commitHighlightedSkill() {
@@ -899,12 +1119,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         // query is the first token only, so "/name arg1 arg2" keeps matching
         // "name" (args are handled as an inline command on send).
         if (val.startsWith('/')) {
+            closeMentionPicker();
             const rest = val.slice(1).trimStart();
             const query = rest.split(/\s+/, 1)[0] || '';
             openSkillPicker(query);
-        } else {
-            closeSkillPicker();
+            return;
         }
+        // "@" opens the character mention picker (multi-select). Only the
+        // leading mention block triggers it: "@alice @bo" is a draft, while
+        // "@alice hello" is a finished mention plus a message.
+        const mentionDraft = /^(?:@\[[^\]]+\]\s+|@[^\s]+\s+)*@([^\s]*)$/.exec(val);
+        if (mentionDraft) {
+            closeSkillPicker();
+            openMentionPicker(mentionDraft[1]);
+            return;
+        }
+        closeSkillPicker();
+        closeMentionPicker();
     }
 
     /**
@@ -979,10 +1210,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         // "system prompt": the Images API has no system role, so they are
         // prepended to the prompt as clearly labelled blocks.
         const instructions = [];
-        if (ccId && ccId !== '0' && currentConfigurations.length > 0) {
-            const scenario = currentConfigurations.find((config) => String(config.id) === String(ccId));
-            if (scenario?.prompt) instructions.push(`[Scenario instructions]\n${scenario.prompt}`);
-        }
+        const scenarioConfig = currentScenarioConfig();
+        if (scenarioConfig?.prompt) instructions.push(`[Scenario instructions]\n${scenarioConfig.prompt}`);
         if (learnState.enabled) {
             const lessons = buildLessonsBlock(learnState.lessons, { maxChars: LESSONS_INJECT_CHARS });
             if (lessons) instructions.push(lessons);
@@ -1121,9 +1350,517 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /**
+     * Run one compare round: every selected character answers the same user
+     * message with its own isolated context. Turns are serial on purpose:
+     * tool/choice cards are single-slot, and a serial queue keeps stop/retry
+     * predictable.
+     * @param {Object} params - { scenario, characters, messageContent, mentions, rtime }
+     */
+    async function runCompareRound({ scenario, characters, messageContent, mentions, rtime }) {
+        const selected = mentions.ids.length
+            ? characters.filter((character) => mentions.ids.includes(String(character.id)))
+            : characters.slice();
+        if (!selected.length) return;
+
+        const roundId = rtime;
+        const addressedTo = mentions.ids.length ? mentions.ids : null;
+        const mentionNames = mentionNamesForIds(mentions.ids, characters);
+        await clearPendingChoice(sessionKey());
+        msgInput.value = '';
+        appendMessage(
+            mentions.rest || messageContent,
+            'self',
+            rtime,
+            true,
+            null,
+            null,
+            null,
+            null,
+            mentionNames
+        );
+        historyMessages.push({
+            role: 'user',
+            content: mentions.rest || messageContent,
+            rtime,
+            roundId,
+            ...(addressedTo ? { addressedTo } : {}),
+            ...(mentionNames.length ? { mentionNames } : {})
+        });
+        updateResendButtonVisibility();
+
+        const lessonsBlock = learnState.enabled
+            ? buildLessonsBlock(learnState.lessons, { maxChars: LESSONS_INJECT_CHARS })
+            : '';
+        const pageInfo = await getActiveTabInfo();
+        turnStartedAt = Date.now();
+        turnPageUrl = pageInfo.url;
+        turnPageTitle = pageInfo.title;
+        setComponentState(true);
+        stopFlag = false;
+
+        // Skills/tools follow the same chat-page selection as a single turn: a
+        // fixed Skill is applied to every character answer, Auto lets the model
+        // choose, and "off" keeps tools out. Serial turns keep tool cards
+        // single-slot, so no extra coordination is needed.
+        const turnSkill = activeSkill
+            ? { ...activeSkill, prompt: applySkillArguments(activeSkill.prompt || '', activeSkillArgs) }
+            : null;
+        const skillEntry = turnSkill?.dsService ? resolveApiEntry(dsListCache, turnSkill.dsService) : null;
+        const fallbackScenarioEntry = !skillEntry && scenario.dsService
+            ? resolveApiEntry(dsListCache, scenario.dsService)
+            : null;
+
+        for (let index = 0; index < selected.length; index++) {
+            if (stopFlag) break;
+            const character = selected[index];
+            const assistantRtime = rtime + 1 + index;
+            const block = appendMessage('', character.name, assistantRtime, false);
+            const textDiv = block.querySelector('.message-text');
+            currentAssistantBlock = block;
+            replaceElementContent(textDiv, "<img src='/images/thinking.webp' style='width:52px;height:52px;' />");
+
+            const compressed = applyCompressions(historyMessages, currentCompressions, {
+                scope: 'compare',
+                characterId: character.id
+            });
+            const systemPrompt = buildCharacterSystemPrompt({
+                scenario,
+                character,
+                mode: 'compare',
+                sharedLessons: lessonsBlock,
+                compressedSummaries: compressed.summaries
+            });
+            const messagesForAPI = buildCompareMessages({
+                records: compressed.records,
+                characterId: character.id,
+                historyMemory
+            });
+
+            // A page-bound Skill hands the same page context to every character,
+            // exactly like the single-chat turn does.
+            if (turnSkill?.usePage) {
+                try {
+                    const page = await sendToContentScript({ action: "getPageInfo" });
+                    if (page?.content) {
+                        messagesForAPI.unshift({
+                            role: "user",
+                            content: `[Current webpage]\nTitle: ${page.title || ''}\nURL: ${page.url || ''}\n\nContent:\n${page.content}\n\nAnswer the user's question based on the webpage content above.`
+                        });
+                    }
+                } catch (err) {
+                    const message = String(err?.message || err);
+                    if (!/receiving end does not exist|could not establish connection/i.test(message)) {
+                        console.warn(`Failed to get page info for the Skill in "${character.name}":`, err);
+                    }
+                }
+            }
+
+            const boundEntry = character.dsService ? resolveApiEntry(dsListCache, character.dsService) : null;
+            const turnEntry = boundEntry || skillEntry || fallbackScenarioEntry;
+            const turnDsService = turnEntry ? apiEntryId(turnEntry) : null;
+            let finished = false;
+            pendingAppRefs = [];
+
+            try {
+                await chat(messagesForAPI, {
+                    msgDiv: textDiv,
+                    messages: messagesContainer,
+                    model: currentModel,
+                    temperature: apiSettings.temperature,
+                    top_p: apiSettings.top_p,
+                    think: apiSettings.think,
+                    systemPrompt,
+                    activeSkill: turnSkill,
+                    skills: skillDisabled ? [] : skills,
+                    sessionId: ccId || '0',
+                    sessionKey: sessionKey(),
+                    pageUrl: turnPageUrl,
+                    pageTitle: turnPageTitle,
+                    dsService: turnDsService,
+                    onToolStep: (step) => showToolStep(step),
+                    onToolResult: (info) => renderMcpApp(info),
+                    onEmptyResponse: (info) => showEmptyResponseNotice(info),
+                    onTokenEstimate: (usage) => setTokenUsage(block, usage),
+                    onUsage: (usage) => setTokenUsage(block, usage),
+                    start: () => {},
+                    finish: (apiResultMessages) => {
+                        const response = apiResultMessages?.[apiResultMessages.length - 1];
+                        if (response?.role !== 'assistant') return;
+                        finished = true;
+                        const clean = sanitizeCharacterAnswer(
+                            response.content || '',
+                            character.name,
+                            characters.map((item) => item.name)
+                        );
+                        if (clean.warnings.length) appendArtifactNote(clean.warnings.join(' '), false);
+                        const record = {
+                            ...response,
+                            content: clean.text,
+                            rtime: assistantRtime,
+                            roundId,
+                            characterId: String(character.id),
+                            characterName: character.name,
+                            model: turnEntry?.modelName || currentModel
+                        };
+                        if (pendingAppRefs.length) {
+                            record.mcpApps = normalizeAppRefs(pendingAppRefs);
+                        }
+                        pendingAppRefs = [];
+                        historyMessages.push(record);
+                        block.dataset.timestamp = assistantRtime;
+                        block.querySelector('.copy-message-btn')?.setAttribute('data-flag', 'true');
+                        block.querySelector('.delete-message-btn')?.setAttribute('data-flag', 'true');
+                        const starBtn = block.querySelector('.bookmark-message-btn');
+                        if (starBtn) {
+                            starBtn.setAttribute('data-flag', 'true');
+                            refreshBookmarkButton(block);
+                        }
+                        block.querySelector('.export-message-btn')?.setAttribute('data-flag', 'true');
+                        setTokenUsage(block, record.usage);
+                        updateCharacterNameDisplay();
+                        saveCurrentSession();
+                    },
+                    stop: () => stopFlag,
+                    stopScroll: () => stopScrollFlag
+                });
+            } catch (error) {
+                pendingAppRefs = [];
+                if (error?.name !== 'AbortError') {
+                    console.error(`Compare turn failed for "${character.name}":`, error);
+                    appendArtifactNote(
+                        browser.i18n.getMessage('cllamaError') || 'The model failed to answer.',
+                        false
+                    );
+                }
+            }
+            if (!finished) {
+                textDiv.textContent = stopFlag
+                    ? (browser.i18n.getMessage('imageGenCancelled') || 'Cancelled.')
+                    : (browser.i18n.getMessage('cllamaError') || 'The model failed to answer.');
+            }
+            if (stopFlag) break;
+        }
+
+        currentAssistantBlock = null;
+        setComponentState(false);
+        saveCurrentSession();
+        updateResendButtonVisibility();
+        updateLearnControls();
+    }
+
+    /**
+     * One judge decision for the roundtable. The judge runs in its own fresh
+     * context (cast + transcript only) on the global decision model and returns
+     * either a speaker or "wait for the user".
+     * @param {Object} params - { judge, characters, records, maxRemaining }
+     * @returns {Promise<Object>} parseJudgeAnswer-style result
+     */
+    async function askRoundtableJudge({ judge, characters, records, maxRemaining }) {
+        const context = buildJudgeContext({
+            characters,
+            records,
+            currentUser: null,
+            lastSpeakerIds: [],
+            maxRemaining
+        });
+        let answer = '';
+        // The judge must stay invisible: a detached div absorbs the stream
+        // rendering, and a stub "container" keeps scroll handling a no-op (the
+        // same pattern generateCompression() uses).
+        const detached = document.createElement('div');
+        try {
+            answer = await chat(context.messages, {
+                msgDiv: detached,
+                messages: { scrollTop: 0, scrollHeight: 0 },
+                model: judge.modelName || currentModel,
+                temperature: 0,
+                top_p: 0.9,
+                think: false,
+                systemPrompt: context.system,
+                activeSkill: null,
+                skills: [],
+                sessionId: ccId || '0',
+                sessionKey: sessionKey(),
+                dsService: apiEntryId(judge),
+                start: () => {},
+                finish: (apiResultMessages) => {
+                    const response = apiResultMessages?.[apiResultMessages.length - 1];
+                    if (response?.role === 'assistant') answer = response.content || '';
+                },
+                stop: () => stopFlag,
+                stopScroll: () => stopScrollFlag
+            });
+        } catch (error) {
+            if (error?.name !== 'AbortError') {
+                console.error('Roundtable judge call failed:', error);
+            }
+            return { ok: false, error: 'judge-failed' };
+        }
+        return parseJudgeAnswer(answer || '', characters);
+    }
+
+    /**
+     * One character answer inside the roundtable: the shared transcript is
+     * projected (own answers as assistant, others as labelled user lines), the
+     * page-bound Skill context is injected, and the record is saved like a
+     * compare answer.
+     * @param {Object} params - { scenario, characters, character, assistantRtime, roundId, lessonsBlock }
+     * @returns {Promise<boolean>} Whether an answer was recorded
+     */
+    async function runRoundtableCharacterTurn({
+        scenario,
+        characters,
+        character,
+        assistantRtime,
+        roundId,
+        lessonsBlock
+    }) {
+        const block = appendMessage('', character.name, assistantRtime, false);
+        const textDiv = block.querySelector('.message-text');
+        currentAssistantBlock = block;
+        replaceElementContent(textDiv, "<img src='/images/thinking.webp' style='width:52px;height:52px;' />");
+
+        const compressed = applyCompressions(historyMessages, currentCompressions, {
+            scope: 'shared',
+            characterId: null
+        });
+        const systemPrompt = buildCharacterSystemPrompt({
+            scenario,
+            character,
+            mode: 'roundtable',
+            sharedLessons: lessonsBlock,
+            compressedSummaries: compressed.summaries
+        });
+        const messagesForAPI = buildRoundtableMessages({
+            records: compressed.records,
+            characterId: character.id,
+            characterName: character.name
+        });
+
+        const turnSkill = activeSkill
+            ? { ...activeSkill, prompt: applySkillArguments(activeSkill.prompt || '', activeSkillArgs) }
+            : null;
+        const skillEntry = turnSkill?.dsService ? resolveApiEntry(dsListCache, turnSkill.dsService) : null;
+        const fallbackScenarioEntry = !skillEntry && scenario.dsService
+            ? resolveApiEntry(dsListCache, scenario.dsService)
+            : null;
+        if (turnSkill?.usePage) {
+            try {
+                const page = await sendToContentScript({ action: "getPageInfo" });
+                if (page?.content) {
+                    messagesForAPI.unshift({
+                        role: "user",
+                        content: `[Current webpage]\nTitle: ${page.title || ''}\nURL: ${page.url || ''}\n\nContent:\n${page.content}\n\nAnswer the user's question based on the webpage content above.`
+                    });
+                }
+            } catch (err) {
+                const message = String(err?.message || err);
+                if (!/receiving end does not exist|could not establish connection/i.test(message)) {
+                    console.warn(`Failed to get page info for the Skill in "${character.name}":`, err);
+                }
+            }
+        }
+
+        const boundEntry = character.dsService ? resolveApiEntry(dsListCache, character.dsService) : null;
+        const turnEntry = boundEntry || skillEntry || fallbackScenarioEntry;
+        const turnDsService = turnEntry ? apiEntryId(turnEntry) : null;
+        let finished = false;
+        pendingAppRefs = [];
+
+        try {
+            await chat(messagesForAPI, {
+                msgDiv: textDiv,
+                messages: messagesContainer,
+                model: currentModel,
+                temperature: apiSettings.temperature,
+                top_p: apiSettings.top_p,
+                think: apiSettings.think,
+                systemPrompt,
+                activeSkill: turnSkill,
+                skills: skillDisabled ? [] : skills,
+                sessionId: ccId || '0',
+                sessionKey: sessionKey(),
+                pageUrl: turnPageUrl,
+                pageTitle: turnPageTitle,
+                dsService: turnDsService,
+                onToolStep: (step) => showToolStep(step),
+                onToolResult: (info) => renderMcpApp(info),
+                onEmptyResponse: (info) => showEmptyResponseNotice(info),
+                onTokenEstimate: (usage) => setTokenUsage(block, usage),
+                onUsage: (usage) => setTokenUsage(block, usage),
+                start: () => {},
+                finish: (apiResultMessages) => {
+                    const response = apiResultMessages?.[apiResultMessages.length - 1];
+                    if (response?.role !== 'assistant') return;
+                    finished = true;
+                    const clean = sanitizeCharacterAnswer(
+                        response.content || '',
+                        character.name,
+                        characters.map((item) => item.name)
+                    );
+                    if (clean.warnings.length) appendArtifactNote(clean.warnings.join(' '), false);
+                    const record = {
+                        ...response,
+                        content: clean.text,
+                        rtime: assistantRtime,
+                        roundId,
+                        characterId: String(character.id),
+                        characterName: character.name,
+                        model: turnEntry?.modelName || currentModel
+                    };
+                    if (pendingAppRefs.length) {
+                        record.mcpApps = normalizeAppRefs(pendingAppRefs);
+                    }
+                    pendingAppRefs = [];
+                    historyMessages.push(record);
+                    block.dataset.timestamp = assistantRtime;
+                    block.querySelector('.copy-message-btn')?.setAttribute('data-flag', 'true');
+                    block.querySelector('.delete-message-btn')?.setAttribute('data-flag', 'true');
+                    const starBtn = block.querySelector('.bookmark-message-btn');
+                    if (starBtn) {
+                        starBtn.setAttribute('data-flag', 'true');
+                        refreshBookmarkButton(block);
+                    }
+                    block.querySelector('.export-message-btn')?.setAttribute('data-flag', 'true');
+                    setTokenUsage(block, record.usage);
+                    updateCharacterNameDisplay();
+                    saveCurrentSession();
+                },
+                stop: () => stopFlag,
+                stopScroll: () => stopScrollFlag
+            });
+        } catch (error) {
+            pendingAppRefs = [];
+            if (error?.name !== 'AbortError') {
+                console.error(`Roundtable turn failed for "${character.name}":`, error);
+                appendArtifactNote(
+                    browser.i18n.getMessage('cllamaError') || 'The model failed to answer.',
+                    false
+                );
+            }
+        }
+        if (!finished) {
+            textDiv.textContent = stopFlag
+                ? (browser.i18n.getMessage('imageGenCancelled') || 'Cancelled.')
+                : (browser.i18n.getMessage('cllamaError') || 'The model failed to answer.');
+        }
+        currentAssistantBlock = null;
+        return finished && !stopFlag;
+    }
+
+    /**
+     * Roundtable round: the judge (global decision model) picks one speaker at
+     * a time; each answer is re-judged until the judge waits for the user, the
+     * per-round speaker cap is reached, the user stops, or the judge fails.
+     * Leading @mentions override the judge for their first picks and still
+     * count toward the cap.
+     * @param {Object} params - { scenario, characters, messageContent, mentions, rtime }
+     * @returns {Promise<void>}
+     */
+    async function runRoundtableRound({ scenario, characters, messageContent, mentions, rtime }) {
+        const roundId = rtime;
+        const mentionNames = mentionNamesForIds(mentions.ids, characters);
+        await clearPendingChoice(sessionKey());
+        msgInput.value = '';
+        appendMessage(
+            mentions.rest || messageContent,
+            'self',
+            rtime,
+            true,
+            null,
+            null,
+            null,
+            null,
+            mentionNames
+        );
+        historyMessages.push({
+            role: 'user',
+            content: mentions.rest || messageContent,
+            rtime,
+            roundId,
+            ...(mentionNames.length ? { mentionNames } : {})
+        });
+        updateResendButtonVisibility();
+
+        const judge = resolveJudgeEntry(dsListCache, judgeServiceCache);
+        const lessonsBlock = learnState.enabled
+            ? buildLessonsBlock(learnState.lessons, { maxChars: LESSONS_INJECT_CHARS })
+            : '';
+        const pageInfo = await getActiveTabInfo();
+        turnStartedAt = Date.now();
+        turnPageUrl = pageInfo.url;
+        turnPageTitle = pageInfo.title;
+        setComponentState(true);
+        stopFlag = false;
+
+        const maxSpeakers = normalizeRoundtableMaxSpeakers(scenario.roundtableMaxSpeakers);
+        const pendingMentions = mentions.ids.slice();
+        let spoken = 0;
+
+        while (spoken < maxSpeakers && !stopFlag) {
+            let character = null;
+            if (pendingMentions.length) {
+                const wanted = pendingMentions.shift();
+                character = characters.find((item) => String(item.id) === String(wanted)) || null;
+            } else {
+                if (!judge) {
+                    appendArtifactNote(
+                        browser.i18n.getMessage('judgeModelMissing')
+                            || 'This scenario needs a global judge model (Settings).',
+                        false
+                    );
+                    break;
+                }
+                const decision = await askRoundtableJudge({
+                    judge,
+                    characters,
+                    records: historyMessages,
+                    maxRemaining: maxSpeakers - spoken
+                });
+                if (stopFlag) break;
+                if (!decision.ok) {
+                    appendArtifactNote(
+                        (browser.i18n.getMessage('judgeDecisionFailed')
+                            || 'The judge could not decide ({error}); waiting for your input.')
+                            .replace('{error}', decision.error === 'unknown-speaker'
+                                ? String(decision.rawSpeaker ?? '')
+                                : String(decision.error ?? '')),
+                        false
+                    );
+                    break;
+                }
+                if (decision.wait) break;
+                character = characters.find((item) => String(item.id) === String(decision.speakerId)) || null;
+            }
+            if (!character) break;
+
+            const ok = await runRoundtableCharacterTurn({
+                scenario,
+                characters,
+                character,
+                assistantRtime: rtime + 1 + spoken,
+                roundId,
+                lessonsBlock
+            });
+            if (!ok) break;
+            spoken++;
+            saveCurrentSession();
+        }
+
+        setComponentState(false);
+        saveCurrentSession();
+        updateResendButtonVisibility();
+        updateLearnControls();
+    }
+
+    /**
      * Send message: handle user input, add system prompts, call chat API
      */
     async function sendMessage() {
+        // An automatic compression is running: its result must be applied before
+        // this message is sent, so ignore a second Enter/click meanwhile.
+        if (compressing) return;
+
         // Inline "/evolve" command: run a reflection turn instead of sending a
         // chat message. Together with the toolbar button this is the only way a
         // reflection ever starts - nothing is learned automatically.
@@ -1178,26 +1915,92 @@ document.addEventListener("DOMContentLoaded", async () => {
             msgInput.value = cmd.args;
         }
 
-        // Per-call model override: a leading "@<data-source> " runs this single
-        // message on another configured model (chat()'s dsService option) and
-        // leaves the global setting alone.
-        let callDsService = null;
-        const svcOverride = parseServiceOverride(rawMessage);
-        if (svcOverride) {
-            callDsService = svcOverride.id;
-            rawMessage = svcOverride.rest;
-        }
-
         const messageContent = rawMessage.trim();
         const rtime = Date.now();
         if (!messageContent) return;
+
+        // A scenario that cannot run on this device (missing judge, missing main,
+        // image model with personas) must never silently fall back to a plain
+        // chat. Compare is handled below; roundtable is blocked until its judge
+        // loop lands.
+        const runtime = updateScenarioRuntimeNotice();
+        const activeScenario = currentScenarioConfig();
+        if (!runtime.ok) {
+            const runtimeMessage = browser.i18n.getMessage(
+                runtime.reason === 'needsJudge' ? 'judgeModelMissing'
+                    : runtime.reason === 'judgeNotDecision' ? 'judgeModelNotDecision'
+                        : runtime.reason === 'missingMain' ? 'variantMissingMain'
+                            : 'characterModelType'
+            );
+            balert(runtimeMessage || runtime.message || 'This scenario cannot run here.');
+            return;
+        }
+        if (activeScenario?.characters?.length) {
+            if (activeScenario.replyMode === 'compare') {
+                const mentions = parseLeadingMentions(rawMessage, activeScenario.characters);
+                const content = (mentions.ids.length ? mentions.rest : rawMessage).trim();
+                if (!content) {
+                    balert(browser.i18n.getMessage('requiredError') || 'Please enter a message.');
+                    return;
+                }
+                if (mentions.unknown.length) {
+                    appendArtifactNote(
+                        (browser.i18n.getMessage('unknownCharacterMention')
+                            || 'Unknown character: {names}').replace('{names}', mentions.unknown.join(', ')),
+                        false
+                    );
+                }
+                const selectedCharacters = mentions.ids.length
+                    ? activeScenario.characters.filter((character) => mentions.ids.includes(String(character.id)))
+                    : activeScenario.characters;
+                await maybeCompressBeforeSend(selectedCharacters.map((character) => ({
+                    scope: 'compare',
+                    characterId: character.id
+                })));
+                await runCompareRound({
+                    scenario: activeScenario,
+                    characters: activeScenario.characters,
+                    messageContent: content,
+                    mentions,
+                    rtime
+                });
+                return;
+            }
+            if (activeScenario.replyMode === 'roundtable') {
+                const mentions = parseLeadingMentions(rawMessage, activeScenario.characters);
+                const content = (mentions.ids.length ? mentions.rest : rawMessage).trim();
+                if (!content) {
+                    balert(browser.i18n.getMessage('requiredError') || 'Please enter a message.');
+                    return;
+                }
+                if (mentions.unknown.length) {
+                    appendArtifactNote(
+                        (browser.i18n.getMessage('unknownCharacterMention')
+                            || 'Unknown character: {names}').replace('{names}', mentions.unknown.join(', ')),
+                        false
+                    );
+                }
+                await maybeCompressBeforeSend([{ scope: 'shared', characterId: null }]);
+                await runRoundtableRound({
+                    scenario: activeScenario,
+                    characters: activeScenario.characters,
+                    messageContent: content,
+                    mentions,
+                    rtime
+                });
+                return;
+            }
+            balert(browser.i18n.getMessage('multiCharacterPending')
+                || 'Multi-character chat is not enabled yet.');
+            return;
+        }
 
         // Route by the model kind of the data source that will answer this
         // turn. Image models use their own endpoint/pipeline; video is a
         // declared type that is not implemented yet and must never fall through
         // to the text API. A scenario's own API binding participates here, so a
-        // bound image model starts the image pipeline even without an @prefix.
-        const turnDsService = effectiveServiceKey(callDsService);
+        // bound image model starts the image pipeline without any prefix.
+        const turnDsService = effectiveServiceKey();
         const turnEntry = effectiveServiceConfig(turnDsService);
         const turnModelType = turnEntry?.modelType || 'text';
         if (turnModelType === 'video') {
@@ -1228,13 +2031,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         // capability, so refuse to send the files rather than silently dropping
         // them (or hitting an endpoint that cannot read them).
         const hasPendingAttachments = historyMessages.some(msg => msg.role === 'user' && msg.fileInfo?.send);
-        if (hasPendingAttachments && !supportsAttachments(callDsService)) {
+        if (hasPendingAttachments && !supportsAttachments()) {
             await balert(browser.i18n.getMessage('multimodalUnsupported'));
             return;
-        }
-
-        if (svcOverride) {
-            appendArtifactNote((browser.i18n.getMessage('modelOverrideNote') || 'This message runs on {name}.').replace('{name}', svcOverride.label), null);
         }
 
         // Whatever the user sends is the answer to a pending option list (they may
@@ -1244,6 +2043,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         await clearPendingChoice(sessionKey());
 
         const currModelName = currentModel;
+
+        // Single/chat-only context: offer an automatic compression before the
+        // request when the accumulated history is long.
+        await maybeCompressBeforeSend([{ scope: 'shared', characterId: null }]);
 
         msgInput.value = '';
         appendMessage(messageContent, 'self', rtime);
@@ -1282,23 +2085,26 @@ document.addEventListener("DOMContentLoaded", async () => {
             !(msg.role === 'user' && (msg.fileInfo || msg.content.startsWith('<img')))
         );
 
+        // Apply the shared compression summaries of this conversation: covered
+        // records are replaced by their summary, even when they would still fit.
+        const sharedCompressed = applyCompressions(messagesForAPI, currentCompressions, { scope: 'shared' });
+        messagesForAPI = sharedCompressed.records;
+        const compressedBlock = formatCompressedBlock(sharedCompressed.summaries);
+
         // Add system prompt based on chat category, plus the learned notes of this
         // scenario. Both go into the SAME system message: a second one would risk
         // the "EOF on an extra system message" failure some models show (see the
         // Skill injection rules). The notes block is explicitly marked as
         // reference-only material, since a note is not a vetted instruction.
-        const activeChatScenarioId = ccId;
         let scenarioPrompt = '';
-        if (activeChatScenarioId && activeChatScenarioId !== "0" && currentConfigurations.length > 0) {
-            const config = currentConfigurations.find(c => String(c.id) === activeChatScenarioId);
-            if (config?.prompt) {
-                scenarioPrompt = config.prompt;
-            }
+        const activeScenarioConfig = currentScenarioConfig();
+        if (activeScenarioConfig?.prompt) {
+            scenarioPrompt = activeScenarioConfig.prompt;
         }
         const lessonsBlock = learnState.enabled
             ? buildLessonsBlock(learnState.lessons, { maxChars: LESSONS_INJECT_CHARS })
             : '';
-        const scenarioContent = [scenarioPrompt, lessonsBlock].filter(Boolean).join('\n\n');
+        const scenarioContent = [scenarioPrompt, compressedBlock, lessonsBlock].filter(Boolean).join('\n\n');
 
         // Inject current webpage content for skills that need it (usePage)
         if (activeSkill?.usePage) {
@@ -1675,9 +2481,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     /**
      * Append message to chat interface
      */
-    function appendMessage(messageText, sender, timestamp, flag = true, fileInfo = null, usage = null, images = null, imageSelections = null) {
+    function appendMessage(messageText, sender, timestamp, flag = true, fileInfo = null, usage = null, images = null, imageSelections = null, mentionNames = null) {
         const isSelf = sender === "self";
-        const senderName = isSelf ? "" : sender;
+        const senderName = isSelf ? "" : escapeHtml(sender);
         const senderClass = isSelf ? "user" : "bot";
         const rightClass = isSelf ? "rightClass" : "";
         const timeString = formatTimestamp(timestamp);
@@ -1688,7 +2494,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         let markdownSelf = isSelf ? "self-message" : "markdown-body";
         let divpre = isSelf ? "pre" : "div";
-        let msgText = isSelf ? escapeHtml(messageText) : messageText;
+        // Mentioned characters are part of what the user typed; show them as
+        // inline tokens, but keep the stored/API content free of `@[name]`.
+        const mentionHtml = isSelf && Array.isArray(mentionNames) && mentionNames.length
+            ? mentionNames
+                .map((name) => `<span class="message-mention">@${escapeHtml(String(name))}</span>`)
+                .join(' ')
+            : '';
+        let msgText = isSelf
+            ? `${mentionHtml}${mentionHtml && String(messageText ?? '') ? ' ' : ''}${escapeHtml(String(messageText ?? ''))}`
+            : messageText;
 
         if (fileInfo?.type) {
             divpre = "div";
@@ -1799,7 +2614,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             const messageRecord = historyMessages.find(record => record.rtime === msgTimestamp);
             // Always allow copying: fall back to the rendered text when the
             // message is not in the history (e.g. failed/aborted responses).
-            const textToCopy = messageRecord ? messageRecord.content : (msgTextEl?.innerText || '');
+            const textToCopy = messageRecord
+                ? (messageRecord.role === 'user'
+                    ? userDisplayContent(messageRecord)
+                    : messageRecord.content)
+                : (msgTextEl?.innerText || '');
 
             if (textToCopy) {
                 try {
@@ -4008,6 +4827,45 @@ document.addEventListener("DOMContentLoaded", async () => {
     msgInput.addEventListener('input', handleSkillInput);
 
     msgInput.addEventListener('keydown', (e) => {
+        if (mentionPickerOpen) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setMentionHighlight(mentionHighlight + 1);
+                return;
+            }
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setMentionHighlight(mentionHighlight - 1);
+                return;
+            }
+            if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                commitHighlightedMention();
+                return;
+            }
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeMentionPicker();
+                return;
+            }
+        }
+
+        // Treat `@[name] ` (and bare `@name `) as one unit when backspacing at
+        // its end, so a mention is removed in a single keystroke.
+        if (!mentionPickerOpen && e.key === 'Backspace' && msgInput.selectionStart === msgInput.selectionEnd) {
+            const value = msgInput.value;
+            const pos = msgInput.selectionStart;
+            const match = /(?:^|\s)@\[[^\]]+\]\s?$|(?:^|\s)@[^\s@]+\s?$/.exec(value.slice(0, pos));
+            if (match) {
+                e.preventDefault();
+                const next = value.slice(0, pos - match[0].length) + value.slice(pos);
+                msgInput.value = next;
+                const caret = pos - match[0].length;
+                msgInput.setSelectionRange(caret, caret);
+                return;
+            }
+        }
+
         if (skillPickerOpen) {
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -4063,9 +4921,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Close the skill picker when the user clicks / presses anywhere outside
-    // of it (the skill bar itself toggles, so it is excluded here).
+    // Close the pickers when the user clicks / presses anywhere outside of
+    // them (the skill bar itself toggles, so it is excluded here).
     document.addEventListener('mousedown', (e) => {
+        if (mentionPickerOpen) {
+            if (!mentionPicker.contains(e.target) && !msgInput.contains(e.target)) {
+                closeMentionPicker();
+            }
+        }
         if (!skillPickerOpen) return;
         if (skillPicker.contains(e.target) || skillBar.contains(e.target)) return;
         closeSkillPicker();
@@ -4194,6 +5057,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             await browser.storage.local.set({ [storageKey]: scenarioData });
             messagesContainer.innerText = "";
             historyMessages = [];
+            currentCompressions = [];
+            updateCompressBadge();
             // The conversation this list belonged to is gone: drop it instead of
             // leaving an orphaned card stamped with a deleted session.
             await clearPendingChoice(sessionKey());
@@ -4256,6 +5121,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             messagesContainer.innerText = "";
             historyMessages = [];
+            currentCompressions = [];
+            updateCompressBadge();
             clearSearchHighlights();
             updateChatRecordsList(scenarioData.history, scenarioData.currentId);
             checkAndShowSampleMessage(currentScenario, scenarioData.currentId);
@@ -4788,9 +5655,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         meta.className = 'chat-search-item-meta';
         const role = document.createElement('span');
         role.className = 'chat-search-item-role';
-        role.textContent = hit.role === 'user'
+        role.textContent = hit.characterName || (hit.role === 'user'
             ? (browser.i18n.getMessage('user') || 'You')
-            : (browser.i18n.getMessage('assistant') || 'Assistant');
+            : (browser.i18n.getMessage('assistant') || 'Assistant'));
 
         const time = Number.isFinite(hit.rtime) ? formatTimestamp(hit.rtime) : '';
         [scenarioLabel(hit), hit.sessionName, role, time].filter(Boolean).forEach((part, i) => {
@@ -4999,7 +5866,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     /** Scenario name of the conversation on screen ('' when unknown). */
     function currentScenarioName() {
-        return chatCategory?.selectedOptions?.[0]?.textContent?.trim() || '';
+        const option = chatCategory?.selectedOptions?.[0];
+        if (!option) return '';
+        const label = option.textContent?.trim() || '';
+        const group = option.parentElement?.tagName === 'OPTGROUP'
+            ? option.parentElement.label
+            : '';
+        return group ? `${group} · ${label}` : label;
     }
 
     /** Session name of the conversation on screen, read from the session buttons. */
@@ -5146,7 +6019,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         meta.className = 'bookmark-item-meta';
         const role = document.createElement('span');
         role.className = 'bookmark-item-role';
-        role.textContent = bookmarkRoleLabel(item.role);
+        role.textContent = item.characterName || bookmarkRoleLabel(item.role);
 
         const time = Number.isFinite(item.rtime) ? formatTimestamp(item.rtime) : '';
         [item.sessionName, role, time].filter(Boolean).forEach((part, i) => {
@@ -5361,6 +6234,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     setupBookmarks();
 
+    // Floating compression badge: view/delete the summaries of this conversation.
+    compressBadge?.addEventListener('click', (e) => {
+        e.preventDefault();
+        openCompressPanel();
+    });
+    compressClearAll?.addEventListener('click', clearAllCompressions);
+
 
 
     async function loadChatHistory(scenarioId, sessionId) {
@@ -5405,21 +6285,29 @@ document.addEventListener("DOMContentLoaded", async () => {
                 // it has to be ready before the loop below.
                 bookmarkIds = new Set((data[DB_KEY.chatBookmarks] || []).map(item => item?.id).filter(Boolean));
                 historyMessages = session.records ? [...session.records] : [];
+                currentCompressions = Array.isArray(session.compressions) ? [...session.compressions] : [];
+                updateCompressBadge();
 
                 historyMessages.forEach((item) => {
                     const content = item.role === "user" 
                         ? item.content 
                         : marked.parse(item.content);
                     const role = item.role === "user" ? "self" : "assistant";
+                    const mentionNames = item.role === 'user'
+                        ? (Array.isArray(item.mentionNames) && item.mentionNames.length
+                            ? item.mentionNames
+                            : mentionNamesForIds(item.addressedTo))
+                        : null;
                     const block = appendMessage(
                         replaceThinkTags(content),
-                        item.model || role,
+                        item.characterName || item.model || role,
                         item.rtime,
                         true,
                         item.fileInfo,
                         item.usage || null,
                         Array.isArray(item.images) ? item.images : null,
-                        Array.isArray(item.imageSelections) ? item.imageSelections : null
+                        Array.isArray(item.imageSelections) ? item.imageSelections : null,
+                        mentionNames
                     );
                     if (Array.isArray(item.images) && item.images.length) {
                         setImageUsage(block, item.usage || item.imageMeta?.usage, item.imageMeta?.warnings || []);
@@ -5445,6 +6333,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
 
                 copyToClipboard(messagesContainer);
+                updateCharacterNameDisplay();
                 thinkCollapseExpanded(messagesContainer);
                 updateCollapseExpandButtonsState();
 
@@ -5591,6 +6480,252 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    /** Label of a compression's scope (character name or shared). */
+    function compressionScopeLabel(item) {
+        if (item?.scope === 'compare') {
+            const character = (currentScenarioConfig()?.characters || [])
+                .find((entry) => String(entry.id) === String(item.characterId));
+            return character?.name || browser.i18n.getMessage('compressCharacter') || 'Character';
+        }
+        return browser.i18n.getMessage('compressShared') || 'Shared';
+    }
+
+    /** Show/hide the floating compression badge and its count. */
+    function updateCompressBadge() {
+        if (!compressBadge) return;
+        const count = currentCompressions.length;
+        if (compressBadgeCount) compressBadgeCount.textContent = String(count);
+        compressBadge.hidden = count === 0;
+        compressBadge.title = browser.i18n.getMessage('compressBadgeTitle') || 'Compression summaries';
+    }
+
+    /** Open the read-only compression panel. */
+    function openCompressPanel() {
+        if (!compressModalEl) return;
+        if (!compressModal) compressModal = new bootstrap.Modal(compressModalEl);
+        renderCompressList();
+        compressModal.show();
+    }
+
+    /** Render every compression of the current conversation. */
+    function renderCompressList() {
+        if (!compressList) return;
+        compressList.innerHTML = '';
+        if (!currentCompressions.length) {
+            const empty = document.createElement('div');
+            empty.className = 'text-muted small';
+            empty.textContent = browser.i18n.getMessage('compressEmpty') || 'Nothing compressed yet.';
+            compressList.appendChild(empty);
+        } else {
+            currentCompressions.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'compress-item border rounded p-2 mb-2';
+                const head = document.createElement('div');
+                head.className = 'd-flex justify-content-between align-items-center';
+                const meta = document.createElement('span');
+                meta.className = 'text-muted small';
+                meta.textContent = `${compressionScopeLabel(item)} · ${formatTimestamp(item.fromRtime)} → ${formatTimestamp(item.toRtime)}`;
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'btn btn-sm btn-outline-danger';
+                remove.textContent = browser.i18n.getMessage('delete') || 'Delete';
+                remove.addEventListener('click', () => deleteCompression(item.id));
+                head.append(meta, remove);
+                const text = document.createElement('div');
+                text.className = 'small mt-1 compress-item-text';
+                text.textContent = item.summary || '';
+                row.append(head, text);
+                compressList.appendChild(row);
+            });
+        }
+        if (compressClearAll) compressClearAll.disabled = currentCompressions.length === 0;
+    }
+
+    /** Delete one compression and restore its range to the raw context. */
+    function deleteCompression(id) {
+        currentCompressions = currentCompressions.filter((item) => String(item.id) !== String(id));
+        saveCurrentSession();
+        updateCompressBadge();
+        renderCompressList();
+    }
+
+    /** Delete every compression of this conversation. */
+    async function clearAllCompressions() {
+        if (!currentCompressions.length) return;
+        if (!(await confirm(browser.i18n.getMessage('compressClearConfirm') || 'Delete all compression summaries?'))) return;
+        currentCompressions = [];
+        saveCurrentSession();
+        updateCompressBadge();
+        renderCompressList();
+    }
+
+    /** Show the status overlay and block sending while compression runs. */
+    function setCompressing(value) {
+        compressing = Boolean(value);
+        if (compressStatus) compressStatus.hidden = !compressing;
+        if (sendButton) sendButton.disabled = compressing;
+        updateCompressBadge();
+    }
+
+    /** Drop file/image records: they are not part of the text transcript. */
+    function textCompressionRecords(records) {
+        return (Array.isArray(records) ? records : []).filter((record) =>
+            !(record?.role === 'user'
+                && (record.fileInfo
+                    || String(record.content || '').startsWith('<img')
+                    || /^data:/i.test(String(record.content || ''))))
+        );
+    }
+
+    /**
+     * Records visible to one compression scope, excluding ranges already
+     * compressed (a second compression must not cover them again).
+     * @param {{scope:string, characterId:string|null}} meta - Scope
+     * @returns {Array<Object>} Records
+     */
+    function compressionRecords(meta) {
+        if (meta.scope === 'shared') {
+            return textCompressionRecords(
+                applyCompressions(historyMessages, currentCompressions, { scope: 'shared' }).records
+            );
+        }
+        const id = String(meta.characterId || '');
+        const visible = historyMessages.filter((record) => {
+            if (!record) return false;
+            if (record.role === 'user') {
+                const addressed = record.addressedTo;
+                if (addressed === undefined || addressed === null || addressed === '') return true;
+                if (Array.isArray(addressed)) return addressed.map(String).includes(id);
+                return String(addressed) === id;
+            }
+            return record.role === 'assistant' && String(record.characterId || '') === id;
+        });
+        return textCompressionRecords(
+            applyCompressions(visible, currentCompressions, { scope: 'compare', characterId: id }).records
+        );
+    }
+
+    /** Rough token estimate of one scope's projected context. */
+    function compressionTokens(meta) {
+        const records = compressionRecords(meta);
+        return TextProcessor.estimateTokens(records.map((record) => `${record.role}: ${record.content || ''}`).join('\n'));
+    }
+
+    /**
+     * Generate one summary for a scope. Returns null when there is too little
+     * older material to compress.
+     * @param {{scope:string, characterId:string|null}} meta - Scope
+     * @returns {Promise<Object|null>} Compression entry
+     */
+    async function generateCompression(meta) {
+        const records = compressionRecords(meta);
+        const candidates = records.filter((record) =>
+            Number.isFinite(Number(record?.rtime)) && String(record?.content ?? '').trim()
+        );
+        const selected = candidates.slice(0, Math.max(0, candidates.length - COMPRESSION_KEEP_RECENT));
+        if (selected.length < 4) return null;
+        const fromRtime = Number(selected[0].rtime);
+        const toRtime = Number(selected[selected.length - 1].rtime);
+        const character = meta.scope === 'compare'
+            ? (currentScenarioConfig()?.characters || []).find((item) => String(item.id) === String(meta.characterId))
+            : null;
+        const input = buildCompressionInput(selected, { characterName: character?.name || '' });
+        const throwaway = [{ role: 'user', content: input }];
+        const detached = document.createElement('div');
+
+        await chat(throwaway, {
+            msgDiv: detached,
+            messages: { scrollTop: 0, scrollHeight: 0 },
+            model: currentModel,
+            temperature: 0.3,
+            top_p: 0.9,
+            think: false,
+            systemPrompt: COMPRESSION_SYSTEM_PROMPT,
+            activeSkill: null,
+            skills: [],
+            sessionId: ccId || '0',
+            sessionKey: sessionKey(),
+            pageUrl: null,
+            pageTitle: null,
+            dsService: character?.dsService || currentScenarioConfig()?.dsService || null,
+            start: () => {},
+            finish: () => {},
+            stop: () => false,
+            stopScroll: () => true
+        });
+        const last = throwaway[throwaway.length - 1];
+        const summary = last?.role === 'assistant' ? String(last.content || '').trim() : '';
+        if (!summary) throw new Error('empty summary');
+        return {
+            id: `cmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            scope: meta.scope,
+            ...(meta.scope === 'compare' ? { characterId: meta.characterId } : {}),
+            fromRtime,
+            toRtime,
+            summary,
+            createdAt: Date.now()
+        };
+    }
+
+    /**
+     * Before a request, ask once if any selected context is long, then compress
+     * the oversized scopes automatically. Always returns true so the caller can
+     * proceed (a declined/failed compression must not swallow the message).
+     * @param {Array<{scope:string, characterId:string|null}>} metas - Scopes
+     * @returns {Promise<boolean>} Always true
+     */
+    async function maybeCompressBeforeSend(metas) {
+        if (compressing || !historyMemory) return true;
+        const oversized = (Array.isArray(metas) ? metas : [])
+            .map((meta) => ({ meta, tokens: compressionTokens(meta), records: compressionRecords(meta) }))
+            .filter((item) => item.tokens > COMPRESSION_TRIGGER_TOKENS
+                && item.records.length > COMPRESSION_KEEP_RECENT + 4);
+        if (!oversized.length) return true;
+
+        const maxTokens = Math.max(...oversized.map((item) => item.tokens));
+        const question = (browser.i18n.getMessage('compressAsk')
+            || 'The context is long (about {tokens} tokens). Compress it before sending?')
+            .replace('{tokens}', String(Math.round(maxTokens)))
+            .replace('{count}', String(oversized.length));
+        // Block a second send while the confirmation dialog is open.
+        compressing = true;
+        let confirmed = false;
+        try {
+            // Cancel means "send without compressing": return true below and let
+            // the caller continue with the existing (uncompressed) context.
+            confirmed = await confirm(question, {
+                title: browser.i18n.getMessage('compressConfirmTitle') || 'Compress context',
+                okText: browser.i18n.getMessage('compressConfirmOk') || 'Compress and send',
+                cancelText: browser.i18n.getMessage('compressConfirmCancel') || 'Send without compressing'
+            });
+        } finally {
+            if (!confirmed) compressing = false;
+        }
+        if (!confirmed) return true;
+
+        setCompressing(true);
+        let generated = 0;
+        try {
+            for (const item of oversized) {
+                const entry = await generateCompression(item.meta);
+                if (entry) {
+                    currentCompressions.push(entry);
+                    generated++;
+                }
+            }
+        } catch (error) {
+            console.warn('Automatic compression failed:', error);
+            alert(browser.i18n.getMessage('compressFailed') || 'Failed to compress the context.');
+        } finally {
+            if (generated) {
+                saveCurrentSession();
+                updateCompressBadge();
+            }
+            setCompressing(false);
+        }
+        return true;
+    }
+
     function saveCurrentSession() {
         const currentScenario = ccId || "0";
         const storageKey = `chatHistory_${currentScenario}`;
@@ -5615,6 +6750,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
             if (currentIndex !== -1) {
                 scenarioData.history[currentIndex].records = [...historyMessages];
+                scenarioData.history[currentIndex].compressions = [...currentCompressions];
             } else {
                 const sessionName = scenarioData.currentId === 0
                     ? (browser.i18n.getMessage("defaultChatName") || "00")
@@ -5622,7 +6758,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 scenarioData.history.push({
                     id: scenarioData.currentId,
                     name: sessionName,
-                    records: [...historyMessages]
+                    records: [...historyMessages],
+                    compressions: [...currentCompressions]
                 });
                 updateChatRecordsList(scenarioData.history, scenarioData.currentId);
             }
@@ -5705,6 +6842,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             </div>
             <div class="text-muted small mt-1">${browser.i18n.getMessage("thinkModeDesc")}</div>
           </div>
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="characterNameWithModelPopover">
+              <label class="form-check-label" for="characterNameWithModelPopover">${browser.i18n.getMessage("characterNameWithModelLabel")}</label>
+            </div>
+            <div class="text-muted small mt-1">${browser.i18n.getMessage("characterNameWithModelDesc")}</div>
+          </div>
           <div class="d-flex justify-content-end">
             <button type="button" class="btn btn-sm btn-secondary me-2" id="resetApiSettingsBtnPopover">${browser.i18n.getMessage("apiSettingsResetButton")}</button>
             <button type="button" class="btn btn-primary btn-sm" id="saveApiSettingsBtnPopover">${browser.i18n.getMessage("apiSettingsSaveButton")}</button>
@@ -5754,6 +6898,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 thinkModeToggle.checked = apiSettings.think;
             }
 
+            const nameModelToggle = popoverBody.querySelector('#characterNameWithModelPopover');
+            if (nameModelToggle) nameModelToggle.checked = characterNameWithModel === true;
+
             if (saveBtn) saveBtn.addEventListener('click', saveApiSettingsFromPopover);
             if (resetBtn) resetBtn.addEventListener('click', resetAndSaveApiSettingsInPopover);
         });
@@ -5775,6 +6922,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const tempInput = popoverBody.querySelector("#temperatureInputPopover");
         const topPInput = popoverBody.querySelector("#topPInputPopover");
         const thinkModeToggle = popoverBody.querySelector("#thinkModeTogglePopover");
+        const nameModelToggle = popoverBody.querySelector("#characterNameWithModelPopover");
 
         if (tempInput && topPInput && thinkModeToggle) {
             apiSettings = {
@@ -5784,6 +6932,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             };
             browser.storage.local.set({ [DB_KEY.apiConfig]: apiSettings });
             apiSettingsPopover?.hide();
+        }
+
+        if (nameModelToggle) {
+            characterNameWithModel = nameModelToggle.checked === true;
+            browser.storage.local.set({ [DB_KEY.characterNameWithModel]: characterNameWithModel });
+            updateCharacterNameDisplay();
         }
     }
 
@@ -5836,8 +6990,34 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         chatCategory.options.length = 0;
         chatCategory.options.add(new Option(browser.i18n.getMessage("chatOnly"), "0"));
-        currentConfigurations.forEach(item => {
-            chatCategory.options.add(new Option(item.name, String(item.id)));
+        const groups = scenarioFamilyGroups(currentConfigurations, {
+            translate: (key) => browser.i18n.getMessage(key)
+        });
+        groups.forEach((group) => {
+            const items = group.items || [];
+            if (items.length <= 1) {
+                // Independent scenario: no group and no mode prefix.
+                const item = items[0];
+                if (!item) return;
+                const resolved = resolveScenario(item, currentConfigurations, {
+                    translate: (key) => browser.i18n.getMessage(key)
+                }) || item;
+                const label = resolved.displayName || item.name || String(item.id);
+                chatCategory.appendChild(new Option(label, String(item.id)));
+                return;
+            }
+            // A family with several modes: group by name, and inside the group
+            // only the mode is shown (the group label already carries the name).
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = group.label;
+            items.forEach((item) => {
+                const resolved = resolveScenario(item, currentConfigurations, {
+                    translate: (key) => browser.i18n.getMessage(key)
+                }) || item;
+                const label = replyModeLabel(resolved.replyMode, (key) => browser.i18n.getMessage(key));
+                optgroup.appendChild(new Option(label, String(item.id)));
+            });
+            chatCategory.appendChild(optgroup);
         });
         // Assign the value once every option exists: the browser then shows the
         // matching entry (an unknown value leaves the first option selected).
@@ -5847,18 +7027,36 @@ document.addEventListener("DOMContentLoaded", async () => {
     async function loadInitialConfigurations() {
         return new Promise((resolve) => {
             browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
-                currentConfigurations = sysp[DB_KEY.chatTpaList] || [{
+                const stored = sysp[DB_KEY.chatTpaList];
+                const normalized = normalizeScenarioList(stored || [{
                     id: 1,
+                    familyId: '1',
+                    isVariant: false,
+                    variantOf: '',
                     name: browser.i18n.getMessage("directorExample1_name"),
                     prompt: browser.i18n.getMessage("directorExample1_prompt"),
-                    sample: browser.i18n.getMessage("directorExample1_sample")
+                    sample: browser.i18n.getMessage("directorExample1_sample"),
+                    characters: [],
+                    replyMode: 'single'
+                }]);
+                currentConfigurations = normalized.scenarios.length ? normalized.scenarios : [{
+                    id: 1,
+                    familyId: '1',
+                    isVariant: false,
+                    variantOf: '',
+                    name: browser.i18n.getMessage("directorExample1_name"),
+                    prompt: browser.i18n.getMessage("directorExample1_prompt"),
+                    sample: browser.i18n.getMessage("directorExample1_sample"),
+                    characters: [],
+                    replyMode: 'single'
                 }];
 
-                if (!sysp[DB_KEY.chatTpaList] && currentConfigurations.length > 0) {
+                if (!stored && currentConfigurations.length > 0) {
                     browser.storage.local.set({ [DB_KEY.chatTpaList]: currentConfigurations });
                 }
 
                 renderChatCategory();
+                updateScenarioRuntimeNotice();
                 resolve();
             });
         });
@@ -5874,11 +7072,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     function handleScenarioStorageChange(changes, area) {
         if (area !== 'local' || !changes[DB_KEY.chatTpaList]) return;
         browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
-            currentConfigurations = sysp[DB_KEY.chatTpaList] || [];
+            currentConfigurations = normalizeScenarioList(sysp[DB_KEY.chatTpaList] || []).scenarios;
             renderChatCategory();
             // A scenario edit can change its bound API / model kind; keep the
             // attachment button and input placeholder in sync right away.
             updateAttachmentAvailability();
+            updateScenarioRuntimeNotice();
         });
     }
 
@@ -5926,6 +7125,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     // whether a restored view gets its console mirrored.
     mcpAppAutoRender = await loadMcpAppAutoRender();
     mcpAppDebug = await loadMcpAppDebug();
+
+    // The character-name display mode is a chat-page preference; read it before
+    // the first history render so restored conversations show the right labels.
+    try {
+        const data = await browser.storage.local.get(DB_KEY.characterNameWithModel);
+        characterNameWithModel = data[DB_KEY.characterNameWithModel] === true;
+    } catch (e) {
+        console.warn('[chat] could not read the character-name display preference:', e);
+    }
 
     await loadHistory();
     await initializeModelSelection();
@@ -6079,6 +7287,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             const runtimeConfig = await getRuntimeConfig();
             const dsList = runtimeConfig.dsList || [];
             dsListCache = dsList;
+            judgeServiceCache = String(runtimeConfig.judgeService || '');
+            updateScenarioRuntimeNotice();
 
             // Find the entry mirrored in `base` so the dropdown shows the same
             // identity as the provider list.
@@ -6162,6 +7372,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     // Same for chat scenarios created through save_chat_scenario.
     browser.storage.onChanged.addListener(handleScenarioStorageChange);
+    // The global judge is a local setting: a change in Settings must enable or
+    // block roundtable scenarios without a page reload.
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' || !changes[DB_KEY.base]) return;
+        judgeServiceCache = String(changes[DB_KEY.base].newValue?.judgeService || '');
+        updateScenarioRuntimeNotice();
+    });
     // Show the pending cards: the clickable option list (ask_user_choice) and
     // the artifact confirmations (propose_artifact). Nothing is imported until
     // the user clicks Import on a card.

@@ -1,0 +1,131 @@
+    /**
+     * Records visible to one compression scope, excluding ranges already
+     * compressed (a second compression must not cover them again).
+     * @param {{scope:string, characterId:string|null}} meta - Scope
+     * @returns {Array<Object>} Records
+     */
+    function compressionRecords(meta) {
+        if (meta.scope === 'shared') {
+            return applyCompressions(historyMessages, currentCompressions, { scope: 'shared' }).records;
+        }
+        const id = String(meta.characterId || '');
+        const visible = historyMessages.filter((record) => {
+            if (!record) return false;
+            if (record.role === 'user') {
+                const addressed = record.addressedTo;
+                if (addressed === undefined || addressed === null || addressed === '') return true;
+                if (Array.isArray(addressed)) return addressed.map(String).includes(id);
+                return String(addressed) === id;
+            }
+            return record.role === 'assistant' && String(record.characterId || '') === id;
+        });
+        return applyCompressions(visible, currentCompressions, { scope: 'compare', characterId: id }).records;
+    }
+
+    /** Rough token estimate of one scope's projected context. */
+    function compressionTokens(meta) {
+        const records = compressionRecords(meta);
+        return TextProcessor.estimateTokens(records.map((record) => `${record.role}: ${record.content || ''}`).join('\n'));
+    }
+
+    /**
+     * Generate one summary for a scope. Returns null when there is too little
+     * older material to compress.
+     * @param {{scope:string, characterId:string|null}} meta - Scope
+     * @returns {Promise<Object|null>} Compression entry
+     */
+    async function generateCompression(meta) {
+        const records = compressionRecords(meta);
+        const candidates = records.filter((record) =>
+            Number.isFinite(Number(record?.rtime)) && String(record?.content ?? '').trim()
+        );
+        const selected = candidates.slice(0, Math.max(0, candidates.length - COMPRESSION_KEEP_RECENT));
+        if (selected.length < 4) return null;
+        const fromRtime = Number(selected[0].rtime);
+        const toRtime = Number(selected[selected.length - 1].rtime);
+        const character = meta.scope === 'compare'
+            ? (currentScenarioConfig()?.characters || []).find((item) => String(item.id) === String(meta.characterId))
+            : null;
+        const input = buildCompressionInput(selected, { characterName: character?.name || '' });
+        const throwaway = [{ role: 'user', content: input }];
+        const detached = document.createElement('div');
+
+        await chat(throwaway, {
+            msgDiv: detached,
+            messages: { scrollTop: 0, scrollHeight: 0 },
+            model: currentModel,
+            temperature: 0.3,
+            top_p: 0.9,
+            think: false,
+            systemPrompt: COMPRESSION_SYSTEM_PROMPT,
+            activeSkill: null,
+            skills: [],
+            sessionId: ccId || '0',
+            sessionKey: sessionKey(),
+            pageUrl: null,
+            pageTitle: null,
+            dsService: character?.dsService || currentScenarioConfig()?.dsService || null,
+            start: () => {},
+            finish: () => {},
+            stop: () => false,
+            stopScroll: () => true
+        });
+        const last = throwaway[throwaway.length - 1];
+        const summary = last?.role === 'assistant' ? String(last.content || '').trim() : '';
+        if (!summary) throw new Error('empty summary');
+        return {
+            id: `cmp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            scope: meta.scope,
+            ...(meta.scope === 'compare' ? { characterId: meta.characterId } : {}),
+            fromRtime,
+            toRtime,
+            summary,
+            createdAt: Date.now()
+        };
+    }
+
+    /**
+     * Before a request, ask once if any selected context is long, then compress
+     * the oversized scopes automatically. Always returns true so the caller can
+     * proceed (a declined/failed compression must not swallow the message).
+     * @param {Array<{scope:string, characterId:string|null}>} metas - Scopes
+     * @returns {Promise<boolean>} Always true
+     */
+    async function maybeCompressBeforeSend(metas) {
+        if (compressing) return true;
+        const oversized = (Array.isArray(metas) ? metas : [])
+            .map((meta) => ({ meta, tokens: compressionTokens(meta), records: compressionRecords(meta) }))
+            .filter((item) => item.tokens > COMPRESSION_TRIGGER_TOKENS
+                && item.records.length > COMPRESSION_KEEP_RECENT + 4);
+        if (!oversized.length) return true;
+
+        const maxTokens = Math.max(...oversized.map((item) => item.tokens));
+        const question = (browser.i18n.getMessage('compressAsk')
+            || 'The context is long (about {tokens} tokens). Compress it before sending?')
+            .replace('{tokens}', String(Math.round(maxTokens)))
+            .replace('{count}', String(oversized.length));
+        if (!(await confirm(question))) return true;
+
+        setCompressing(true);
+        let generated = 0;
+        try {
+            for (const item of oversized) {
+                const entry = await generateCompression(item.meta);
+                if (entry) {
+                    currentCompressions.push(entry);
+                    generated++;
+                }
+            }
+        } catch (error) {
+            console.warn('Automatic compression failed:', error);
+            alert(browser.i18n.getMessage('compressFailed') || 'Failed to compress the context.');
+        } finally {
+            if (generated) {
+                saveCurrentSession();
+                updateCompressBadge();
+            }
+            setCompressing(false);
+        }
+        return true;
+    }
+

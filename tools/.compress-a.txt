@@ -1,0 +1,87 @@
+    /** Label of a compression's scope (character name or shared). */
+    function compressionScopeLabel(item) {
+        if (item?.scope === 'compare') {
+            const character = (currentScenarioConfig()?.characters || [])
+                .find((entry) => String(entry.id) === String(item.characterId));
+            return character?.name || browser.i18n.getMessage('compressCharacter') || 'Character';
+        }
+        return browser.i18n.getMessage('compressShared') || 'Shared';
+    }
+
+    /** Show/hide the floating compression badge and its count. */
+    function updateCompressBadge() {
+        if (!compressBadge) return;
+        const count = currentCompressions.length;
+        if (compressBadgeCount) compressBadgeCount.textContent = String(count);
+        compressBadge.hidden = count === 0;
+        compressBadge.title = browser.i18n.getMessage('compressBadgeTitle') || 'Compression summaries';
+    }
+
+    /** Open the read-only compression panel. */
+    function openCompressPanel() {
+        if (!compressModalEl) return;
+        if (!compressModal) compressModal = new bootstrap.Modal(compressModalEl);
+        renderCompressList();
+        compressModal.show();
+    }
+
+    /** Render every compression of the current conversation. */
+    function renderCompressList() {
+        if (!compressList) return;
+        compressList.innerHTML = '';
+        if (!currentCompressions.length) {
+            const empty = document.createElement('div');
+            empty.className = 'text-muted small';
+            empty.textContent = browser.i18n.getMessage('compressEmpty') || 'Nothing compressed yet.';
+            compressList.appendChild(empty);
+        } else {
+            currentCompressions.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'compress-item border rounded p-2 mb-2';
+                const head = document.createElement('div');
+                head.className = 'd-flex justify-content-between align-items-center';
+                const meta = document.createElement('span');
+                meta.className = 'text-muted small';
+                meta.textContent = `${compressionScopeLabel(item)} · ${formatTimestamp(item.fromRtime)} → ${formatTimestamp(item.toRtime)}`;
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'btn btn-sm btn-outline-danger';
+                remove.textContent = browser.i18n.getMessage('delete') || 'Delete';
+                remove.addEventListener('click', () => deleteCompression(item.id));
+                head.append(meta, remove);
+                const text = document.createElement('div');
+                text.className = 'small mt-1 compress-item-text';
+                text.textContent = item.summary || '';
+                row.append(head, text);
+                compressList.appendChild(row);
+            });
+        }
+        if (compressClearAll) compressClearAll.disabled = currentCompressions.length === 0;
+    }
+
+    /** Delete one compression and restore its range to the raw context. */
+    function deleteCompression(id) {
+        currentCompressions = currentCompressions.filter((item) => String(item.id) !== String(id));
+        saveCurrentSession();
+        updateCompressBadge();
+        renderCompressList();
+    }
+
+    /** Delete every compression of this conversation. */
+    async function clearAllCompressions() {
+        if (!currentCompressions.length) return;
+        if (!(await confirm(browser.i18n.getMessage('compressClearConfirm') || 'Delete all compression summaries?'))) return;
+        currentCompressions = [];
+        saveCurrentSession();
+        updateCompressBadge();
+        renderCompressList();
+    }
+
+    /** Show the status overlay and block sending while compression runs. */
+    function setCompressing(value) {
+        compressing = Boolean(value);
+        if (compressStatus) compressStatus.hidden = !compressing;
+        if (sendButton) sendButton.disabled = compressing;
+        updateCompressBadge();
+    }
+

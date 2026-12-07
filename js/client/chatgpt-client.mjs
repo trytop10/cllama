@@ -29,18 +29,20 @@ export class ChatGPTClient {
     this.modelsEndpoint = buildModelsEndpoint(this.endpoint);
 
     this.modelsCache = null;
+    this.modelsCatalog = null;
     this.activeSessions = new Map(); // sessionId -> AbortController
   }
 
   /**
-   * Retrieves available models list
+   * Retrieves the provider's model catalogue with metadata (OpenRouter returns
+   * output modalities, which the settings page uses to hide image/video models
+   * when a text/decision model is being configured).
    * @param {boolean} forceRefresh - Whether to skip cache
-   * @returns {Promise<string[]>} Array of model IDs
+   * @returns {Promise<Array<Object>>} Normalized catalogue entries
    */
-  async getModels(forceRefresh = false) {
-
-    if (!forceRefresh && this.modelsCache) {
-      return this.modelsCache;
+  async getModelCatalog(forceRefresh = false) {
+    if (!forceRefresh && this.modelsCatalog) {
+      return this.modelsCatalog;
     }
 
     try {
@@ -56,14 +58,31 @@ export class ChatGPTClient {
       }
 
       const data = await response.json();
+      const items = Array.isArray(data?.data) ? data.data : [];
+      this.modelsCatalog = items
+        .filter((item) => item && (item.id || item.name))
+        .map((item) => ({ ...item, id: String(item.id || item.name) }));
       // Sorted + deduplicated so both the settings datalist and the chat
       // dropdown show the same stable, alphabetical order.
-      this.modelsCache = sortModelNames(data.data.map(model => model.id));
-      return this.modelsCache;
+      this.modelsCache = sortModelNames(this.modelsCatalog.map((model) => model.id));
+      return this.modelsCatalog;
     } catch (error) {
       console.error('Failed to fetch models:', error);
       throw new Error('Failed to retrieve model list');
     }
+  }
+
+  /**
+   * Retrieves available models list
+   * @param {boolean} forceRefresh - Whether to skip cache
+   * @returns {Promise<string[]>} Array of model IDs
+   */
+  async getModels(forceRefresh = false) {
+    if (!forceRefresh && this.modelsCache) {
+      return this.modelsCache;
+    }
+    await this.getModelCatalog(forceRefresh);
+    return this.modelsCache;
   }
 
   /**

@@ -44,3 +44,6 @@ pre { margin: 0; padding: 10px; background: var(--surface); border: 1px solid va
 .btn:disabled { opacity: .6; cursor: default; }
 .done { font-weight: 600; margin: 8px 0 14px; }
 .hidden { display: none; }
+.character-preview { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin-bottom: 8px; }
+.character-preview-name { font-weight: 600; margin-bottom: 2px; }
+.character-preview pre { margin-top: 6px; }

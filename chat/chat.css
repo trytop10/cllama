@@ -1161,6 +1161,20 @@ code.language-markdown {
     color: var(--bs-secondary-color);
 }
 
+/* ── Character mention picker (typing "@") ── */
+.mention-picker-title {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.mention-picker-item {
+    cursor: pointer;
+    gap: 0.45rem;
+}
+
 /* ── Active skill indicator bar ── */
 .skill-bar {
     background: var(--bs-tertiary-bg);
@@ -1621,3 +1635,74 @@ mark.chat-search-hit.chat-search-current {
 }
 
 
+.compress-item-text {
+    white-space: pre-wrap;
+    max-height: 8em;
+    overflow: auto;
+}
+/* Floating compression badge + status overlay (bottom-right of the chat box). */
+.chat-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+.chat-area .chat-container {
+    flex: 1;
+    width: 100%;
+}
+.compress-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+    padding: 4px 9px;
+    font-size: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+}
+.compress-badge svg {
+    width: 14px;
+    height: 14px;
+}
+.compress-badge[hidden] {
+    display: none;
+}
+.compress-status {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 21;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    font-size: 0.8rem;
+    color: var(--bs-body-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.compress-status[hidden] {
+    display: none;
+}
+/* Inline @character token in a user bubble. */
+.message-mention {
+    display: inline-block;
+    padding: 0 0.35em;
+    margin-right: 0.15em;
+    border-radius: 0.5em;
+    background: var(--bs-primary-bg-subtle, rgba(13, 110, 253, 0.15));
+    color: var(--bs-primary-text-emphasis, var(--bs-link-color, #0d6efd));
+    font-weight: 600;
+    white-space: nowrap;
+}

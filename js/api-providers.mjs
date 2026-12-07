@@ -117,6 +117,36 @@ export function isVideoModelType(type) {
   return normalizeModelType(type) === 'video';
 }
 
+/**
+ * Best-effort filter of a provider model catalogue for a model type.
+ *
+ * OpenRouter returns `architecture.output_modalities`; when that (or a similar
+ * `output_modalities` field) exists, only text-output models are kept. When the
+ * provider gives no modality metadata we keep every model: the user may know a
+ * model the heuristic does not, so "cannot judge" means "list all".
+ *
+ * @param {Array<Object|string>} catalog - Model catalogue entries
+ * @param {string} type - `text`, `decision`, `image` or `video`
+ * @returns {Array<Object>} Normalized entries ({ id, ...metadata })
+ */
+export function filterModelsForType(catalog, type) {
+  const list = (Array.isArray(catalog) ? catalog : [])
+    .map((item) => (typeof item === 'string' ? { id: item } : item))
+    .filter((item) => item && (item.id || item.name))
+    .map((item) => ({ ...item, id: String(item.id || item.name) }));
+  if (!isTextModelType(type)) return list;
+
+  return list.filter((item) => {
+    const modalities = item.architecture?.output_modalities
+      || item.output_modalities
+      || item.outputModalities;
+    if (Array.isArray(modalities) && modalities.length) {
+      return modalities.some((modality) => String(modality).toLowerCase() === 'text');
+    }
+    return true;
+  });
+}
+
 /** Sentinel model type for artifacts that follow the default provider. */
 export const ARTIFACT_MODEL_TYPE_DEFAULT = 'default';
 
@@ -657,6 +687,14 @@ export function migrateLegacyReferences({ base, dsList, skillList } = {}) {
       const id = toId(nextBase.insightService);
       if (id && id !== nextBase.insightService) {
         nextBase.insightService = id;
+        changed.base = true;
+      }
+    }
+    // The global roundtable judge is a local binding like insightService.
+    if (nextBase.judgeService) {
+      const id = toId(nextBase.judgeService);
+      if (id && id !== nextBase.judgeService) {
+        nextBase.judgeService = id;
         changed.base = true;
       }
     }

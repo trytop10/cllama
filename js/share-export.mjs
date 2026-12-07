@@ -1,4 +1,5 @@
 import { normalizeArtifactModelType } from './api-providers.mjs';
+import { normalizeRoundtableMaxSpeakers } from './scenario-roles.mjs';
 
 export const SHARE_FORMAT = 'cllama.item';
 export const SHARE_FORMAT_VERSION = 1;
@@ -57,6 +58,22 @@ export function buildScenarioItem(entry, locale) {
   // scenario expects. The provider binding itself is local-only and never shared.
   item.payload.modelType = normalizeArtifactModelType(entry?.modelType);
   if (entry?.sample) item.payload.sample = String(entry.sample);
+  // Characters are content; their local model bindings are not.
+  const characters = Array.isArray(entry?.characters) ? entry.characters : [];
+  if (characters.length) {
+    item.payload.characters = characters.map((character) => ({
+      id: String(character?.id || ''),
+      name: String(character?.name || ''),
+      prompt: String(character?.prompt || '')
+    }));
+  }
+  item.payload.replyMode = entry?.replyMode || (characters.length ? 'compare' : 'single');
+  if (characters.length) {
+    item.payload.roundtableMaxSpeakers = normalizeRoundtableMaxSpeakers(entry?.roundtableMaxSpeakers);
+  }
+  // Multi-character content uses format v2 so an older extension refuses it
+  // instead of silently importing only the shared prompt.
+  if (characters.length) item.formatVersion = 2;
   return item;
 }
 

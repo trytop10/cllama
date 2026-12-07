@@ -376,7 +376,7 @@ function handleSiteImport(event, data) {
         });
         return;
     }
-    if (item.format !== "cllama.item" || Number(item.formatVersion) !== 1) {
+    if (item.format !== "cllama.item" || (Number(item.formatVersion) !== 1 && Number(item.formatVersion) !== 2)) {
         postSiteImport("cllama:import-response", origin, {
             requestId,
             ok: false,

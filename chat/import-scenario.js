@@ -8,6 +8,8 @@ const kindEl = document.getElementById('kind');
 const nameEl = document.getElementById('name');
 const promptEl = document.getElementById('prompt');
 const promptWrap = document.getElementById('promptWrap');
+const charactersEl = document.getElementById('characters');
+const charactersWrap = document.getElementById('charactersWrap');
 const descriptionEl = document.getElementById('description');
 const descriptionWrap = document.getElementById('descriptionWrap');
 const itemUrlEl = document.getElementById('itemUrl');
@@ -74,7 +76,9 @@ confirmBtn.addEventListener('click', async () => {
     if (!res.ok) {
         errorEl.textContent = res.exists
             ? msg('shareImportConflict', 'An item with this name already exists. Tick "overwrite" to replace it.')
-            : (res.message || msg('shareImportFail', 'Import failed.'));
+            : (res.code === 'needsJudge' || res.error === 'needsJudge')
+                ? msg('judgeModelMissing', 'Configure a default judge model first.')
+                : (res.message || msg('shareImportFail', 'Import failed.'));
         errorEl.hidden = false;
         if (res.exists) conflict.hidden = false;
         confirmBtn.disabled = false;
@@ -121,6 +125,20 @@ async function init() {
     nameEl.textContent = item.name;
     promptEl.textContent = item.prompt || '';
     promptWrap.hidden = !item.prompt;
+    const characters = Array.isArray(item.characters) ? item.characters : [];
+    charactersWrap.hidden = characters.length === 0;
+    charactersEl.textContent = '';
+    characters.forEach((character) => {
+        const box = document.createElement('div');
+        box.className = 'character-preview';
+        const title = document.createElement('div');
+        title.className = 'character-preview-name';
+        title.textContent = character.name || '';
+        const prompt = document.createElement('pre');
+        prompt.textContent = character.prompt || '';
+        box.append(title, prompt);
+        charactersEl.appendChild(box);
+    });
     descriptionEl.textContent = item.description || '';
     descriptionWrap.hidden = !item.description;
     itemUrlEl.textContent = item.url || '';

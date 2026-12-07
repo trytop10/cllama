@@ -29,6 +29,8 @@ import { cloneOllamaOptions, isGemini, removeThinkTags, replaceElementContent, r
 import { hasUsage, makeEstimatedUsage, mergeUsage } from './token-usage.mjs';
 import { parseToolCallsDetailed, stripToolCalls, executeToolCall, buildSkillSystemMessage, buildToolInstructions, buildNativeTools, runTool, getMcpReady, listTools, registerTool, getTool, previewToolArgs, normalizeToolMaxIterations } from './skill-tools.mjs';
 import { dedupeLessons, normalizeLesson } from './scenario-learn.mjs';
+import { normalizeCharacters, normalizeScenarioList, resolveJudgeEntry } from './scenario-roles.mjs';
+import { normalizeReplyMode } from './reply-modes.mjs';
 import { MAX_BOOKMARKS, addBookmark, bookmarkId, isBookmarked, makeBookmark, normalizeBookmarks, removeBookmark } from './chat-bookmarks.mjs';
 
 
@@ -1849,6 +1851,9 @@ export const DB_KEY = {
   // Learned notes per chat scenario (see js/scenario-learn.mjs): a manual,
   // user-confirmed way for a scenario to improve itself over time.
   scenarioLearn: "scenarioLearn",
+  // Whether character bubbles show "Name · model" (false = just the character
+  // name, the default). This is a chat-page display preference only.
+  characterNameWithModel: "characterNameWithModel",
   // Bookmarked answers (see js/chat-bookmarks.mjs). Each entry is a snapshot of
   // the message plus a reference to it, so clearing a session never loses a
   // favourite.
@@ -2443,21 +2448,30 @@ registerTool({
 function defaultChatScenario() {
   return {
     id: 1,
+    familyId: '1',
+    isVariant: false,
+    variantOf: '',
     name: browser.i18n.getMessage('directorExample1_name'),
     prompt: browser.i18n.getMessage('directorExample1_prompt'),
-    sample: browser.i18n.getMessage('directorExample1_sample')
+    sample: browser.i18n.getMessage('directorExample1_sample'),
+    characters: [],
+    replyMode: 'single'
   };
 }
 
 /**
  * Load the chat scenarios (DB_KEY.chatTpaList). When the user has none yet, the
  * built-in example scenario is returned so it is kept instead of replaced.
+ * Stored entries are normalized on read (legacy entries get a family/mode), so
+ * callers can rely on the current shape without a migration write.
  * @returns {Promise<Array>} A mutable copy of the scenario list
  */
 async function loadChatScenarios() {
   const data = await browser.storage.local.get(DB_KEY.chatTpaList);
   const stored = data[DB_KEY.chatTpaList];
-  return (Array.isArray(stored) && stored.length) ? stored.slice() : [defaultChatScenario()];
+  if (!Array.isArray(stored) || !stored.length) return [defaultChatScenario()];
+  const normalized = normalizeScenarioList(stored);
+  return normalized.scenarios.length ? normalized.scenarios : [defaultChatScenario()];
 }
 
 /**
@@ -2785,7 +2799,30 @@ function normalizeScenarioDraft(src) {
     sample = [...sample].slice(0, 300).join('');
     notes.push('sample truncated to 300 characters');
   }
-  return { ok: true, entry: { name, prompt, sample, modelType: normalizeArtifactModelType(src?.modelType) }, notes };
+
+  const characterResult = normalizeCharacters(src?.characters);
+  if (!characterResult.ok) {
+    const first = characterResult.errors[0];
+    return { ok: false, message: `Error: ${first?.message || 'Invalid character.'} Nothing was saved.` };
+  }
+  notes.push(...characterResult.notes);
+
+  const replyMode = normalizeReplyMode(src?.replyMode, {
+    hasCharacters: characterResult.characters.length > 0
+  });
+
+  return {
+    ok: true,
+    entry: {
+      name,
+      prompt,
+      sample,
+      modelType: normalizeArtifactModelType(src?.modelType),
+      replyMode,
+      characters: characterResult.characters
+    },
+    notes
+  };
 }
 
 /**
@@ -3167,6 +3204,21 @@ export async function applyArtifact(target, payload, options = {}) {
     return applyLessonEntry(entry, notes, options);
   }
 
+  // Roundtable scenarios need the global decision model. Enforce it on every
+  // write path (editor, website import, model-generated drafts), not only in
+  // the editor: a stored roundtable scenario that cannot run is a dead entry.
+  if (target === 'scenario' && entry.replyMode === 'roundtable') {
+    const data = await browser.storage.local.get([DB_KEY.base, DB_KEY.dsList]);
+    const judge = resolveJudgeEntry(data[DB_KEY.dsList], data[DB_KEY.base]?.judgeService);
+    if (!judge || normalizeModelType(judge.modelType) !== 'decision') {
+      return {
+        ok: false,
+        error: 'needsJudge',
+        message: 'Roundtable scenarios require a default decision model. Configure one in Settings first.'
+      };
+    }
+  }
+
   let list;
   if (target === 'skill') {
     list = await loadSkills();
@@ -3187,6 +3239,21 @@ export async function applyArtifact(target, payload, options = {}) {
   if (existing?.dsService && normalizeArtifactModelType(existing.modelType) === normalizeArtifactModelType(entry.modelType)) {
     stored.dsService = existing.dsService;
   }
+  // Character-level bindings are local too. Keep them per character id (or
+  // name, for older entries) so editing/importing a scenario does not silently
+  // drop the model the user assigned to a persona.
+  if (target === 'scenario' && Array.isArray(stored.characters) && Array.isArray(existing?.characters)) {
+    stored.characters = stored.characters.map((character) => {
+      const previous = existing.characters.find((item) =>
+        String(item?.id ?? '') === String(character.id)
+        || String(item?.name ?? '').toLowerCase() === String(character.name ?? '').toLowerCase()
+      );
+      if (previous?.dsService && !character.dsService) {
+        return { ...character, dsService: previous.dsService };
+      }
+      return character;
+    });
+  }
   let action;
   if (index >= 0) {
     if (!overwrite) {
@@ -3198,10 +3265,20 @@ export async function applyArtifact(target, payload, options = {}) {
       };
     }
     stored.id = list[index].id ?? ((target === 'skill') ? `skill_${Date.now()}` : Date.now());
+    if (target === 'scenario') {
+      stored.familyId = list[index].familyId || String(stored.id);
+      stored.isVariant = false;
+      stored.variantOf = '';
+    }
     list[index] = stored;
     action = 'updated';
   } else {
     stored.id = (target === 'skill') ? `skill_${Date.now()}` : Date.now();
+    if (target === 'scenario') {
+      stored.familyId = String(stored.id);
+      stored.isVariant = false;
+      stored.variantOf = '';
+    }
     list.push(stored);
     action = 'created';
   }

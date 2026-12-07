@@ -60,6 +60,30 @@
                             <textarea class="form-control" id="sample" rows="2" maxlength="300"></textarea>
                             <div class="character-counter text-end mt-1"></div>
                         </div>                        
+                        <div class="mb-3">
+                            <label for="scenarioReplyMode" class="form-label i18n">replyModeLabel</label>
+                            <select class="form-select" id="scenarioReplyMode"></select>
+                            <div class="form-text i18n">replyModeImmutableHint</div>
+                        </div>
+
+                        <div class="alert alert-warning d-none" id="judgeRequirement">
+                            <span class="i18n">judgeRequiredForRoundtable</span>
+                        </div>
+
+                        <div class="mb-3 d-none" id="roundtableMaxSpeakersSection">
+                            <label for="roundtableMaxSpeakers" class="form-label i18n">roundtableMaxSpeakersLabel</label>
+                            <input type="number" class="form-control" id="roundtableMaxSpeakers" min="1" max="8" step="1" value="3">
+                            <div class="form-text i18n">roundtableMaxSpeakersHint</div>
+                        </div>
+
+                        <div class="mb-3" id="charactersSection">
+                            <label class="form-label i18n">scenarioCharactersLabel</label>
+                            <div class="form-text mb-2 i18n">scenarioCharactersHint</div>
+                            <div id="characterList"></div>
+                            <button type="button" id="addCharacterBtn" class="btn btn-sm btn-outline-secondary i18n">addCharacter</button>
+                        </div>
+
+
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-5">
@@ -117,6 +141,12 @@
                         <div class="form-label i18n">shareImportSample</div>
                         <div class="text-muted import-preview-sample" id="importPreviewSample"></div>
                     </div>
+
+                    <div class="mb-3 d-none" id="importPreviewCharactersWrap">
+                        <div class="form-label i18n">scenarioCharactersLabel</div>
+                        <div id="importPreviewCharacters"></div>
+                    </div>
+
 
                     <div class="alert alert-danger d-none mb-0" id="importPreviewError"></div>
                 </div>

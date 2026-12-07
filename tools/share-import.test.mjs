@@ -59,6 +59,60 @@ check('normalizes a valid scenario', () => {
   assert.equal(res.item.name, 'ResearchAssistant');
   assert.equal(res.item.sample, 'Summarize the pricing changes.');
   assert.equal(res.item.locale, 'en');
+  assert.equal(res.item.replyMode, 'single');
+  assert.deepEqual(res.item.characters, []);
+});
+
+check('scenario characters and replyMode survive normalization without local bindings', () => {
+  const res = normalizeShareItem(item({
+    payload: {
+      name: 'Panel',
+      prompt: 'Shared rules',
+      replyMode: 'roundtable',
+      characters: [
+        { id: 'c1', name: 'Alice', prompt: 'A', dsService: 'local-only' },
+        { id: 'c2', name: 'Bob', prompt: 'B' }
+      ]
+    }
+  }));
+  assert.equal(res.ok, true);
+  assert.equal(res.item.replyMode, 'roundtable');
+  assert.equal(res.item.characters.length, 2);
+  assert.equal(res.item.characters[0].name, 'Alice');
+  assert.equal('dsService' in res.item.characters[0], false);
+  assert.equal(res.item.roundtableMaxSpeakers, 3);
+});
+
+check('scenario roundtable speaker cap survives import and rejects junk', () => {
+  const ok = normalizeShareItem(item({
+    payload: {
+      name: 'Panel', prompt: 'Shared rules', replyMode: 'roundtable', roundtableMaxSpeakers: 5,
+      characters: [{ id: 'c1', name: 'Alice', prompt: 'A' }]
+    }
+  }));
+  assert.equal(ok.ok, true);
+  assert.equal(ok.item.roundtableMaxSpeakers, 5);
+
+  const bad = normalizeShareItem(item({
+    payload: {
+      name: 'Panel', prompt: 'Shared rules', replyMode: 'roundtable', roundtableMaxSpeakers: 99,
+      characters: [{ id: 'c1', name: 'Alice', prompt: 'A' }]
+    }
+  }));
+  assert.equal(bad.ok, true);
+  assert.equal(bad.item.roundtableMaxSpeakers, 3);
+});
+
+check('a scenario with characters but no explicit mode defaults to compare', () => {
+  const res = normalizeShareItem(item({
+    payload: {
+      name: 'Panel',
+      prompt: 'Shared rules',
+      characters: [{ id: 'c1', name: 'Alice', prompt: 'A' }]
+    }
+  }));
+  assert.equal(res.ok, true);
+  assert.equal(res.item.replyMode, 'compare');
 });
 
 check('normalizes a recipe', () => {
@@ -150,10 +204,29 @@ check('rejects unsupported kinds', () => {
   assert.equal(res.code, 'E_KIND');
 });
 
-check('rejects a wrong format version', () => {
-  const res = normalizeShareItem(item({ formatVersion: 2 }));
-  assert.equal(res.ok, false);
-  assert.equal(res.code, 'E_FORMAT');
+check('accepts format version 2 for scenarios and rejects unknown versions', () => {
+  const v2 = normalizeShareItem(item({
+    formatVersion: 2,
+    payload: {
+      name: 'Panel',
+      prompt: 'Shared rules',
+      characters: [{ id: 'c1', name: 'Alice', prompt: 'A' }]
+    }
+  }));
+  assert.equal(v2.ok, true);
+  assert.equal(v2.item.characters.length, 1);
+
+  const wrongKind = normalizeShareItem(item({
+    formatVersion: 2,
+    kind: 'recipe',
+    payload: { name: 'Digest', prompt: 'Summarize this page.' }
+  }));
+  assert.equal(wrongKind.ok, false);
+  assert.equal(wrongKind.code, 'E_FORMAT');
+
+  const unknown = normalizeShareItem(item({ formatVersion: 3 }));
+  assert.equal(unknown.ok, false);
+  assert.equal(unknown.code, 'E_FORMAT');
 });
 
 check('rejects missing name or prompt', () => {

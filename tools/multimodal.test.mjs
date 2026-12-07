@@ -28,7 +28,7 @@ check('the attachment button is gated by the effective model capability', () => 
 
 check('pending attachments cannot bypass the gate at send time', () => {
   assert.match(chat, /hasPendingAttachments/);
-  assert.match(chat, /supportsAttachments\(callDsService\)/);
+  assert.match(chat, /supportsAttachments\(\)/);
   assert.match(chat, /multimodalUnsupported/);
 });
 

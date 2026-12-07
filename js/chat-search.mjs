@@ -175,6 +175,7 @@ export function searchRecords(records, query, options = {}) {
       index,
       rtime: Number.isFinite(record?.rtime) ? record.rtime : null,
       role: record?.role === 'user' ? 'user' : 'assistant',
+      characterName: typeof record?.characterName === 'string' ? record.characterName : '',
       count: matches.length,
       snippet: makeSnippet(text, query, { ...options, radius: options.snippetRadius })
     });

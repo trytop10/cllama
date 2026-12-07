@@ -31,6 +31,8 @@ import {
   isTextModelType,
   isImageModelType,
   isVideoModelType,
+  filterModelsForType,
+  normalizeModelType,
   migrateLegacyReferences
 } from "../js/api-providers.mjs";
 
@@ -528,7 +530,14 @@ async function fetchModelList() {
       models = catalogue.ids;
     } else {
       const client = getService(service, url, key);
-      models = await client.getModels(true);
+      // Ask for the catalogue when the client exposes it (OpenRouter returns
+      // output modalities); otherwise fall back to the plain id list.
+      const catalog = typeof client.getModelCatalog === 'function'
+        ? await client.getModelCatalog(true)
+        : (await client.getModels(true)).map((id) => ({ id }));
+      const filtered = filterModelsForType(catalog, modelType);
+      // Never hide every model just because metadata was incomplete.
+      models = filtered.length ? filtered.map((entry) => entry.id) : catalog.map((entry) => entry.id || entry);
     }
     const names = [...new Set((models || []).filter(Boolean).map(String))];
 
@@ -698,6 +707,8 @@ async function deleteProvider(id) {
 
   // Do not leave the insight tab pointing at a provider that no longer exists.
   if (ds.insightService === id || dsList.length === 0) delete ds.insightService;
+  // The global judge is a local binding too: drop it when its provider is gone.
+  if (ds.judgeService === id || dsList.length === 0) delete ds.judgeService;
 
   await browser.storage.local.set({ [DB_KEY.base]: ds, [DB_KEY.dsList]: dsList });
   renderProviderList();
@@ -735,6 +746,9 @@ function setInsightFormValues() {
 
   const insightSelect = document.getElementById('insightService');
   if (insightSelect) insightSelect.value = ds.insightService || '';
+
+  const judgeSelect = document.getElementById('judgeService');
+  if (judgeSelect) judgeSelect.value = ds.judgeService || '';
 }
 
 /**
@@ -744,24 +758,40 @@ function setInsightFormValues() {
 function populateServiceDropdowns() {
   const insightSelect = document.getElementById('insightService');
   const insightHint = document.getElementById('insightSvcHint');
-  if (!insightSelect) return;
+  if (insightSelect) {
+    insightSelect.innerHTML = '';
+    insightSelect.add(new Option(msg('apiUseDefaultProvider', 'Same as default'), ''));
 
-  insightSelect.innerHTML = '';
-  insightSelect.add(new Option(msg('apiUseDefaultProvider', 'Same as default'), ''));
+    // Insight is a text pipeline: never offer an image/video entry, or the
+    // request would be sent to an endpoint that cannot answer it.
+    const textEntries = dsList.filter((item) => isTextModelType(item.modelType));
+    textEntries.forEach((item) => {
+      insightSelect.add(new Option(apiEntryDisplay(item, translate) || item.service, item.id));
+    });
 
-  // Insight is a text pipeline: never offer an image/video entry, or the
-  // request would be sent to an endpoint that cannot answer it.
-  const textEntries = dsList.filter((item) => isTextModelType(item.modelType));
-  textEntries.forEach((item) => {
-    insightSelect.add(new Option(apiEntryDisplay(item, translate) || item.service, item.id));
-  });
+    const known = textEntries.some((item) => item.id === ds.insightService);
+    insightSelect.value = known ? ds.insightService : '';
 
-  const known = textEntries.some((item) => item.id === ds.insightService);
-  insightSelect.value = known ? ds.insightService : '';
+    const empty = dsList.length === 0;
+    insightSelect.disabled = empty;
+    if (insightHint) insightHint.classList.toggle('d-none', !empty);
+  }
 
-  const empty = dsList.length === 0;
-  insightSelect.disabled = empty;
-  if (insightHint) insightHint.classList.toggle('d-none', !empty);
+  // The global judge is a decision model shared by every roundtable scenario.
+  const judgeSelect = document.getElementById('judgeService');
+  const judgeHint = document.getElementById('judgeSvcHint');
+  if (judgeSelect) {
+    judgeSelect.innerHTML = '';
+    judgeSelect.add(new Option(msg('judgeModelNone', 'No decision model configured'), ''));
+    const decisionEntries = dsList.filter((item) => normalizeModelType(item.modelType) === 'decision');
+    decisionEntries.forEach((item) => {
+      judgeSelect.add(new Option(apiEntryDisplay(item, translate) || item.service, item.id));
+    });
+    const knownJudge = decisionEntries.some((item) => item.id === ds.judgeService);
+    judgeSelect.value = knownJudge ? ds.judgeService : '';
+    judgeSelect.disabled = decisionEntries.length === 0;
+    if (judgeHint) judgeHint.classList.toggle('d-none', decisionEntries.length > 0);
+  }
 }
 
 /**
@@ -772,13 +802,24 @@ async function saveInsightSettings() {
 
   if (insightService) ds.insightService = insightService;
   else delete ds.insightService;
-
   ds.insightThink = document.getElementById('insightThink').checked;
   ds.insightTemperature = parseFloat(document.getElementById('insightTemperature').value);
   ds.insightTopP = parseFloat(document.getElementById('insightTopP').value);
 
   await browser.storage.local.set({ [DB_KEY.base]: ds });
   balert(msg('saveSuccessMessage'));
+}
+
+/**
+ * Saves the global judge model. It is a local binding shared by every
+ * roundtable scenario, so changing it applies to the next judge turn without a
+ * reload (the chat page reads `base.judgeService` per round).
+ */
+async function saveJudgeSettings() {
+  const judgeService = document.getElementById('judgeService')?.value || '';
+  if (judgeService) ds.judgeService = judgeService;
+  else delete ds.judgeService;
+  await browser.storage.local.set({ [DB_KEY.base]: ds });
 }
 
 /**
@@ -948,6 +989,8 @@ function bindEventListeners() {
 
   // Event listener for the insight save button
   document.getElementById('b_save_insight').addEventListener('click', saveInsightSettings);
+  // The judge is a single local setting: save it immediately on change.
+  document.getElementById('judgeService')?.addEventListener('change', saveJudgeSettings);
 
   // Event listener for the export data button
   document.getElementById('a_export').addEventListener('click', exportData);

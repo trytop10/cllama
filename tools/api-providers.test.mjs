@@ -23,6 +23,7 @@ import {
   normalizeApiList,
   normalizeArtifactModelType,
   apiEntriesForModelType,
+  filterModelsForType,
   ARTIFACT_MODEL_TYPES,
   entryFromConfig,
   isDefaultEntry,
@@ -97,6 +98,28 @@ check('artifact model types filter provider entries exactly', () => {
   assert.equal(normalizeArtifactModelType('decision'), 'default');
   assert.equal(normalizeArtifactModelType('video'), 'default');
   assert.deepEqual(apiEntriesForModelType(null, 'text'), []);
+});
+
+check('model catalog filtering uses modalities when available and a heuristic otherwise', () => {
+  const catalog = [
+    { id: 'text-model', architecture: { output_modalities: ['text'] } },
+    { id: 'image-model', architecture: { output_modalities: ['image'] } },
+    { id: 'multi-model', architecture: { output_modalities: ['text', 'image'] } },
+    { id: 'no-meta-text' },
+    { id: 'no-meta-embedding' },
+    { id: 'no-meta-video' },
+    'plain-model'
+  ];
+  assert.deepEqual(
+    filterModelsForType(catalog, 'decision').map((m) => m.id),
+    ['text-model', 'multi-model', 'no-meta-text', 'no-meta-embedding', 'no-meta-video', 'plain-model']
+  );
+  assert.deepEqual(
+    filterModelsForType(catalog, 'text').map((m) => m.id),
+    ['text-model', 'multi-model', 'no-meta-text', 'no-meta-embedding', 'no-meta-video', 'plain-model']
+  );
+  // Image/video catalogues are already provider-filtered; do not drop them here.
+  assert.equal(filterModelsForType(catalog, 'image').length, catalog.length);
 });
 
 check('labels are localised and unknown providers fall back to their key', () => {

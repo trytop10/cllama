@@ -565,9 +565,6 @@
     "tool_ask_user_choice_desc": {
         "message": "在聊天中產生可點選的選項清單，使用者點選即可、不需手打編號；未按「確認選擇」前不會選取任何項目。"
     },
-    "modelOverrideNote": {
-        "message": "本則訊息使用 {name} 執行。"
-    },
     "toolStepFailed": {
         "message": "失敗"
     },
@@ -1641,5 +1638,176 @@
     },
     "cloudBackupNeedSubscription": {
         "message": "雲端備份需要有效訂閱。"
+    },
+    "replyModeLabel": {
+        "message": "討論模式"
+    },
+    "replyModeSingle": {
+        "message": "單角色"
+    },
+    "replyModeCompare": {
+        "message": "對照式"
+    },
+    "replyModeRoundtable": {
+        "message": "圓桌式"
+    },
+    "replyModeSingleSuffix": {
+        "message": "單角色"
+    },
+    "replyModeCompareSuffix": {
+        "message": "對照式"
+    },
+    "replyModeRoundtableSuffix": {
+        "message": "圓桌式"
+    },
+    "replyModeImmutableHint": {
+        "message": "模式在建立場景時確定。需要另一種模式時，請另存為副本。"
+    },
+    "judgeModelLabel": {
+        "message": "預設裁判模型"
+    },
+    "judgeModelNone": {
+        "message": "還沒有設定決策模型"
+    },
+    "judgeModelMissing": {
+        "message": "使用圓桌場景前，請先設定預設裁判模型。"
+    },
+    "judgeModelNotDecision": {
+        "message": "預設裁判必須是一個決策模型。"
+    },
+    "judgeRequiredForRoundtable": {
+        "message": "圓桌場景需要預設裁判模型。"
+    },
+    "scenarioCharactersLabel": {
+        "message": "角色"
+    },
+    "scenarioCharactersHint": {
+        "message": "每個角色有自己的提示詞和可選模型；場景提示詞由所有角色共享。"
+    },
+    "addCharacter": {
+        "message": "新增角色"
+    },
+    "removeCharacter": {
+        "message": "移除"
+    },
+    "characterNameLabel": {
+        "message": "名稱"
+    },
+    "characterPromptLabel": {
+        "message": "角色提示詞"
+    },
+    "characterModelLabel": {
+        "message": "模型"
+    },
+    "characterInheritModel": {
+        "message": "繼承場景模型"
+    },
+    "duplicateScenario": {
+        "message": "另存為副本"
+    },
+    "duplicateAsMode": {
+        "message": "另存為{mode}"
+    },
+    "variantReadOnly": {
+        "message": "此副本繼承自主場景。要修改提示詞或角色，請編輯主場景。"
+    },
+    "variantBadge": {
+        "message": "副本"
+    },
+    "mainScenarioBadge": {
+        "message": "主場景"
+    },
+    "needsJudge": {
+        "message": "缺少裁判模型"
+    },
+    "bindJudge": {
+        "message": "開啟設定"
+    },
+    "scenarioNeedsCharacter": {
+        "message": "選擇多角色模式前，請至少新增一個角色。"
+    },
+    "characterModelType": {
+        "message": "帶角色的場景必須使用文字或決策模型。"
+    },
+    "variantMissingMain": {
+        "message": "此副本繼承的主場景已不存在。"
+    },
+    "multiCharacterPending": {
+        "message": "多角色聊天尚未啟用；設定已儲存。"
+    },
+    "deleteMainWithVariants": {
+        "message": "刪除這個主場景及其所有副本？"
+    },
+    "variantAlreadyExists": {
+        "message": "這個場景家族裡已經有該模式了。"
+    },
+    "unknownCharacterMention": {
+        "message": "找不到角色：{names}"
+    },
+    "mentionPickerTitle": {
+        "message": "點名角色"
+    },
+    "mentionPickerEmpty": {
+        "message": "這個場景還沒有角色。"
+    },
+    "mentionPickerNoMatch": {
+        "message": "沒有符合的角色。"
+    },
+    "singleCannotAddCharacters": {
+        "message": "請新建場景來使用角色；討論模式在建立時已確定。"
+    },
+    "compressHistory": {
+        "message": "壓縮歷史"
+    },
+    "compressShared": {
+        "message": "共享"
+    },
+    "compressEmpty": {
+        "message": "還沒有壓縮摘要。"
+    },
+    "compressFailed": {
+        "message": "產生摘要失敗。"
+    },
+    "compressInProgress": {
+        "message": "正在壓縮上下文…"
+    },
+    "compressBadgeTitle": {
+        "message": "查看壓縮摘要"
+    },
+    "compressCharacter": {
+        "message": "角色"
+    },
+    "compressClearAll": {
+        "message": "全部清除"
+    },
+    "compressClearConfirm": {
+        "message": "刪除全部壓縮摘要？"
+    },
+    "compressAsk": {
+        "message": "上下文較長（約 {tokens} tokens）。要壓縮後傳送嗎？"
+    },
+    "compressConfirmTitle": {
+        "message": "壓縮上下文"
+    },
+    "compressConfirmOk": {
+        "message": "壓縮並傳送"
+    },
+    "compressConfirmCancel": {
+        "message": "直接傳送"
+    },
+    "roundtableMaxSpeakersLabel": {
+        "message": "每輪最多發言角色數"
+    },
+    "roundtableMaxSpeakersHint": {
+        "message": "圓桌式一輪中最多有幾個角色回答（1–8）。裁判可以提前結束；@點名也會計入上限。"
+    },
+    "characterNameWithModelLabel": {
+        "message": "角色名顯示模型資訊"
+    },
+    "characterNameWithModelDesc": {
+        "message": "關閉時只顯示角色名；開啟後角色回答顯示「角色名 · 模型」。"
+    },
+    "judgeDecisionFailed": {
+        "message": "裁判無法給出決定（{error}），等待你發言。"
     }
 }
