@@ -1100,21 +1100,31 @@ async function initCloudBackup() {
       : (result.message || cloudMsg('siteShareNetworkError', 'Could not reach the website.')));
   });
   document.getElementById('b_cloud_connect')?.addEventListener('click', async () => {
-    const result = await connectAccount(websiteLocale());
-    if (!result.ok) {
-      balert(result.code === 'E_NO_IDENTITY'
-        ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token instead.')
-        : (result.message || cloudMsg('connectFailed', 'Could not connect.')));
-      return;
+    try {
+      const result = await connectAccount(websiteLocale());
+      if (!result.ok) {
+        balert(result.code === 'E_NO_IDENTITY'
+          ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token instead.')
+          : (result.message || cloudMsg('connectFailed', 'Could not connect.')));
+        return;
+      }
+      balert(cloudMsg('connectDone', 'Connected.'));
+      await refreshCloudAccount();
+      await refreshCloudStatus();
+    } catch (err) {
+      balert(String(err?.message || err));
     }
-    balert(cloudMsg('connectDone', 'Connected.'));
-    await refreshCloudAccount();
-    await refreshCloudStatus();
   });
 
-  document.getElementById('b_cloud_backup')?.addEventListener('click', cloudBackupNow);
-  document.getElementById('b_cloud_restore')?.addEventListener('click', cloudRestoreNow);
-  document.getElementById('b_cloud_delete')?.addEventListener('click', cloudDeleteNow);
+  // 任何未捕获异常都要变成可见提示，否则授权窗口关闭后用户只会看到“什么都没发生”。
+  const guard = (fn) => () => {
+    Promise.resolve()
+      .then(fn)
+      .catch((err) => balert(String(err?.message || err)));
+  };
+  document.getElementById('b_cloud_backup')?.addEventListener('click', guard(cloudBackupNow));
+  document.getElementById('b_cloud_restore')?.addEventListener('click', guard(cloudRestoreNow));
+  document.getElementById('b_cloud_delete')?.addEventListener('click', guard(cloudDeleteNow));
 
   await refreshCloudAccount();
   // Status needs the network; never block the settings page when offline.
@@ -1274,7 +1284,12 @@ async function undoRestore() {
 async function ensureAccountToken() {
   const existing = await loadShareToken();
   if (existing) return { ok: true, token: existing };
-  const connected = await connectAccount(websiteLocale());
+  let connected;
+  try {
+    connected = await connectAccount(websiteLocale());
+  } catch (err) {
+    return { ok: false, error: { code: 'E_AUTH', message: String(err?.message || err) } };
+  }
   if (!connected.ok) return { ok: false, error: connected };
   return { ok: true, token: await loadShareToken() };
 }
@@ -1282,7 +1297,12 @@ async function ensureAccountToken() {
 /** Drop a stale token (e.g. after the server rebuilt share_token) and reconnect. */
 async function reconnectAccount() {
   await clearShareToken();
-  const connected = await connectAccount(websiteLocale());
+  let connected;
+  try {
+    connected = await connectAccount(websiteLocale());
+  } catch (err) {
+    return { ok: false, error: { code: 'E_AUTH', message: String(err?.message || err) } };
+  }
   if (!connected.ok) return { ok: false, error: connected };
   return { ok: true, token: await loadShareToken() };
 }

@@ -99,6 +99,21 @@ export async function connectAccount(locale) {
       message: data?.message || `HTTP ${response.status}`
     };
   }
-  await saveShareToken(data.token);
+  // 反向代理可能把 /api/v1/ 转到旧站并返回 200 HTML；此时 data 为空，
+  // 直接 saveShareToken(undefined) 会抛异常且没有任何提示。这里显式校验。
+  const token = String(data?.token || '').trim();
+  if (!token) {
+    return {
+      ok: false,
+      status: response.status,
+      code: 'E_TOKEN',
+      message: 'The website did not return a token. Check that /api/v1/ is routed to the website.'
+    };
+  }
+  try {
+    await saveShareToken(token);
+  } catch (err) {
+    return { ok: false, code: 'E_STORAGE', message: String(err?.message || err) };
+  }
   return { ok: true, provider: data.provider || 'cllama', deviceLabel: data.device_label || deviceLabel() };
 }
