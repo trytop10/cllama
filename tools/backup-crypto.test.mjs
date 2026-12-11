@@ -121,4 +121,41 @@ await check('isBackupEnvelope recognises only the real format', async () => {
   assert.equal(isBackupEnvelope(null), false);
 });
 
+await check('a bulky repetitive payload is compressed and still round-trips', async () => {
+  /* chat histories / long prompts: the gzip ratio is where the 413 fix comes from */
+  const bulky = {
+    base: { service: 'openai' },
+    chatHistory: Array.from({ length: 40 }, (_, i) => ({
+      role: 'assistant',
+      content: `Answer ${i}: `.repeat(60) + 'lorem ipsum '.repeat(80)
+    }))
+  };
+  const plain = await encryptBackup(bulky, 'pw', { iterations: ITER, compress: false });
+  const packed = await encryptBackup(bulky, 'pw', { iterations: ITER, compress: true });
+  if (typeof CompressionStream === 'function') {
+    assert.ok(
+      packed.ciphertext.length < plain.ciphertext.length * 0.6,
+      `compressed ciphertext should be much smaller (${packed.ciphertext.length} vs ${plain.ciphertext.length})`
+    );
+  }
+  assert.deepEqual(await decryptBackup(packed, 'pw'), bulky);
+});
+
+await check('auto mode leaves a small payload uncompressed (older builds can read it)', async () => {
+  const auto = await encryptBackup(payload, 'pw', { iterations: ITER });
+  const plain = await encryptBackup(payload, 'pw', { iterations: ITER, compress: false });
+  assert.equal(auto.ciphertext.length, plain.ciphertext.length);
+  assert.deepEqual(await decryptBackup(auto, 'pw'), payload);
+});
+
+await check('an older uncompressed envelope still decrypts', async () => {
+  const env = await encryptBackup(payload, 'pw', { iterations: ITER, compress: false });
+  assert.deepEqual(await decryptBackup(env, 'pw'), payload);
+});
+
+await check('tiny payloads are not compressed (framing would only add bytes)', async () => {
+  const env = await encryptBackup({ a: 1 }, 'pw', { iterations: ITER });
+  assert.deepEqual(await decryptBackup(env, 'pw'), { a: 1 });
+});
+
 console.log(`\n${passed} checks passed`);

@@ -14,7 +14,7 @@ import { browser } from '../js/browser.mjs';
 import { marked } from '../js/marked.mjs';
 import { balert, confirm } from '../js/dialog.mjs';
 import { TextProcessor } from '../js/text-processor.mjs';
-import { buildChatHtml, buildExportFileName } from '../js/chat-export.mjs';
+import { buildChatHtml, buildExportFileName, formatDateTime } from '../js/chat-export.mjs';
 import { findMatches, searchHistoryStore } from '../js/chat-search.mjs';
 import { formatUsage } from '../js/token-usage.mjs';
 import { copyToClipboard, thinkCollapseExpanded } from '../js/marked/copy.mjs';
@@ -44,6 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const skillBar = document.getElementById("skillBar");
     const skillNameSpan = document.getElementById("skillName");
     const bSkillSettings = document.getElementById("b_skillSettings");
+    const bMcpSettings = document.getElementById("b_mcpSettings");
     const bSkillRuns = document.getElementById("b_skillRuns");
     const bSearch = document.getElementById("b_search");
     const searchBar = document.getElementById("chatSearch");
@@ -64,11 +65,47 @@ document.addEventListener("DOMContentLoaded", async () => {
     const bookmarkPanel = document.getElementById("bookmarkPanel");
     const scenarioCluster = document.getElementById("scenarioCluster");
 
+    // The unified hub (hub/hub.html) embeds this page (body[data-hub="1"]).
+    // Navigations must then retarget: management pages open in a tab so the hub
+    // (and a running answer) stays alive, while scenario switches reload the hub
+    // itself — the scenario id, the target session and the search/bookmark jumps
+    // all travel as URL params that this page reads on load either way.
+    const isHubPage = () => document.body?.dataset.hub === '1';
+    const chatPageUrl = (query) => isHubPage() ? `/hub/hub.html${query}` : `./chat.html${query}`;
+    const openManagementPage = (path) => {
+        try {
+            const opened = browser.tabs.create({ url: browser.runtime.getURL(path) });
+            if (opened?.catch) opened.catch(err => console.warn('Failed to open the page:', err));
+        } catch (err) {
+            console.warn('Failed to open the page:', err);
+        }
+    };
+
     if (bSkillSettings) {
-        bSkillSettings.title = browser.i18n.getMessage("expSkills") || 'Skills';
-        // Open the standalone skill management page (breadcrumb links back here).
+        // The title comes from the markup (`.i18n`, key expSkills) — setting it
+        // here too would let the two mechanisms fight.
         bSkillSettings.addEventListener('click', (e) => {
             e.preventDefault();
+            if (isHubPage()) {
+                // Skills live inside the hub's chat view; switching pages keeps
+                // this page (and a running answer) alive.
+                location.hash = '#view-chat/skills';
+                return;
+            }
+            const ccId = getQueryParam("id");
+            location.href = ccId ? `./skills.html?id=${ccId}` : './skills.html';
+        });
+    }
+    if (bMcpSettings) {
+        // MCP servers were split out of the skills page (2026-12), so the
+        // composer offers its own entry: the hub's own pane, or the standalone
+        // page that still carries the MCP section.
+        bMcpSettings.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (isHubPage()) {
+                location.hash = '#view-chat/mcp';
+                return;
+            }
             const ccId = getQueryParam("id");
             location.href = ccId ? `./skills.html?id=${ccId}` : './skills.html';
         });
@@ -78,6 +115,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         // stays about configuration (see AGENTS.md §7.7).
         bSkillRuns.addEventListener('click', (e) => {
             e.preventDefault();
+            if (isHubPage()) {
+                // The run history is one of the chat view's own pages; switch in place.
+                location.hash = '#view-chat/runs';
+                return;
+            }
             const ccId = getQueryParam("id");
             location.href = ccId ? `./skill-runs.html?id=${ccId}` : './skill-runs.html';
         });
@@ -216,6 +258,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     let stopScrollFlag = false;
     let currentModel = "";
     let currentServiceConfig = null; // Currently active data source config from dsList
+    // The "no provider configured" notice is one bubble, not a log: the hub
+    // keeps Settings and Chat in one document, so saving a provider has to
+    // remove it (and refilling the toolbar) without a reload.
+    let configGuidanceEl = null;
+    let lastProviderSignature = '';
+    let modelRefreshTimer = null;
     let currentConfigurations = [];
     let apiSettingsPopover;
     let historyMemory = true;
@@ -2514,7 +2562,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         messageDiv.innerHTML = `
             <div class="message-content ${rightClass}">
                 <div class="message-header">
-                    <span class="message-sender">${senderName}</span>
+                    <span class="message-sender"${senderName ? ` title="${senderName}"` : ''}>${senderName}</span>
                     <span class="message-time">${timeString}</span>
                     ${fileInfo ? `<a href="#" class="activate-message-btn" data-flag="${flag}" style="margin-left: 5px;text-decoration: none;font-size: 10pt;" title="${browser.i18n.getMessage("activate")}">${fileInfo.send ? '☑' : '◻'}</a>` : ''}
                     <img src="/images/copy.svg" class="copy-message-btn" data-flag="${flag}" style="height:13px;" title="${browser.i18n.getMessage("copy")}" />
@@ -2574,7 +2622,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         const icon = Object.entries(iconMap).find(([key]) => type.startsWith(key))?.[1];
-        const iconHtml = icon ? `<img src="../images/${icon}" class="filetype theme-icon-active">` : '';
+        const iconHtml = icon ? `<img src="../images/${icon}" class="filetype">` : '';
 
         return `<a href="${messageText}" class="file-link" download="${name}" data-filename="${name}" data-filetype="${type}">
             ${iconHtml} ${name}
@@ -4578,7 +4626,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             clearBtn.addEventListener('click', async () => {
                 const ask = browser.i18n.getMessage('lessonsClearConfirm')
                     || 'Delete all learned notes of this scenario?';
-                if (!window.confirm(ask)) return;
+                if (!(await confirmDialog(ask))) return;
                 const removed = await clearLessons(ccId || '0');
                 if (removed) {
                     appendArtifactNote(browser.i18n.getMessage('lessonsCleared') || 'All learned notes deleted.', true);
@@ -4804,6 +4852,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     messagesContainer.addEventListener('click', (e) => {
         if (e.target && e.target.classList.contains('go-to-config')) {
             e.preventDefault();
+            // In the hub the settings view lives in this same document: open it
+            // in place so the shell (and any running answer) stays alive. The
+            // standalone chat page and Android have no hub and keep the old
+            // behaviour.
+            if (typeof window.hubOpenSettings === 'function') {
+                window.hubOpenSettings('aiserver-tab');
+                return;
+            }
             browser.runtime.openOptionsPage();
         }
     });
@@ -5012,9 +5068,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    chatCategory.addEventListener("change", (e) => {
+    chatCategory?.addEventListener("change", (e) => {
         e.preventDefault();
-        location.href = `./chat.html?id=${e.target.value}`;
+        location.href = chatPageUrl(`?id=${e.target.value}`);
     });
 
     document.getElementById("b_clear").addEventListener('click', async (e) => {
@@ -5030,7 +5086,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         browser.storage.local.get(storageKey, async (data) => {
             let scenarioData = data[storageKey] || {
                 currentId: 0,
-                history: [{ id: 0, name: browser.i18n.getMessage("defaultChatName") || "00", records: [] }]
+                history: [{ id: 0, name: formatDateTime(Date.now()), records: [] }]
             };
 
             const sessionIndexToDelete = scenarioData.history.findIndex(
@@ -5047,7 +5103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 scenarioData.currentId = 0;
                 scenarioData.history.push({
                     id: 0,
-                    name: browser.i18n.getMessage("defaultChatName") || "00",
+                    name: formatDateTime(Date.now()),
                     records: []
                 });
             } else {
@@ -5082,7 +5138,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         browser.storage.local.get(storageKey, async (data) => {
             let scenarioData = data[storageKey] || {
                 currentId: 0,
-                history: [{ id: 0, name: browser.i18n.getMessage("defaultChatName") || "00", records: [] }]
+                history: [{ id: 0, name: formatDateTime(Date.now()), records: [] }]
             };
 
             const currentIndex = scenarioData.history.findIndex(
@@ -5111,7 +5167,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             scenarioData.lastSessionId = newSessionId;
             const newSession = {
                 id: newSessionId,
-                name: (newSessionId < 10 ? "0" : "") + newSessionId,
+                name: formatDateTime(Date.now()),
                 records: []
             };
 
@@ -5199,7 +5255,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
         const scenarioId = ccId || '0';
-        const scenarioName = chatCategory?.selectedOptions?.[0]?.textContent?.trim() || '';
+        const scenarioName = currentScenarioName();
         const sessionName = await getCurrentSessionName(scenarioId);
         const labels = tokenUsageLabels();
         const title = [scenarioName, sessionName].filter(Boolean).join(' · ') || document.title;
@@ -5709,9 +5765,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             pendingSearchJump = { rtime: hit.rtime, query };
             loadChatHistory(targetScenario, hit.sessionId);
         } else {
-            location.href = `./chat.html?id=${encodeURIComponent(targetScenario)}`
+            location.href = chatPageUrl(`?id=${encodeURIComponent(targetScenario)}`
                 + `&session=${encodeURIComponent(String(hit.sessionId))}`
-                + `&find=${encodeURIComponent(query)}`;
+                + `&find=${encodeURIComponent(query)}`);
         }
     }
 
@@ -5867,12 +5923,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     /** Scenario name of the conversation on screen ('' when unknown). */
     function currentScenarioName() {
         const option = chatCategory?.selectedOptions?.[0];
-        if (!option) return '';
-        const label = option.textContent?.trim() || '';
-        const group = option.parentElement?.tagName === 'OPTGROUP'
-            ? option.parentElement.label
-            : '';
-        return group ? `${group} · ${label}` : label;
+        if (option) {
+            const label = option.textContent?.trim() || '';
+            const group = option.parentElement?.tagName === 'OPTGROUP'
+                ? option.parentElement.label
+                : '';
+            return group ? `${group} · ${label}` : label;
+        }
+        /* hub page: no select — the switcher's button shows the active label */
+        if (document.getElementById('hubScenario')?.dataset.ready === '1') {
+            return document.getElementById('hubScenarioName')?.textContent?.trim() || '';
+        }
+        return '';
     }
 
     /** Session name of the conversation on screen, read from the session buttons. */
@@ -6181,9 +6243,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             pendingGoto = rtime;
             loadChatHistory(String(item.scenarioId), Number.isFinite(sessionId) ? sessionId : 0);
         } else {
-            location.href = `./chat.html?id=${encodeURIComponent(item.scenarioId)}`
+            location.href = chatPageUrl(`?id=${encodeURIComponent(item.scenarioId)}`
                 + `&session=${encodeURIComponent(String(item.sessionId))}`
-                + `&goto=${encodeURIComponent(String(rtime))}`;
+                + `&goto=${encodeURIComponent(String(rtime))}`);
         }
     }
 
@@ -6262,7 +6324,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!scenarioData?.history?.length) {
                 scenarioData = {
                     currentId: 0,
-                    history: [{ id: 0, name: browser.i18n.getMessage("defaultChatName") || "00", records: [] }]
+                    history: [{ id: 0, name: formatDateTime(Date.now()), records: [] }]
                 };
                 browser.storage.local.set({ [storageKey]: scenarioData });
                 sessionId = 0;
@@ -6369,6 +6431,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function updateChatRecordsList(sessionsArray, activeSessionId) {
+        /* hub: the drawer lists every configured scenario's history, grouped
+           under the scenario name — the standalone page keeps the single-row
+           chip strip of the current scenario */
+        if (document.body.dataset.hub === '1') {
+            renderGroupedSessionList();
+            return;
+        }
         const chatRecordsDiv = document.getElementById("chat_records");
         const moreRecordsDropdown = document.getElementById("more_records_dropdown");
         const moreRecordsList = document.getElementById("more_records_list");
@@ -6399,6 +6468,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             link.addEventListener('click', (e) => {
                 if (!stopFlag) return;
                 e.preventDefault();
+                /* any chip click is a deliberate menu action — dismiss the hub
+                   drawer even when the tapped session is already the current one */
+                if (typeof window.hubCloseSide === 'function') window.hubCloseSide();
                 const targetSessionId = parseInt(e.currentTarget.dataset.sessionId, 10);
                 if (targetSessionId !== activeId) {
                     loadChatHistory(ccId || "0", targetSessionId);
@@ -6458,6 +6530,234 @@ document.addEventListener("DOMContentLoaded", async () => {
             chatRecordsDiv.style.flexWrap = "nowrap";
             chatRecordsDiv.style.height = "";
         }, 50); // Increased timeout slightly to ensure more reliable offsetTop measurement
+    }
+
+    /**
+     * Hub drawer: one group per scenario (default chat first, then the
+     * configured ones), each listing that scenario's sessions. A chip of the
+     * current scenario selects in place; any other scenario's chip navigates
+     * to it with the session parameter. Every chip carries rename / delete
+     * actions and every group head a "delete all" action; groups without
+     * sessions are skipped.
+     */
+    function renderGroupedSessionList() {
+        const chatRecordsDiv = document.getElementById("chat_records");
+        const moreRecordsDropdown = document.getElementById("more_records_dropdown");
+        if (!chatRecordsDiv) return;
+        if (moreRecordsDropdown) moreRecordsDropdown.style.display = "none";
+
+        browser.storage.local.get(null, (data) => {
+            const currentScenario = String(ccId || "0");
+            const groups = [];
+            scenarioPickerEntries().forEach((entry) => {
+                const store = data[`chatHistory_${entry.id}`];
+                if (!store || !Array.isArray(store.history) || !store.history.length) return;
+                groups.push({ id: entry.id, label: entry.label, sessions: store.history });
+            });
+
+            chatRecordsDiv.innerHTML = "";
+            chatRecordsDiv.style.flexWrap = "wrap";
+            chatRecordsDiv.style.height = "auto";
+            if (!groups.length) {
+                const span = document.createElement('span');
+                span.className = 'text-muted small';
+                span.textContent = browser.i18n.getMessage("noChatHistorySessions") || "No chat sessions";
+                chatRecordsDiv.appendChild(span);
+                return;
+            }
+            groups.forEach((group) => {
+                const head = document.createElement('div');
+                head.className = 'chat-records-head';
+                const headLabel = document.createElement('span');
+                headLabel.textContent = group.label;
+                head.appendChild(headLabel);
+                head.appendChild(makeSessionIconButton('trash', 'delete', () => clearScenarioHistoryWithConfirm(group.id)));
+                chatRecordsDiv.appendChild(head);
+                const isCurrent = group.id === currentScenario;
+                group.sessions.forEach((session) => {
+                    chatRecordsDiv.appendChild(makeSessionRow(group, session, isCurrent));
+                });
+            });
+        });
+    }
+
+    /**
+     * Chip label of a session. Sessions created before the time-stamp default
+     * carry padded-id names ("01", "02", …): for those, show when the
+     * conversation actually started (its first record's time). Renamed or
+     * time-stamped names pass through untouched.
+     */
+    function sessionDisplayName(session) {
+        const name = String(session?.name || '');
+        const legacy = String(session?.id ?? '').padStart(2, '0');
+        if (name === legacy) {
+            const first = (session?.records || []).find(r => r && r.rtime);
+            if (first) return formatDateTime(first.rtime);
+        }
+        return name || legacy;
+    }
+
+    /**
+     * One ghost icon button inside a session chip / group head. The icons
+     * swallow the click so opening them never switches the session.
+     */
+    function makeSessionIconButton(kind, titleKey, onClick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chat-session-icon chat-session-icon-${kind}`;
+        btn.title = browser.i18n.getMessage(titleKey) || '';
+        btn.innerHTML = `<svg aria-hidden="true"><use href="#${kind === 'edit' ? 'pencil' : 'trash'}"/></svg>`;
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onClick();
+        });
+        btn.addEventListener('mousedown', (e) => e.stopPropagation());
+        return btn;
+    }
+
+    /**
+     * One full-width session row: the name on the left (click = open that
+     * conversation), the rename and delete actions on the right.
+     */
+    function makeSessionRow(group, session, isCurrent) {
+        const row = document.createElement('div');
+        row.className = 'chat-session-row' + (isCurrent && session.id === currentSessionId ? ' active' : '');
+        row.dataset.sessionId = session.id;
+
+        const label = document.createElement('a');
+        label.className = 'chat-session-label';
+        label.href = '#';
+        label.textContent = sessionDisplayName(session);
+        label.addEventListener('click', (e) => {
+            if (!stopFlag) return;
+            e.preventDefault();
+            if (typeof window.hubCloseSide === 'function') window.hubCloseSide();
+            if (!isCurrent) {
+                location.href = chatPageUrl(`?id=${group.id}&session=${session.id}`);
+            } else if (session.id !== currentSessionId) {
+                loadChatHistory(ccId || "0", session.id);
+            }
+        });
+        row.appendChild(label);
+        // How many records the session holds (quiet pill, right of the name).
+        const count = document.createElement('span');
+        count.className = 'chat-session-count';
+        count.textContent = String((session.records || []).length);
+        row.appendChild(count);
+        row.appendChild(makeSessionIconButton('edit', 'rename', () => beginSessionRename(row, label, group, session)));
+        row.appendChild(makeSessionIconButton('trash', 'delete', () => deleteSessionWithConfirm(group, session)));
+        return row;
+    }
+
+    /**
+     * Swap the chip's label for an inline input; Enter or blur commits, Esc
+     * cancels. An empty or unchanged value keeps the old name.
+     */
+    function beginSessionRename(chip, label, group, session) {
+        if (chip.querySelector('.session-rename-input')) return;
+        const current = sessionDisplayName(session);
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'session-rename-input';
+        input.value = current;
+        input.maxLength = 60;
+        input.addEventListener('mousedown', (e) => e.stopPropagation());
+        input.addEventListener('click', (e) => e.stopPropagation());
+        input.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+            else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        });
+        input.addEventListener('blur', () => finish(true));
+        let done = false;
+        function finish(save) {
+            if (done) return;
+            done = true;
+            const value = input.value.trim();
+            if (save && value && value !== current) renameSessionInStore(group.id, session.id, value);
+            input.replaceWith(label);
+        }
+        label.replaceWith(input);
+        input.focus();
+        input.select();
+    }
+
+    /**
+     * Store the new name of one session. The chatHistory_* change listener
+     * re-renders the grouped list afterwards.
+     */
+    function renameSessionInStore(scenarioId, sessionId, name) {
+        const storageKey = `chatHistory_${scenarioId}`;
+        browser.storage.local.get(storageKey, (data) => {
+            const store = data[storageKey];
+            const session = store?.history?.find(s => String(s.id) === String(sessionId));
+            if (!session) return;
+            session.name = name;
+            browser.storage.local.set({ [storageKey]: store });
+        });
+    }
+
+    /**
+     * Delete one session after user confirmation. Deleting the session that is
+     * on screen switches to the scenario's last remaining conversation; an
+     * emptied scenario is reseeded with a fresh one (same rule as b_clear).
+     */
+    async function deleteSessionWithConfirm(group, session) {
+        if (!stopFlag) return;
+        const confirmed = await confirmDialog(browser.i18n.getMessage('confirmDeleteSession'));
+        if (!confirmed) return;
+        const scenarioId = group.id;
+        const storageKey = `chatHistory_${scenarioId}`;
+        const isCurrentScenario = scenarioId === String(ccId || "0");
+        const onScreen = isCurrentScenario && Number(session.id) === Number(currentSessionId);
+        browser.storage.local.get(storageKey, async (data) => {
+            const store = data[storageKey];
+            if (!store || !Array.isArray(store.history)) return;
+            const index = store.history.findIndex(s => String(s.id) === String(session.id));
+            if (index === -1) return;
+            store.history.splice(index, 1);
+            /* orphan cards and the remembered Skill would point at a dead id */
+            removeSkillSelection(`${scenarioId}:${session.id}`).catch(() => {});
+            await clearPendingChoice(`${scenarioId}:${session.id}`);
+            await clearPendingArtifact(`${scenarioId}:${session.id}`);
+            // Only reseed a fresh session for the current scenario (the one the
+            // user is actively viewing). Non-current scenarios can be emptied.
+            if (!store.history.length) {
+                if (isCurrentScenario) {
+                    store.currentId = 0;
+                    store.history.push({ id: 0, name: formatDateTime(Date.now()), records: [] });
+                } else {
+                    store.currentId = 0;
+                }
+            } else if (Number(store.currentId) === Number(session.id)) {
+                store.currentId = store.history[store.history.length - 1].id;
+            }
+            await browser.storage.local.set({ [storageKey]: store });
+            if (onScreen) {
+                const next = store.history.find(s => String(s.id) === String(store.currentId)) || store.history[0];
+                loadChatHistory(ccId || "0", next.id);
+            }
+        });
+    }
+
+    /**
+     * Delete every conversation of one scenario after user confirmation: the
+     * whole storage key goes away and the next visit reseeds a fresh session.
+     * Deleting the current scenario's history reloads it into a clean state.
+     */
+    async function clearScenarioHistoryWithConfirm(scenarioId) {
+        if (!stopFlag) return;
+        const confirmed = await confirmDialog(browser.i18n.getMessage('confirmDeleteScenarioHistory'));
+        if (!confirmed) return;
+        const isCurrent = scenarioId === String(ccId || "0");
+        if (isCurrent) {
+            removeSkillSelection(sessionKey()).catch(() => {});
+            await clearPendingChoice(sessionKey());
+            await clearPendingArtifact(sessionKey());
+        }
+        await browser.storage.local.remove(`chatHistory_${scenarioId}`);
+        if (isCurrent) loadChatHistory(ccId || "0");
     }
 
     function setAllFilesActivation(isActive) {
@@ -6738,10 +7038,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                     history: []
                 };
                 if (!scenarioData.history.some(s => s.id === scenarioData.currentId)) {
-                    const defaultSessionName = scenarioData.currentId === 0
-                        ? (browser.i18n.getMessage("defaultChatName") || "00")
-                        : "Session " + scenarioData.currentId;
-                    scenarioData.history.push({ id: scenarioData.currentId, name: defaultSessionName, records: [] });
+                    scenarioData.history.push({ id: scenarioData.currentId, name: formatDateTime(Date.now()), records: [] });
                 }
             }
 
@@ -6752,12 +7049,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 scenarioData.history[currentIndex].records = [...historyMessages];
                 scenarioData.history[currentIndex].compressions = [...currentCompressions];
             } else {
-                const sessionName = scenarioData.currentId === 0
-                    ? (browser.i18n.getMessage("defaultChatName") || "00")
-                    : "Session " + scenarioData.currentId;
                 scenarioData.history.push({
                     id: scenarioData.currentId,
-                    name: sessionName,
+                    name: formatDateTime(Date.now()),
                     records: [...historyMessages],
                     compressions: [...currentCompressions]
                 });
@@ -6780,9 +7074,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function confirmDialog(messageText) {
-        return new Promise((resolve) => {
-            resolve(window.confirm(messageText));
-        });
+        /* the themed bootstrap dialog (dialog.mjs) instead of the blocking
+           native window.confirm — same look in both themes */
+        return confirm(messageText, { title: browser.i18n.getMessage('delete') || 'Confirm' });
     }
 
     async function saveFishIconState(isActive) {
@@ -6973,23 +7267,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /**
-     * Rebuild the scenario dropdown (chat category) from currentConfigurations,
-     * keeping the scenario that is currently selected.
+     * Build the scenario picker entries shared by the standalone dropdown and
+     * the hub shell's title switcher: the default chat first, then every
+     * configured scenario; family variants are labeled with their mode.
      */
-    function renderChatCategory() {
-        if (!chatCategory) return;
-        // Which scenario must stay selected: the one in the URL always wins (a
-        // fresh page load after switching scenarios), otherwise the current valid
-        // selection, otherwise the default. The placeholder option in chat.html
-        // carries no real value, so an unmatched value must never be trusted —
-        // that would silently leave the browser's first option displayed.
-        const current = String(chatCategory.value || '');
-        const known = Array.from(chatCategory.options).some(o => o.value === current);
-        const fromUrl = (ccId !== null && ccId !== undefined && ccId !== '') ? String(ccId) : null;
-        const selected = fromUrl !== null ? fromUrl : (known && current ? current : "0");
-
-        chatCategory.options.length = 0;
-        chatCategory.options.add(new Option(browser.i18n.getMessage("chatOnly"), "0"));
+    function scenarioPickerEntries() {
+        const entries = [{ id: "0", label: browser.i18n.getMessage("chatOnly") || "0" }];
         const groups = scenarioFamilyGroups(currentConfigurations, {
             translate: (key) => browser.i18n.getMessage(key)
         });
@@ -7002,26 +7285,107 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const resolved = resolveScenario(item, currentConfigurations, {
                     translate: (key) => browser.i18n.getMessage(key)
                 }) || item;
-                const label = resolved.displayName || item.name || String(item.id);
-                chatCategory.appendChild(new Option(label, String(item.id)));
+                entries.push({ id: String(item.id), label: resolved.displayName || item.name || String(item.id) });
                 return;
             }
-            // A family with several modes: group by name, and inside the group
-            // only the mode is shown (the group label already carries the name).
-            const optgroup = document.createElement('optgroup');
-            optgroup.label = group.label;
             items.forEach((item) => {
                 const resolved = resolveScenario(item, currentConfigurations, {
                     translate: (key) => browser.i18n.getMessage(key)
                 }) || item;
                 const label = replyModeLabel(resolved.replyMode, (key) => browser.i18n.getMessage(key));
-                optgroup.appendChild(new Option(label, String(item.id)));
+                entries.push({ id: String(item.id), label: `${group.label} · ${label}` });
             });
-            chatCategory.appendChild(optgroup);
         });
-        // Assign the value once every option exists: the browser then shows the
-        // matching entry (an unknown value leaves the first option selected).
-        chatCategory.value = selected;
+        return entries;
+    }
+
+    /**
+     * Rebuild the scenario dropdown (chat category) from currentConfigurations,
+     * keeping the scenario that is currently selected. On the hub page there is
+     * no select — the entries go to the hub-bar switcher instead.
+     */
+    function renderChatCategory() {
+        const entries = scenarioPickerEntries();
+        if (chatCategory) {
+            // Which scenario must stay selected: the one in the URL always wins (a
+            // fresh page load after switching scenarios), otherwise the current valid
+            // selection, otherwise the default. The placeholder option in chat.html
+            // carries no real value, so an unmatched value must never be trusted —
+            // that would silently leave the browser's first option displayed.
+            const current = String(chatCategory.value || '');
+            const known = Array.from(chatCategory.options).some(o => o.value === current);
+            const fromUrl = (ccId !== null && ccId !== undefined && ccId !== '') ? String(ccId) : null;
+            const selected = fromUrl !== null ? fromUrl : (known && current ? current : "0");
+
+            chatCategory.options.length = 0;
+            entries.forEach((entry) => chatCategory.appendChild(new Option(entry.label, entry.id)));
+            // Assign the value once every option exists: the browser then shows the
+            // matching entry (an unknown value leaves the first option selected).
+            chatCategory.value = selected;
+        }
+        renderHubScenarioSwitcher(entries);
+    }
+
+    /**
+     * The hub shell's hub-bar title doubles as the scenario switcher: the
+     * button shows the active scenario, the menu lists all of them plus the
+     * management entry. The list drawer only holds the session chips.
+     */
+    function renderHubScenarioSwitcher(entries) {
+        if (document.body.dataset.hub !== '1') return;
+        const wrap = document.getElementById('hubScenario');
+        const nameEl = document.getElementById('hubScenarioName');
+        const menu = document.getElementById('hubScenarioMenu');
+        if (!wrap || !nameEl || !menu) return;
+        const fromUrl = (ccId !== null && ccId !== undefined && ccId !== '') ? String(ccId) : null;
+        const selected = fromUrl !== null ? fromUrl : "0";
+        const active = entries.find((entry) => entry.id === selected) || entries[0];
+        nameEl.textContent = active.label;
+
+        menu.innerHTML = '';
+        entries.forEach((entry) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.className = 'dropdown-item' + (entry.id === selected ? ' active' : '');
+            a.href = '#';
+            a.textContent = entry.label;
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (entry.id === selected) return;
+                location.href = chatPageUrl(`?id=${entry.id}`);
+            });
+            li.appendChild(a);
+            menu.appendChild(li);
+        });
+        const liHr = document.createElement('li');
+        const hr = document.createElement('hr');
+        hr.className = 'dropdown-divider';
+        liHr.appendChild(hr);
+        menu.appendChild(liHr);
+        const liManage = document.createElement('li');
+        const aManage = document.createElement('a');
+        aManage.className = 'dropdown-item';
+        aManage.href = '#';
+        aManage.textContent = browser.i18n.getMessage('ScenarioManage');
+        aManage.addEventListener('click', (e) => {
+            e.preventDefault();
+            /* the scenario page is one of the chat view's own pages now, so the
+               rail keeps the chat group on screen */
+            location.hash = '#view-chat/scenarios';
+        });
+        liManage.appendChild(aManage);
+        menu.appendChild(liManage);
+
+        wrap.dataset.ready = '1';
+        /* hub.js shows the switcher on the composer only; flip immediately when
+           the composer is already on screen (the first render races hub.js) —
+           a chat page (skills / MCP / scenarios / runs) keeps the plain title */
+        const view = document.querySelector('.view:not([hidden])');
+        const onChatPage = view?.dataset.view === 'chat' && !!view.querySelector('.spane-hub:not([hidden])');
+        if (view?.dataset.view === 'chat' && !onChatPage) {
+            wrap.hidden = false;
+            document.querySelector('.hub-bar__title')?.setAttribute('hidden', '');
+        }
     }
 
     async function loadInitialConfigurations() {
@@ -7093,7 +7457,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 if (!scenarioData?.history?.length) {
                     scenarioData = {
                         currentId: 0,
-                        history: [{ id: 0, name: browser.i18n.getMessage("defaultChatName") || "00", records: [] }]
+                        history: [{ id: 0, name: formatDateTime(Date.now()), records: [] }]
                     };
                     await browser.storage.local.set({ [initialStorageKey]: scenarioData });
                 }
@@ -7142,7 +7506,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      * Populate the model dropdown for a given data source configuration
      * @param {Object} dsConfig - The data source config { service, apiUrl, apiKey, modelName }
      */
-    async function populateModelList(dsConfig) {
+    async function populateModelList(dsConfig, { notify = false } = {}) {
         const modelListDiv = document.getElementById("modelList");
         const currentModelDisplay = document.getElementById("modelDropdown");
         if (modelListDiv) modelListDiv.textContent = "";
@@ -7203,6 +7567,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             console.error("Failed to populate model list:", error);
             currentModel = dsConfig.modelName || "";
             if (currentModelDisplay) currentModelDisplay.textContent = currentModel || "Error";
+            /* a failed switch is the user's action and must be visible — the
+               service is dead and messages against it would fail too. Startup
+               stays quiet: the display shows the fallback and the send path
+               reports its own error. */
+            if (notify) {
+                balert(`${browser.i18n.getMessage("modelListError") || "Failed to fetch the model list"}\n${error.message || error}`);
+            }
         }
     }
 
@@ -7235,7 +7606,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         // Refresh the Skill capsule for the new data source (Skills also stay
         // available for image models).
         renderActiveSkillBar();
-        await populateModelList(dsConfig);
+        await populateModelList(dsConfig, { notify: true });
 
         const serviceDropdown = document.getElementById("serviceDropdown");
         if (serviceDropdown) serviceDropdown.textContent = serviceDisplayName(dsConfig);
@@ -7282,6 +7653,66 @@ document.addEventListener("DOMContentLoaded", async () => {
         serviceSelectDiv.style.display = "";
     }
 
+    /**
+     * Identity of the configuration the toolbar shows. Only provider fields are
+     * part of it: saving an unrelated setting (insight temperature, the judge…)
+     * writes `base` too and must not refetch every model list.
+     * @param {Object} config - Base configuration
+     * @param {Array} list - dsList entries
+     * @returns {string} Stable signature
+     */
+    function providerSignature(config, list) {
+        const fields = [config?.dsId, config?.service, config?.apiUrl, config?.imageApiUrl,
+            config?.apiKey, config?.modelName, config?.modelType, config?.multimodal, config?.supportsTools];
+        const entries = (Array.isArray(list) ? list : []).map((entry) => [
+            entry?.id, entry?.service, entry?.apiUrl, entry?.imageApiUrl, entry?.apiKey,
+            entry?.modelName, entry?.modelType, entry?.multimodal, entry?.supportsTools
+        ].join('~'));
+        return [...fields, entries.join('|')].join('§');
+    }
+
+    /**
+     * Show or clear the "configure a provider first" notice. It is a single
+     * bubble: the shell hosts Settings and Chat in one document, so saving a
+     * provider has to remove it in place (it used to stay until the sidebar was
+     * reopened).
+     * @param {boolean} show - Whether a provider is still missing
+     */
+    function showConfigGuidance(show) {
+        if (!show) {
+            if (configGuidanceEl) {
+                configGuidanceEl.remove();
+                configGuidanceEl = null;
+            }
+            return;
+        }
+        if (configGuidanceEl?.isConnected) return;
+        const guidanceMsg = `${browser.i18n.getMessage("apiConfigGuidance")} <a href="#" class="go-to-config">${browser.i18n.getMessage("goToConfig")}</a>`;
+        configGuidanceEl = displayMessage(guidanceMsg, 'system-error-message');
+    }
+
+    /**
+     * Re-read the provider configuration and refresh the toolbar when it really
+     * changed. Debounced: one save writes both `base` and `dsList`, and the hub
+     * keeps this page next to the settings view.
+     * @returns {void}
+     */
+    function scheduleProviderRefresh() {
+        if (modelRefreshTimer) clearTimeout(modelRefreshTimer);
+        modelRefreshTimer = setTimeout(async () => {
+            modelRefreshTimer = null;
+            try {
+                const data = await browser.storage.local.get([DB_KEY.base, DB_KEY.dsList]);
+                const base = data[DB_KEY.base] || {};
+                const list = Array.isArray(data[DB_KEY.dsList]) ? data[DB_KEY.dsList] : [];
+                if (providerSignature(base, list) === lastProviderSignature) return;
+                await initializeModelSelection();
+            } catch (err) {
+                console.warn('Failed to refresh the provider configuration:', err);
+            }
+        }, 150);
+    }
+
     async function initializeModelSelection() {
         try {
             const runtimeConfig = await getRuntimeConfig();
@@ -7319,10 +7750,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             const serviceDropdown = document.getElementById("serviceDropdown");
             if (serviceDropdown) serviceDropdown.textContent = serviceDisplayName(baseConfig) || "N/A";
 
-            if (!runtimeConfig.apiUrl) {
-                const guidanceMsg = `${browser.i18n.getMessage("apiConfigGuidance")} <a href="#" class="go-to-config">${browser.i18n.getMessage("goToConfig")}</a>`;
-                displayMessage(guidanceMsg, 'system-error-message');
-            }
+            lastProviderSignature = providerSignature(runtimeConfig, dsList);
+            showConfigGuidance(!runtimeConfig.apiUrl);
 
             await populateModelList(baseConfig);
 
@@ -7372,12 +7801,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     // Same for chat scenarios created through save_chat_scenario.
     browser.storage.onChanged.addListener(handleScenarioStorageChange);
+    // Hub drawer: the grouped session list mirrors every scenario's history.
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' || document.body.dataset.hub !== '1') return;
+        if (!Object.keys(changes).some(k => k.startsWith('chatHistory_'))) return;
+        renderGroupedSessionList();
+    });
     // The global judge is a local setting: a change in Settings must enable or
     // block roundtable scenarios without a page reload.
     browser.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local' || !changes[DB_KEY.base]) return;
         judgeServiceCache = String(changes[DB_KEY.base].newValue?.judgeService || '');
         updateScenarioRuntimeNotice();
+    });
+    // The hub keeps Settings and Chat in one document (and a second window may
+    // have the standalone options page): a provider saved there must reach the
+    // toolbar and clear the "configure first" notice without a reload.
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local') return;
+        if (!changes[DB_KEY.base] && !changes[DB_KEY.dsList]) return;
+        scheduleProviderRefresh();
     });
     // Show the pending cards: the clickable option list (ask_user_choice) and
     // the artifact confirmations (propose_artifact). Nothing is imported until

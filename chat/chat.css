@@ -40,16 +40,22 @@ hr {
     overflow-y: auto;
     padding: 10px;
     margin-bottom: 5px; /* changed from 10px to 15px */
-    background-repeat: repeat;
-    background-position: center;
-    background-size: auto;
 }
 
-[data-bs-theme="light"] .chat-container {
+/* The wallpaper sits on each bubble rather than on the whole message list. */
+.user-message .message-text,
+.bot-message .message-text {
+    background-repeat: repeat;
+    background-position: center;
+}
+
+[data-bs-theme="light"] .user-message .message-text,
+[data-bs-theme="light"] .bot-message .message-text {
     background-image: url('../images/bg1.png');
 }
 
-[data-bs-theme="dark"] .chat-container {
+[data-bs-theme="dark"] .user-message .message-text,
+[data-bs-theme="dark"] .bot-message .message-text {
     background-image: url('../images/bg2.png');
 }
 
@@ -198,6 +204,22 @@ hr {
     font-weight: bold;
     margin-right: 0.5rem;
     font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 0 1 auto;
+}
+
+/* the header line never wraps: the sender is the only item that shrinks
+   (with an ellipsis) when the row gets tight — time and actions keep their
+   size; when the sidebar is wide the full name is shown */
+.message-header > * {
+    flex: none;
+}
+
+.message-header > .message-sender {
+    flex: 0 1 auto;
 }
 
 .message-time {
@@ -943,8 +965,8 @@ hr {
   }
 
   .function-icons .btn svg {
-    width: 1.3em;
-    height: 1.3em;
+    width: 1.2em;
+    height: 1.2em;
   }
 
   /* The attachment button is disabled entirely when the effective model does
@@ -954,6 +976,30 @@ hr {
     opacity: 0.4;
     cursor: not-allowed;
     filter: grayscale(1);
+  }
+
+  /* Service/model selectors: one line at every width — the two dropups share
+     the row with the send button, shrink instead of wrapping, and their
+     button labels ellipsize (full text when the sidebar is wide). The wrapper
+     needs min-width:0 or its content's min size blocks the shrink. */
+  .function-bar > .d-flex {
+    min-width: 0;
+  }
+
+  .function-bar > .btn {
+    flex: none;
+  }
+
+  #serviceSelectDiv,
+  #modelSelectDiv {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  #modelSelectDiv > .p-1 {
+    flex: none;
   }
 
   /* About menu: two icon-only links, so it is a compact row instead of the
@@ -1229,9 +1275,10 @@ code.language-markdown {
     font-weight: 600;
 }
 
-/* ── Skill toolbar: unified look for the picker bar, the settings button and
-      the run-history button next to it ── */
+/* ── Skill toolbar: unified look for the picker bar and the three management
+      buttons next to it (skills / MCP / run history) ── */
 #b_skillSettings,
+#b_mcpSettings,
 #b_skillRuns {
     display: flex;
     align-items: center;
@@ -1249,14 +1296,30 @@ code.language-markdown {
 }
 
 #b_skillSettings:hover,
+#b_mcpSettings:hover,
 #b_skillRuns:hover {
     color: var(--bs-body-color);
     background: var(--bs-secondary-bg);
 }
 
-[data-bs-theme="dark"] #b_skillSettings svg,
-[data-bs-theme="dark"] #b_skillRuns svg {
-    fill: var(--bs-body-color);
+/* Stroke icons (the shell's family): no fill, so the old "paint the SVG body
+   colour in dark mode" rule is gone — it erased these shapes. */
+.skill-toolbar__icon {
+    width: 1.2em;
+    height: 1.2em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 479px) {
+    #b_skillSettings,
+    #b_mcpSettings,
+    #b_skillRuns {
+        padding: 0 0.45rem;
+    }
 }
 
 /* ── Learned notes (scenario learning) ──────────────────────────────────────
@@ -1668,9 +1731,16 @@ mark.chat-search-hit.chat-search-current {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     cursor: pointer;
 }
-.compress-badge svg {
-    width: 14px;
-    height: 14px;
+/* #svg_compress is a stroked glyph whose bubble only spans 67% of its 24px
+   viewBox, so it needs more than the old 14px box: below ~20px the two arrow
+   heads merge into the centre bar and the icon reads as "+" (14px) or "÷"
+   (18px) on a 1x display.
+   The selector is an id on purpose: hub.css's `.view--chat .bi { width: 1em }`
+   (0,2,0) outranks a `.compress-badge svg` rule (0,1,1), which would shrink the
+   badge icon to 12px inside the hub only. */
+#compressBadge svg {
+    width: 20px;
+    height: 20px;
 }
 .compress-badge[hidden] {
     display: none;

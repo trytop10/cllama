@@ -37,6 +37,154 @@ body {
 }
 .icon-btn svg { pointer-events: none; }
 
+/* ── Skill & MCP server lists: quiet full-width rows ────────────────────────
+   No boxes: hairline separators between rows, a soft hover surface, name and
+   badges on the first line, description and tools below, ghost icon actions
+   pinned to the right. The same list language as the rest of the shell. */
+.skill-list,
+#skillListContainer,
+#mcpServersContainer {
+    display: flex;
+    flex-direction: column;
+}
+
+.skill-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.35rem 0.55rem 0.15rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.skill-row:first-child { border-top: 0; }
+.skill-row:hover { background: var(--hover, rgba(127, 127, 127, 0.08)); }
+
+.skill-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 0.5rem;
+}
+
+.skill-row-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.skill-row-name strong { font-weight: 600; }
+
+.skill-row-desc {
+    color: var(--bs-secondary-color);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin-top: 0.1rem;
+    overflow-wrap: anywhere;
+}
+
+.skill-row-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.35rem;
+}
+
+.tool-chip {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.06rem 0.45rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    background: none;
+    color: var(--bs-secondary-color);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    line-height: 1.5;
+}
+
+.tool-chip.blocked {
+    color: var(--bs-danger);
+    border-color: var(--bs-danger-border-subtle, currentColor);
+    text-decoration: line-through;
+}
+
+.skill-row-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-top: 0.1rem;
+}
+
+.skill-row-actions .btn {
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--bs-secondary-color);
+    line-height: 1;
+}
+
+.skill-row-actions .btn svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    pointer-events: none;
+}
+
+.skill-row-actions .btn:hover,
+.skill-row-actions .btn:focus-visible {
+    background: var(--hover, rgba(127, 127, 127, 0.12));
+    color: var(--bs-emphasis-color);
+}
+
+.skill-row-actions .btn:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.skill-row-actions .skill-delete-btn:hover,
+.skill-row-actions .mcp-delete-btn:hover {
+    color: var(--bs-danger);
+}
+
+/* Quiet badges instead of the solid bootstrap blocks */
+.skill-row .badge {
+    font-weight: 500;
+    font-size: 0.66rem;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    line-height: 1.4;
+}
+
+.badge-quiet {
+    background: none;
+    color: var(--bs-secondary-color);
+    border: 1px solid var(--bs-border-color);
+}
+
+.badge-accent {
+    background: var(--bs-primary-bg-subtle, rgba(127, 127, 127, 0.12));
+    color: var(--bs-primary-text-emphasis, var(--bs-primary));
+    border: 1px solid var(--bs-primary-border-subtle, transparent);
+}
+
+/* Settings under the lists share one hairline top edge */
+.skills-settings-block {
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+
 /* ── Skill editor modal ── */
 #skillModal .modal-dialog {
     max-width: 480px;
@@ -170,6 +318,6 @@ body {
 }
 
 .skill-run-search {
-    flex: 1 1 12rem;
-    min-width: 9rem;
+    flex: 1 1 5rem;
+    min-width: 5rem;
 }

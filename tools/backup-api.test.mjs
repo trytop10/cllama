@@ -139,4 +139,58 @@ await check('a stored token is used when none is passed', async () => {
   assert.equal(lastRequest.options.headers.Authorization, 'Bearer clm_stored');
 });
 
+await check('upload reports XMLHttpRequest progress when asked', async () => {
+  /* fetch has no portable upload-progress event, so a progress-aware upload
+     switches to XHR; both paths must return the same result shape */
+  class FakeXHR {
+    constructor() {
+      this.upload = {};
+      this.status = 0;
+      this.responseText = '';
+      FakeXHR.last = this;
+    }
+    open(method, url) { this.method = method; this.url = url; }
+    setRequestHeader(name, value) { (this.headers ||= {})[name] = value; }
+    send(body) {
+      FakeXHR.lastBody = body;
+      this.upload.onprogress?.({ lengthComputable: true, loaded: 5, total: 10 });
+      this.upload.onprogress?.({ lengthComputable: true, loaded: 10, total: 10 });
+      this.status = 200;
+      this.responseText = JSON.stringify({ ok: true, revision: 7 });
+      this.onload?.();
+    }
+  }
+  globalThis.XMLHttpRequest = FakeXHR;
+  lastRequest = null;
+  const fractions = [];
+  const result = await uploadBackup('clm_abc', envelope, 2, { onProgress: (f) => fractions.push(f) });
+  assert.equal(result.ok, true);
+  assert.equal(result.data.revision, 7);
+  assert.deepEqual(fractions, [0.5, 1]);
+  assert.equal(lastRequest, null, 'fetch must not be used when XHR can report progress');
+  assert.equal(FakeXHR.last.url, 'https://fxdq.net/api/v1/backup');
+  assert.deepEqual(JSON.parse(FakeXHR.lastBody), { envelope, baseRevision: 2 });
+});
+
+await check('a progress request falls back to fetch when XHR is unavailable', async () => {
+  delete globalThis.XMLHttpRequest;
+  lastRequest = null;
+  nextResponse = { ok: true, status: 200, body: { ok: true, envelope } };
+  const result = await downloadBackup('clm_abc', { onProgress: () => {} });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.data.envelope, envelope);
+  assert.ok(lastRequest, 'the fetch fallback must run');
+  assert.equal(lastRequest.options.method, 'GET');
+});
+
+await check('an nginx 413 becomes E_BACKUP_TOO_LARGE, not a raw HTTP code', async () => {
+  /* nginx rejects a too-large body before the app, with an HTML page: no JSON
+     code exists, so the status alone has to classify it */
+  nextResponse = { ok: false, status: 413, body: {} };
+  const result = await uploadBackup('clm_abc', envelope, 1);
+  assert.equal(result.ok, false);
+  assert.equal(result.code, 'E_BACKUP_TOO_LARGE');
+  assert.equal(result.status, 413);
+});
+
 console.log(`\n${passed} checks passed`);

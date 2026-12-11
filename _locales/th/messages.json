@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} รายการ"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "ข้อมูลเชิงลึก"
+    },
+    "modelListError": {
+        "message": "ดึงรายการโมเดลไม่สำเร็จ"
+    },
+    "navBasicSettings": {
+        "message": "การตั้งค่าพื้นฐาน"
+    },
+    "paneBack": {
+        "message": "ย้อนกลับ"
+    },
+    "selectAll": {
+        "message": "เลือกทั้งหมด"
     },
     "urlCssSelector": {
         "message": "จุดยึดเนื้อหา"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "รายการ Skill"
     },
     "skillListEmpty": {
         "message": "ยังไม่มี Skill ที่กำหนด คลิกเพิ่ม Skill"
@@ -64,16 +79,16 @@
         "message": "พร้อมท์"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "เครื่องมือ (คั่นด้วยจุลภาค)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "หนึ่งแถวต่อหนึ่งเครื่องมือ เลือกเครื่องมือ (คำอธิบายจะขึ้นเอง) ถ้าต้องการใส่พารามิเตอร์เริ่มต้นเป็น JSON แล้วบันทึก เครื่องมือจากเซิร์ฟเวอร์ MCP ขึ้นต้นด้วย mcp_"
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill คือความสามารถที่ใช้ซ้ำได้ เลือกในแชทด้วย «/» (หรือให้ระบบเลือกอัตโนมัติ) Skill จะเพิ่มคำสั่งของตัวเองเข้าไปและเรียกใช้เครื่องมือที่ผูกไว้ด้านล่างได้ เครื่องมือ MCP จะทำงานเมื่อ Skill อนุญาตเท่านั้น"
     },
     "skillPickerEmpty": {
         "message": "ไม่มีทักษะที่พร้อมใช้งาน เพิ่มใน การตั้งค่า"
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "การสนทนาอัจฉริยะ"
+    },
+    "chatSessions": {
+        "message": "ประวัติแชท"
     },
     "scenario": {
         "message": "สถานการณ์"
@@ -209,6 +227,14 @@
     },
     "confirmDeleteChat": {
         "message": "ลบการสนทนานี้หรือไม่? ไม่สามารถเรียกคืนได้"
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "ลบบทสนทนาทั้งหมดในฉากนี้หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "ลบบทสนทนานี้หรือไม่ การกระทำนี้ย้อนกลับไม่ได้",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "insightifyPageError1": {
         "message": "ชื่อเรื่องและเนื้อหาว่างเปล่า ไม่สามารถสร้างข้อมูลที่เกี่ยวข้องกับหน้าเว็บได้"
@@ -428,7 +454,7 @@
         "message": "เพิ่มเซิร์ฟเวอร์"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "เซิร์ฟเวอร์ MCP (Model Context Protocol) ผ่าน Streamable HTTP เครื่องมือจะลงทะเบียนเป็น mcp_* แต่โมเดลเรียกได้เมื่อ Skill อนุญาต: แก้ Skill แล้วเพิ่มเครื่องมือ mcp_* ที่ต้องการ (โหมดอัตโนมัติก็ใช้เฉพาะที่อนุญาต) เซิร์ฟเวอร์ที่พูดได้แค่ stdio ต้องมีเกตเวย์อย่าง supergateway"
     },
     "mcpServersEmpty": {
         "message": "ยังไม่มีเซิร์ฟเวอร์ MCP ที่ตั้งค่าไว้"
@@ -566,121 +592,121 @@
         "message": "แสดงรายการตัวเลือกที่คลิกได้ในแชท ให้ผู้ใช้เลือกด้วยการคลิกแทนการพิมพ์เลข จะยังไม่เลือกอะไรจนกว่าจะยืนยัน"
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "ล้มเหลว"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "ไม่ได้ยืนยัน ข้ามไป"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "เรียกใช้ «{tool}» ไหม?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "ขอโดย Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "เรียกใช้ครั้งเดียว"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "อนุญาตเสมอในแชทนี้"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "ปฏิเสธ"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "เครื่องมือนี้เขียนข้อมูลของคุณ"
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "เครื่องมือนี้เรียกบริการภายนอก"
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "โมเดล (ไม่บังคับ)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "รัน Skill นี้บนแหล่งข้อมูลที่กำหนด แทนโมเดลปัจจุบัน"
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "ใช้โมเดลปัจจุบัน"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "ประวัติการทำงาน"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "ยังไม่มีการทำงานที่บันทึกไว้"
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "ล้างประวัติ"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "ไม่มี Skill"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "ไม่มีการเรียกเครื่องมือ"
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "นำเข้า (เขียนทับ)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "นำเข้าไม่ได้"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "การ์ดนี้ใช้ไม่ได้แล้ว: ฉบับร่างถูกจัดการหรือถูกแทนที่ไปแล้ว"
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "โมเดลไม่ได้ส่งข้อความกลับมา"
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "ปลายทางนี้ส่งคำตอบเปล่ากลับมา ลองใหม่หรือเปลี่ยนโมเดล"
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "มันตอบด้วยการเรียกเครื่องมือ ({tools}) ที่ทำงานไม่ได้ ลองใหม่หรือเปลี่ยนโมเดล"
     },
     "skillRunManual": {
-        "message": "Manual"
+        "message": "ทำเอง"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "หน้าเว็บ"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "การ์ดเก่า"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "อ่านฉบับร่างจากคำตอบได้ {count} รายการ"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "ทั้งหมด"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "เครื่องมือของโมเดล"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "การกระทำของฉัน"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "เหตุการณ์ในหน้า"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "สำเร็จ"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "ล้มเหลว"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "ทุก Skill"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "ค้นเครื่องมือ Skill หรือข้อผิดพลาด…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "รีเซ็ต"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "ไม่มีรายการที่ตรงกับตัวกรอง"
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "พื้นที่จัดเก็บในเครื่องที่ใช้: {size}"
     },
     "exportChat": {
         "message": "ส่งออกแชท"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "โมเดลสร้างวิดีโอ"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "ปลายทาง API ภาพ"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "แยกจากปลายทางของแชท OpenRouter ใช้ https://openrouter.ai/api/v1/images"
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "ค่าเริ่มต้นของภาพ"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "ขนาด"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "อัตราส่วนภาพ"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "คุณภาพ"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "จำนวนภาพต่อคำขอ"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "Seed (ไม่บังคับ)"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "รูปแบบ"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "พื้นหลัง"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "อัตโนมัติ"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "การสร้างวิดีโอมีเป็นประเภทโมเดลแล้วแต่ยังไม่ได้ทำ การส่งจะถูกบล็อก"
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "กำลังสร้างภาพ…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "สร้างภาพไม่สำเร็จ"
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "ผู้ให้บริการไม่ได้ส่งรูปกลับมา"
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "ผู้ให้บริการส่งรูปมาน้อยกว่าที่ขอ"
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "ยกเลิกการสร้างภาพแล้ว"
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "{count} ภาพ"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "เปิดภาพ"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "ภาพที่สร้างขึ้น"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "อธิบายรูปที่อยากสร้าง…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "โมเดลภาพรับเฉพาะไฟล์แนบที่เป็นรูป (ใช้เป็นภาพอ้างอิง)"
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "โมเดลประเภทนี้ใช้ Skill และการทบทวนไม่ได้"
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "การสร้างวิดีโอยังไม่ได้ทำ"
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "การสร้างวิดีโอยังใช้ไม่ได้"
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "คีย์ API ถูกปฏิเสธ ตรวจการตั้งค่าผู้ให้บริการ"
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "ผู้ให้บริการรายงานปัญหาการชำระเงินหรือโควตา"
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "ถึงขีดจำกัดจำนวนคำขอ ลองใหม่ภายหลัง"
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "พรอมป์ตถูกปฏิเสธตามนโยบายเนื้อหา"
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "โมเดลนี้ไม่รองรับตัวเลือกภาพบางอย่างที่ขอ"
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "ผู้ให้บริการนี้ยังไม่มีโปรโตคอลภาพที่ทำไว้"
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "การสร้างภาพหมดเวลา"
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "เกิดข้อผิดพลาดเครือข่ายระหว่างสร้างภาพ"
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "ผู้ให้บริการสร้างภาพไม่สำเร็จ ลองใหม่"
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "ภาพที่สร้างมีขนาดเกินขีดจำกัด"
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "ข้อมูลเชิงลึกต้องใช้โมเดลข้อความ เลือกได้ในการตั้งค่า API"
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "ใช้ภาพนี้เป็นอินพุตรอบถัดไป"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "Skill นี้ประกาศเครื่องมือไว้ แต่การสร้างภาพเรียกเครื่องมือไม่ได้ จึงใช้แค่พรอมป์ตของมัน"
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "Skill นี้ขอเนื้อหาหน้าปัจจุบัน แต่อ่านเนื้อหาจากแท็บที่ใช้งานอยู่ไม่ได้"
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "อ่านหน้าเว็บปัจจุบัน"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "ดึงเนื้อหาแท็บที่ใช้งานอยู่มาใส่ในพรอมป์ต (แชทข้อความและการสร้างภาพ)"
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "โมเดลเรียกเครื่องมือ ({tools}) ต่อเนื่อง {count} รอบโดยไม่ให้คำตอบสุดท้าย ลองใหม่ ลดเครื่องมือที่เปิดไว้ หรือเปลี่ยนโมเดล"
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "การเรียกเครื่องมือ ({tools}) ล้มเหลว แล้วโมเดลไม่ได้ตอบอะไร ตรวจการตั้งค่าเครื่องมือหรือลองโมเดลอื่น"
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "เครื่องมือ ({tools}) ทำงานแล้ว แต่โมเดลไม่ได้ให้คำตอบสุดท้าย ลองใหม่หรือเปลี่ยนโมเดล"
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "คัดลอกทั้งหมด"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "การเรียกเครื่องมือ"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "จำนวนรอบเครื่องมือสูงสุดต่อคำตอบ"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "รอบ"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "ถ้าโมเดลยังเรียกเครื่องมือเกินจำนวนรอบนี้โดยไม่ให้คำตอบสุดท้าย รอบนั้นจะจบด้วยการแจ้งเตือน ค่าเริ่มต้น 6 ช่วง 1–20 ค่าที่สูงขึ้นกินคำขอและเงินมากขึ้นเมื่อโมเดลวน การเปลี่ยนมีผลกับข้อความถัดไป"
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "นำเข้าเนื้อหาจากเว็บไซต์"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "แหล่งที่มา"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "มีรายการชื่อนี้อยู่แล้ว"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "เขียนทับรายการที่มีอยู่"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "ชื่อ"
     },
     "shareImportPrompt": {
-        "message": "Prompt"
+        "message": "พรอมป์ต"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "ตัวอย่างข้อความเปิด"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "ยกเลิก"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "นำเข้า"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "นำเข้าไม่สำเร็จ"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "นำเข้าเนื้อหา"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "นำเข้าแล้ว"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "ยกเลิกการนำเข้าแล้ว"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "เปิดหน้าจัดการ"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "ไม่มีการนำเข้าที่ค้างอยู่"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "ชนิด"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "คำอธิบาย"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "นำเข้าแล้ว"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "แชร์ไปยังเว็บไซต์"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "นำเข้า Skill จากเว็บไซต์"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "นำเข้า MCP จากเว็บไซต์"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "แชร์ไปยังเว็บไซต์"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "แชร์ไปยังเว็บไซต์"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "เผยแพร่ Skill สถานการณ์ สูตร และเซิร์ฟเวอร์ MCP ลงคลังเนื้อหาโดยตรง"
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "โทเค็นการเข้าถึง"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "ยังไม่ได้ตั้งโทเค็นแชร์"
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "ตั้งค่าแล้ว:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "ทดสอบการเชื่อมต่อ"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "ล้างโทเค็น"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "สร้างโทเค็นในหน้าบัญชีของเว็บไซต์ วางที่นี่ แล้วบันทึก"
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "เปิดบัญชีของเว็บไซต์"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "วางโทเค็นแชร์ก่อน"
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "โทเค็นใช้ได้"
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "โทเค็นไม่ถูกต้องหรือถูกเพิกถอนแล้ว"
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "ติดต่อเว็บไซต์ไม่ได้"
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "ลบโทเค็นแชร์ที่บันทึกไว้ไหม?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "ต้องมีโทเค็นแชร์"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "สร้างโทเค็นในหน้าบัญชีของเว็บไซต์ แล้ววางในการตั้งค่า cllama"
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "เปิดการตั้งค่า"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "เปิดบัญชีของเว็บไซต์"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "โทเค็นแชร์ไม่ถูกต้อง"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "โทเค็นอาจถูกเพิกถอนบนเว็บไซต์ สร้างใหม่แล้วอัปเดตการตั้งค่า cllama"
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "แชร์แล้ว"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "เผยแพร่ลงคลังเนื้อหาแล้ว"
     },
     "shareItemTitle": {
-        "message": "Item"
+        "message": "รายการ"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "ดูรายละเอียด"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "แชร์เนื้อหานี้ไม่ได้"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "แก้ช่องด้านล่างแล้วแชร์อีกครั้ง"
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "มีเนื้อหานี้อยู่แล้ว"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "มีรายการที่ใช้ slug เดียวกันอยู่แล้ว"
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "แชร์ไม่สำเร็จ"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "ติดต่อเว็บไซต์ไม่ได้ ตรวจการเชื่อมต่อแล้วลองใหม่"
     },
     "nameLimitError": {
         "message": "ชื่อยาวเกินไป: ไม่เกิน 10 ตัวอักษรจีน/ญี่ปุ่น หรือ 50 ตัวอักษรภาษาอังกฤษ"
     },
     "retry": {
-        "message": "Retry"
+        "message": "ลองใหม่"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "เว็บไซต์"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "สำรองขึ้นคลาวด์"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "สำรองของบัญชี"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "ซิงก์ข้อมูลข้ามอุปกรณ์ (ทำเอง)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "สร้างโทเค็นแชร์ในหน้าบัญชีของเว็บไซต์ แล้ววางในแท็บ «แชร์ไปยังเว็บไซต์»"
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "การเข้ารหัส"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "วลีรหัส (เข้ารหัสต้นทางถึงปลายทาง เว็บไซต์ถอดรหัสไม่ได้)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "ตามบัญชีของฉัน (ไม่มีวลีรหัส เว็บไซต์ช่วยกู้คืนได้)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "ใช้กุญแจเอนโทรปีสูงที่เซิร์ฟเวอร์สร้างขึ้น ใครมีโทเค็นแชร์ของคุณก็ถอดรหัสได้"
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "วลีรหัสของสำรอง"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "ยืนยันวลีรหัส"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "คำใบ้วลีรหัส (ไม่บังคับ เก็บเป็นข้อความธรรมดา)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "สิ่งที่จะสำรอง"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "วลีรหัสไม่ถูกอัปโหลด ถ้าลืม จะกู้คืนสำรองที่ใช้วลีรหัสไม่ได้ ควรเก็บสำรองในเครื่องไว้ด้วย"
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "สำรองตอนนี้"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "กู้คืนจากคลาวด์"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "ลบสำรองบนคลาวด์"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "ตั้งโทเค็นแชร์ก่อน (แท็บ «แชร์ไปยังเว็บไซต์»)"
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "ใส่วลีรหัสของสำรอง"
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "วลีรหัสสองช่องไม่ตรงกัน"
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "อัปโหลดสำรองแล้ว"
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "กู้คืนจากสำรองบนคลาวด์แล้ว"
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "ลบสำรองบนคลาวด์แล้ว"
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "บนคลาวด์มีสำรองที่ใหม่กว่า (รีวิชัน {revision}) เขียนทับไหม?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "สำรองไม่สำเร็จ: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "ลบสำรองบนคลาวด์ไหม? ย้อนกลับไม่ได้"
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "ถอดรหัสไม่ได้: วลีรหัสผิดหรือไฟล์สำรองเสียหาย"
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "ยังไม่มีสำรองบนคลาวด์"
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "สำรองนี้มี {keys} รายการ (แชท {sessions}) การกู้คืนจะเขียนทับข้อมูลในเครื่อง ดำเนินการต่อไหม?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "กุญแจบัญชีพร้อมแล้ว (เวอร์ชัน {version})"
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "เว็บไซต์นี้ไม่มีสำรองตามบัญชี"
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "ยืนยันอีเมลบนเว็บไซต์ก่อนใช้สำรองตามบัญชี"
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "สำรองไม่มีข้อมูลที่กู้คืนได้"
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "สำรองใหญ่เกินไปสำหรับคลาวด์ ใช้สำรองในเครื่องแทน"
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "บันทึกที่เรียนรู้"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "สำรองข้อมูล"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "กู้คืน"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "เชื่อมต่อบัญชี"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "ย้อนการกู้คืนครั้งล่าสุด"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "กลับไปยังสแนปช็อตก่อนการกู้คืนครั้งล่าสุดไหม? การเปลี่ยนแปลงตอนนี้จะถูกเขียนทับ"
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "ย้อนกลับไปยังสแนปช็อตก่อนการกู้คืนครั้งล่าสุดแล้ว"
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "ไม่พบสแนปช็อตสำหรับกู้คืน"
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "ส่งออกเป็นไฟล์"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "กู้คืนจากไฟล์"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "บัญชี"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "สำรองในเครื่อง"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "สำรองขึ้นคลาวด์"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "ดูข้อมูลบัญชี"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "การกู้คืนจะแทนที่ข้อมูลในเครื่องของหมวดที่อยู่ในสำรอง หมวดที่ไม่อยู่จะไม่เปลี่ยน ระบบจะบันทึกสแนปช็อตอัตโนมัติก่อนกู้คืน"
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "ทุกครั้งที่กู้คืนจะบันทึกสแนปช็อตไว้ก่อน จึงย้อนกลับได้"
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "เลือกไฟล์ .json ก่อน (รองรับเฉพาะ .json)"
     },
     "artifactServiceHint": {
         "message": "ใช้ API ที่กำหนดค่านี้เป็นค่าเริ่มต้นเมื่อรันรายการ การผูกจะถูกเก็บไว้ในเครื่องเท่านั้นและไม่รวมอยู่ในการส่งออกหรือนำเข้า"
@@ -1589,7 +1615,7 @@
         "message": "การสำรองข้อมูลบนคลาวด์ต้องมีการสมัครสมาชิกที่ใช้งานอยู่"
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "โหมดสนทนา"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "โหมดถูกกำหนดตอนสร้างสถานการณ์ ถ้าต้องการอีกโหมดให้สร้างสำเนา"
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "โมเดลผู้ตัดสินเริ่มต้น"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "ยังไม่มีโมเดลประเภทตัดสินใจ"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "ตั้ง «Default judge model» ก่อนใช้สถานการณ์โต๊ะกลม"
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "ผู้ตัดสินเริ่มต้นต้องเป็นโมเดลประเภทตัดสินใจ"
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "สถานการณ์โต๊ะกลมต้องมี «Default judge model»"
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "ตัวละคร"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "แต่ละตัวละครมีพรอมป์ตของตัวเองและโมเดลตามต้องการ พรอมป์ตของสถานการณ์ใช้ร่วมกันทุกตัว"
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "เพิ่มตัวละคร"
+    },
+    "rename": {
+        "message": "เปลี่ยนชื่อ",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "นำออก"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "ชื่อ"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "พรอมป์ตของตัวละคร"
     },
     "characterModelLabel": {
-        "message": "Model"
+        "message": "โมเดล"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "ใช้โมเดลของสถานการณ์"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "ทำสำเนา"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "ทำสำเนาเป็น {mode}"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "สำเนานี้รับเนื้อหาจากสถานการณ์หลัก แก้พรอมป์ตหรือตัวละครที่สถานการณ์หลัก"
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "สำเนา"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "หลัก"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "ยังไม่มีโมเดลผู้ตัดสิน"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "เปิดการตั้งค่า"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "เพิ่มตัวละครอย่างน้อยหนึ่งตัวก่อนเลือกโหมดหลายตัวละคร"
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "สถานการณ์ที่มีตัวละครต้องใช้โมเดลข้อความหรือโมเดลตัดสินใจ"
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "สำเนานี้มาจากสถานการณ์หลักที่ถูกลบไปแล้ว"
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "แชทหลายตัวละครยังไม่เปิดใช้ มีแค่การตั้งค่าที่ถูกบันทึก"
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "ลบสถานการณ์หลักนี้และสำเนาทั้งหมดไหม?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "มีโหมดนี้อยู่ในกลุ่มสถานการณ์แล้ว"
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "ไม่รู้จักตัวละครนี้: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "เรียกชื่อตัวละคร"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "สถานการณ์นี้ไม่มีตัวละคร"
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "ไม่มีตัวละครที่ตรงกัน"
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "สร้างสถานการณ์ใหม่เพื่อใช้ตัวละคร โหมดถูกกำหนดตอนสร้าง"
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "ประวัติการบีบอัด"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "ใช้ร่วม"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "ยังไม่มีอะไรถูกบีบอัด"
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "สร้างสรุปไม่สำเร็จ"
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "กำลังบีบอัดบริบท…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "ดูสรุปการบีบอัด"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "ตัวละคร"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "ลบทั้งหมด"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "ลบสรุปการบีบอัดทั้งหมดไหม?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "บริบทเริ่มยาว (ประมาณ {tokens} โทเค็น) บีบอัดก่อนส่งไหม?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "บีบอัดบริบท"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "บีบอัดแล้วส่ง"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "ส่งโดยไม่บีบอัด"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "จำนวนผู้พูดต่อรอบ"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "จำนวนตัวละครที่ตอบได้ในหนึ่งรอบโต๊ะกลม (1–8) ผู้ตัดสินหยุดก่อนได้ และการเรียกด้วย @ ก็นับในเพดานนี้"
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "แสดงโมเดลข้างชื่อตัวละคร"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "ปิด: แสดงแค่ชื่อตัวละคร เปิด: แสดง «ชื่อ · โมเดล» ในคำตอบของตัวละคร"
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "ผู้ตัดสินตัดสินใจไม่ได้ ({error}) กำลังรอข้อมูลจากคุณ"
+    },
+    "edit": {
+        "message": "แก้ไข"
+    },
+    "scenarioListEmpty": {
+        "message": "ยังไม่มีสถานการณ์แชท เพิ่มใหม่หรือนำเข้าจากคลังเนื้อหา"
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} ตัวละคร"
+    },
+    "insightEmpty": {
+        "message": "ยังไม่มีผลวิเคราะห์ เลือกสูตรเพื่อวิเคราะห์หน้านี้"
+    },
+    "insightOpenPage": {
+        "message": "เปิดหน้าเว็บต้นฉบับ"
+    },
+    "recipeListEmpty": {
+        "message": "ยังไม่มีสูตรวิเคราะห์ เพิ่มสูตรแล้วจะกลายเป็นปุ่มในแถบด้านข้างและเมนูคลิกขวา"
+    },
+    "anchorListEmpty": {
+        "message": "ยังไม่มีจุดยึดเนื้อหา เพิ่มคำนำหน้า URL และตัวเลือก CSS"
+    },
+    "navGroupAiService": {
+        "message": "บริการ AI"
+    },
+    "navGroupChat": {
+        "message": "แชท"
+    },
+    "navGroupInsight": {
+        "message": "อินไซต์"
+    },
+    "navGroupData": {
+        "message": "ข้อมูล"
+    },
+    "navGroupApp": {
+        "message": "แอป"
+    },
+    "navGenerationParams": {
+        "message": "พารามิเตอร์การสร้าง"
+    },
+    "navScenarios": {
+        "message": "สถานการณ์"
+    },
+    "navRuns": {
+        "message": "ประวัติการทำงาน"
+    },
+    "insightParamsTitle": {
+        "message": "พารามิเตอร์อินไซต์"
+    },
+    "aboutVersion": {
+        "message": "เวอร์ชัน"
+    },
+    "aboutLinks": {
+        "message": "ลิงก์"
+    },
+    "cloudBusyBackup": {
+        "message": "กำลังสำรองข้อมูลขึ้นคลาวด์…"
+    },
+    "cloudBusyRestore": {
+        "message": "กำลังกู้คืนจากคลาวด์…"
+    },
+    "cloudBusyDelete": {
+        "message": "กำลังลบข้อมูลสำรองบนคลาวด์…"
+    },
+    "cloudBusyStepData": {
+        "message": "กำลังเตรียมข้อมูล"
+    },
+    "cloudBusyStepKey": {
+        "message": "กำลังดึงกุญแจเข้ารหัส"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "กำลังเข้ารหัสข้อมูลสำรอง"
+    },
+    "cloudBusyStepUpload": {
+        "message": "กำลังอัปโหลดข้อมูลสำรอง"
+    },
+    "cloudBusyStepDownload": {
+        "message": "กำลังดาวน์โหลดข้อมูลสำรอง"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "กำลังถอดรหัสข้อมูลสำรอง"
+    },
+    "cloudBusyStepApply": {
+        "message": "กำลังกู้คืนข้อมูล"
+    },
+    "cloudBusyStepDone": {
+        "message": "เสร็จสิ้น"
+    },
+    "cloudBusyStepDelete": {
+        "message": "กำลังลบ"
+    },
+    "cloudBusyHint": {
+        "message": "โปรดเปิดหน้าต่างนี้ไว้จนกว่าจะเสร็จ"
+    },
+    "connectCanceled": {
+        "message": "การอนุญาตถูกยกเลิก"
+    },
+    "connectAuthLoadFailed": {
+        "message": "หน้าการอนุญาตของเว็บไซต์ไม่ได้กลับมาที่ส่วนขยายนี้ (ID: {id}) เว็บไซต์อาจอนุญาตเฉพาะเวอร์ชันจากสโตร์ (เวอร์ชันที่โหลดเองมี ID ต่างกัน) หรือเครือข่าย/พร็อกซีบล็อกหน้าต่างการอนุญาต คุณยังวางโทเค็นการเข้าถึงได้ที่หน้า 'บัญชี'"
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "การอัปโหลดนี้มีขนาดประมาณ {size} ยกเลิกการเลือกหมวดที่มีขนาดใหญ่ (ประวัติแชท ข้อมูลอินไซต์) แล้วลองใหม่ หรือเพิ่มขีดจำกัดการอัปโหลดของเว็บไซต์"
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "เบราว์เซอร์นี้ไม่รองรับการเข้าสู่ระบบอัตโนมัติ (Firefox สำหรับ Android ไม่มี identity API) วางโทเค็นการเข้าถึงที่สร้างจากหน้าบัญชีของเว็บไซต์ด้านล่าง การสำรองและกู้คืนบนคลาวด์ยังใช้งานได้"
+    },
+    "navGroupOther": {
+        "message": "อื่น ๆ"
+    },
+    "railSideLabel": {
+        "message": "ตำแหน่งแถบนำทาง"
+    },
+    "railSideLeft": {
+        "message": "ซ้าย"
+    },
+    "railSideRight": {
+        "message": "ขวา"
+    },
+    "railShowLabels": {
+        "message": "แสดงชื่อใต้ไอคอน"
+    },
+    "railSideHint": {
+        "message": "มีผลกับแถบนำทางของหน้าจอรวมเมื่อหน้าต่างกว้าง"
+    },
+    "help": {
+        "message": "ช่วยเหลือ"
+    },
+    "connectDone": {
+        "message": "เชื่อมต่อแล้ว"
+    },
+    "connectFailed": {
+        "message": "เชื่อมต่อไม่ได้"
+    },
+    "connectUnsupported": {
+        "message": "เบราว์เซอร์นี้ไม่รองรับการลงชื่อเข้าใช้อัตโนมัติ กรุณาวางโทเค็นแทน"
+    },
+    "reportActions": {
+        "message": "การดำเนินการ"
+    },
+    "reportBase": {
+        "message": "การกำหนดค่าพื้นฐาน"
+    },
+    "reportBookmarks": {
+        "message": "รายการบันทึก"
+    },
+    "reportChat": {
+        "message": "ประวัติการแชท"
+    },
+    "reportInsights": {
+        "message": "ข้อมูลเชิงลึก"
+    },
+    "reportLearn": {
+        "message": "บันทึกที่เรียนรู้"
+    },
+    "reportMcp": {
+        "message": "เซิร์ฟเวอร์ MCP"
+    },
+    "reportProviders": {
+        "message": "ผู้ให้บริการ API"
+    },
+    "reportScenarios": {
+        "message": "สถานการณ์"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "จุดยึดเนื้อหา"
+    },
+    "restorePreviewTitle": {
+        "message": "ตัวอย่างการกู้คืน"
+    },
+    "restoreReplaceHint": {
+        "message": "หมวดหมู่ด้านบนจะแทนที่ข้อมูลในเครื่อง ส่วนหมวดหมู่อื่นไม่เปลี่ยนแปลง"
+    },
+    "restoreSnapshotHint": {
+        "message": "ระบบจะบันทึกสแนปช็อตในเครื่องโดยอัตโนมัติก่อนกู้คืน"
+    },
+    "helpUnavailable": {
+        "message": "โหลดเนื้อหาช่วยเหลือไม่สำเร็จ"
+    },
+    "themeSwitchToDark": {
+        "message": "สลับเป็นธีมมืด"
+    },
+    "themeSwitchToLight": {
+        "message": "สลับเป็นธีมสว่าง"
     }
 }

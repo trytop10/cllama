@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "約 {count} 件"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "詳細分析"
+    },
+    "modelListError": {
+        "message": "モデルリストの取得に失敗しました"
+    },
+    "navBasicSettings": {
+        "message": "基本設定"
+    },
+    "paneBack": {
+        "message": "戻る"
+    },
+    "selectAll": {
+        "message": "すべて選択"
     },
     "urlCssSelector": {
         "message": "コンテンツアンカー"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Skill 一覧"
     },
     "skillListEmpty": {
         "message": "Skillが設定されていません。「Skillを追加」をクリックしてください。"
@@ -64,16 +79,16 @@
         "message": "プロンプト"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "ツール（カンマ区切り）"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "ツール1つにつき1行。ツールを選ぶと（説明は自動で表示されます）、必要なら既定の引数を JSON で入れて保存します。MCP サーバーのツールは mcp_ で始まります。"
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill は再利用できる能力です。チャットで「/」から選ぶか、自動選択に任せます。Skill は自分の指示を会話に加え、下で結び付けたツールを使えます。MCP ツールは Skill が許可したときだけ実行されます。"
     },
     "skillPickerEmpty": {
         "message": "利用可能なスキルがありません。設定で追加してください。"
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "スマートチャット"
+    },
+    "chatSessions": {
+        "message": "会話履歴"
     },
     "scenario": {
         "message": "シナリオ"
@@ -248,6 +266,14 @@
     },
     "confirmDeleteChat": {
         "message": "この会話を削除しますか？元に戻せません。"
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "このシナリオのすべての会話を削除しますか？元に戻せません。",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "この会話を削除しますか？元に戻せません。",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "apiSettingsCreativityLabel": {
         "message": "創造性 (0-2)"
@@ -428,7 +454,7 @@
         "message": "サーバーを追加"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Streamable HTTP 経由の MCP（Model Context Protocol）サーバーです。ツールは mcp_* として登録されますが、Skill が許可しないとモデルは呼べません。使いたい mcp_* ツールを Skill に追加してください（自動選択でも、Skill が許可したツールしか使いません）。stdio しか話せないサーバーは supergateway などのゲートウェイが必要です。"
     },
     "mcpServersEmpty": {
         "message": "MCP サーバーが設定されていません。"
@@ -566,121 +592,121 @@
         "message": "チャットにクリックできる選択肢リストを表示します。番号を入力せずにクリックで選べます。確定するまで何も選択されません。"
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "失敗"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "未確認のためスキップ"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "「{tool}」を実行しますか？"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "要求元 Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "1回だけ実行"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "このチャットでは常に許可"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "拒否"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "このツールはあなたのデータを書き込みます。"
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "このツールは外部サービスを呼び出します。"
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "モデル（任意）"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "この Skill を、今のモデルではなく指定したデータソースで実行します。"
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "現在のモデルを使う"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "実行履歴"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "まだ実行の記録がありません。"
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "履歴を消去"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Skillなし"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "ツールは呼ばれませんでした。"
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "インポート（上書き）"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "インポートできませんでした"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "このカードはもう有効ではありません。草案はすでに処理されたか、置き換えられました。"
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "モデルはテキストを返しませんでした。"
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "この接続先は空の回答を返しました。もう一度試すか、別のモデルに切り替えてください。"
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "ツール呼び出し（{tools}）で答えたが、実行できませんでした。もう一度試すか、別のモデルに切り替えてください。"
     },
     "skillRunManual": {
-        "message": "Manual"
+        "message": "手動"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "ページ"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "古いカード"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "回答から草案を {count} 件読み取りました"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "すべて"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "モデルのツール"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "自分の操作"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "ページの出来事"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "成功"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "失敗"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "すべての Skill"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "ツール・Skill・エラーを検索…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "リセット"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "条件に合う記録がありません。"
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "ローカル保存の使用量: {size}"
     },
     "exportChat": {
         "message": "チャットをエクスポート"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "動画生成モデル"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "画像 API の接続先"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "チャット用の接続先とは別です。OpenRouter は https://openrouter.ai/api/v1/images を使います。"
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "画像の既定値"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "サイズ"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "アスペクト比"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "品質"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "1回のリクエストで生成する枚数"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "シード（任意）"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "形式"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "背景"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "自動"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "動画の生成はモデル種別として宣言できますが、まだ実装されていません。送信は止められます。"
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "画像を生成しています…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "画像の生成に失敗しました。"
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "プロバイダーは画像を返しませんでした。"
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "プロバイダーが返した画像は、要求より少ない枚数でした。"
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "画像の生成を中止しました。"
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "画像 {count} 枚"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "画像を開く"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "生成された画像"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "生成したい画像を説明してください…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "画像モデルが受け取れる添付は画像だけです（参照画像として使われます）。"
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "このモデル種別では Skill と振り返りは使えません。"
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "動画の生成はまだ実装されていません。"
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "動画の生成はまだ使えません。"
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "API キーが拒否されました。プロバイダーの設定を確認してください。"
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "プロバイダーが課金または枠の問題を報告しています。"
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "レート制限に達しました。しばらくしてから試してください。"
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "プロンプトがコンテンツポリシーで拒否されました。"
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "このモデルは、要求した画像オプションの一部に対応していません。"
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "このプロバイダーには、まだ実装された画像プロトコルがありません。"
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "画像の生成がタイムアウトしました。"
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "画像の生成中にネットワークエラーが起きました。"
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "プロバイダー側で画像の生成に失敗しました。もう一度試してください。"
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "生成された画像がサイズ上限を超えています。"
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "分析にはテキストモデルが必要です。API 設定で選んでください。"
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "この画像を次のターンの入力に使う"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "この Skill はツールを宣言していますが、画像生成ではツールを実行できないため、プロンプトだけを使いました。"
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "この Skill は現在のページを求めていますが、アクティブなタブから本文を読めませんでした。"
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "現在のページを読む"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "アクティブなタブの内容を取得してプロンプトに含めます（テキストチャットと画像生成）。"
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "モデルが {count} 回のラウンドでツール（{tools}）を呼び続け、最終的な回答を出しませんでした。もう一度試すか、有効なツールを減らすか、別のモデルに切り替えてください。"
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "ツール呼び出し（{tools}）が失敗し、そのあとモデルは回答を返しませんでした。ツールの設定を確認するか、別のモデルで試してください。"
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "ツール（{tools}）は動きましたが、モデルは最終的な回答を返しませんでした。もう一度試すか、別のモデルに切り替えてください。"
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "すべてコピー"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "ツール呼び出し"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "1回答あたりの最大ツール実行回数"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "回"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "モデルがこの回数を超えてツールを呼び続け、最終回答を出さない場合、そのターンは通知で終わります。既定 6、範囲は 1〜20。値を上げると、モデルがループしたときにリクエストと費用が増えます。変更は次のメッセージから効きます。"
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "サイトから内容を取り込む"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "取得元"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "同じ名前の項目がすでにあります"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "既存の項目を上書き"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "名前"
     },
     "shareImportPrompt": {
-        "message": "Prompt"
+        "message": "プロンプト"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "開始メッセージの例"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "キャンセル"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "インポート"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "インポートに失敗"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "内容を取り込む"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "インポートしました"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "インポートを中止しました"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "管理画面を開く"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "取り込み待ちはありません"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "種類"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "説明"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "インポートしました"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "サイトに共有"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "サイトから Skill を取り込む"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "サイトから MCP を取り込む"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "サイト共有"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "サイト共有"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Skill、シナリオ、レシピ、MCP サーバーをコンテンツライブラリへ直接公開します。"
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "アクセストークン"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "共有トークンが設定されていません。"
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "設定済み:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "接続をテスト"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "トークンを消去"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "サイトのアカウントページでトークンを作り、ここに貼って保存してください。"
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "サイトのアカウントを開く"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "先に共有トークンを貼ってください。"
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "トークンは有効です。"
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "トークンが無効か、取り消されています。"
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "サイトに届きませんでした。"
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "保存した共有トークンを削除しますか？"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "共有トークンが必要です"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "サイトのアカウントページでトークンを作り、cllama の設定に貼ってください。"
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "設定を開く"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "サイトのアカウントを開く"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "共有トークンが無効です"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "サイト側でトークンが取り消された可能性があります。新しく作り、cllama の設定を更新してください。"
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "共有しました"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "コンテンツライブラリに公開しました。"
     },
     "shareItemTitle": {
-        "message": "Item"
+        "message": "項目"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "詳細を見る"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "内容を共有できません"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "下の項目を直してから、もう一度共有してください。"
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "同じ内容がすでにあります"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "同じ slug の項目がすでにあります。"
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "共有に失敗しました"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "サイトに届きませんでした。接続を確認して、もう一度試してください。"
     },
     "nameLimitError": {
         "message": "名前が長すぎます。中国語・日本語は 10 文字、英字は 50 文字までにしてください。"
     },
     "retry": {
-        "message": "Retry"
+        "message": "再試行"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "サイト"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "クラウドバックアップ"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "アカウントのバックアップ"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "端末をまたぐデータ同期（手動）"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "サイトのアカウントページで共有トークンを作り、\"サイト共有\" タブに貼ってください。"
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "暗号化"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "パスフレーズ（端末間で暗号化。サイトは復号できません）"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "アカウントに従う（パスフレーズなし。サイトが復旧を手助けできます）"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "サーバーが導出した高エントロピーの鍵を使います。共有トークンを持つ人は誰でも復号できます。"
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "バックアップのパスフレーズ"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "パスフレーズを再入力"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "パスフレーズのヒント（任意・平文で保存）"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "バックアップする範囲"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "パスフレーズはアップロードされません。忘れるとパスフレーズのバックアップは復旧できません。ローカルのバックアップも残しておいてください。"
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "今すぐバックアップ"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "クラウドから復元"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "クラウドのバックアップを削除"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "先に共有トークンを設定してください（\"サイト共有\" タブ）。"
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "バックアップのパスフレーズを入力してください。"
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "2つのパスフレーズが一致しません。"
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "バックアップをアップロードしました。"
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "クラウドのバックアップから復元しました。"
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "クラウドのバックアップを削除しました。"
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "クラウドに新しいバックアップがあります（リビジョン {revision}）。上書きしますか？"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "バックアップに失敗しました: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "クラウドのバックアップを削除しますか？元に戻せません。"
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "復号できません。パスフレーズが違うか、バックアップが壊れています。"
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "クラウドのバックアップはまだありません。"
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "このバックアップには {keys} 件（チャット {sessions} 件）が入っています。復元するとローカルデータを上書きします。続けますか？"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "アカウントの鍵の準備ができました（バージョン {version}）。"
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "このサイトではアカウントのバックアップを使えません。"
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "アカウントのバックアップを使うには、サイトでメールを確認してください。"
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "このバックアップには復元できるデータがありません。"
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "バックアップがクラウドには大きすぎます。ローカルのバックアップを使ってください。"
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "学習したメモ"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "バックアップ"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "復元"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "アカウントを接続"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "前回の復元を取り消す"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "前回の復元の直前のスナップショットに戻しますか？今の変更は上書きされます。"
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "前回の復元の直前の状態に戻しました。"
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "復元用のスナップショットがありません。"
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "ファイルに書き出す"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "ファイルから復元"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "アカウント"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "ローカルにバックアップ"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "クラウドにバックアップ"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "アカウント情報を見る"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "復元は、バックアップに含まれるカテゴリのローカルデータを置き換えます。含まれないカテゴリはそのままです。復元の前にスナップショットが自動で保存されます。"
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "復元のたびにスナップショットが保存されるので、元に戻せます。"
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "先に .json ファイルを選んでください（対応しているのは .json だけです）。"
     },
     "artifactServiceHint": {
         "message": "実行時にこの設定済み API を既定で使用します。バインドはローカルにのみ保存され、エクスポート／インポートには含まれません。"
@@ -1589,7 +1615,7 @@
         "message": "クラウドバックアップには有効なサブスクリプションが必要です。"
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "討論モード"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "モードはシナリオを作るときに決まります。別のモードを使うには副本を作ってください。"
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "既定の審判モデル"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "判定タイプのモデルがありません"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "円卓式のシナリオを使う前に、既定の審判モデルを設定してください。"
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "既定の審判は判定タイプのモデルである必要があります。"
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "円卓式のシナリオには既定の審判モデルが必要です。"
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "キャラクター"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "キャラクターはそれぞれ自分のプロンプトと任意のモデルを持ちます。シナリオのプロンプトは全員で共有します。"
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "キャラクターを追加"
+    },
+    "rename": {
+        "message": "名前を変更",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "削除"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "名前"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "キャラクターのプロンプト"
     },
     "characterModelLabel": {
-        "message": "Model"
+        "message": "モデル"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "シナリオのモデルを引き継ぐ"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "複製"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "{mode} として複製"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "この副本は内容をメインのシナリオから受け取ります。プロンプトやキャラクターを変えるにはメインを編集してください。"
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "副本"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "メイン"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "審判モデルがありません"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "設定を開く"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "複数キャラクターのモードを選ぶ前に、キャラクターを1人以上追加してください。"
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "キャラクターのあるシナリオはテキストか判定タイプのモデルを使ってください。"
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "この副本の元になるメインのシナリオはもうありません。"
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "複数キャラクターのチャットはまだ使えません。設定だけ保存されます。"
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "このメインのシナリオと副本を削除しますか？"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "このモードはすでに同じシナリオ群にあります。"
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "不明なキャラクター: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "キャラクターを指名"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "このシナリオにはキャラクターがいません。"
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "該当するキャラクターがいません。"
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "キャラクターを使うには新しいシナリオを作ってください。モードは作成時に決まります。"
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "圧縮の履歴"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "共有"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "まだ何も圧縮していません。"
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "要約を作れませんでした。"
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "文脈を圧縮しています…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "圧縮の要約を見る"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "キャラクター"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "すべて削除"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "圧縮の要約を全部削除しますか？"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "文脈が長くなっています（約 {tokens} トークン）。送る前に圧縮しますか？"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "文脈を圧縮"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "圧縮して送信"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "圧縮せずに送信"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "1ラウンドの人数"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "円卓式で1ラウンドに何人が答えられるか（1〜8）。審判はもっと早く打ち切れます。@ の指名もこの上限に数えます。"
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "キャラクター名にモデルを表示"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "オフ: キャラクター名だけ。オン: キャラクターの回答に「名前 · モデル」を表示。"
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "審判が決められませんでした（{error}）。入力待ちです。"
+    },
+    "edit": {
+        "message": "編集"
+    },
+    "scenarioListEmpty": {
+        "message": "チャットシナリオはまだありません。追加するか、コンテンツライブラリからインポートしてください。"
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} 人"
+    },
+    "insightEmpty": {
+        "message": "まだ洞察結果がありません。レシピを選んで現在のページを分析してください。"
+    },
+    "insightOpenPage": {
+        "message": "元のページを開く"
+    },
+    "recipeListEmpty": {
+        "message": "インサイトレシピがまだありません。追加すると、サイドバーのボタンと右クリックメニューの項目になります。"
+    },
+    "anchorListEmpty": {
+        "message": "コンテンツアンカーがまだありません。URL プレフィックスと CSS セレクタを追加してください。"
+    },
+    "navGroupAiService": {
+        "message": "AI サービス"
+    },
+    "navGroupChat": {
+        "message": "チャット"
+    },
+    "navGroupInsight": {
+        "message": "インサイト"
+    },
+    "navGroupData": {
+        "message": "データ"
+    },
+    "navGroupApp": {
+        "message": "アプリ"
+    },
+    "navGenerationParams": {
+        "message": "生成パラメータ"
+    },
+    "navScenarios": {
+        "message": "シナリオ"
+    },
+    "navRuns": {
+        "message": "実行履歴"
+    },
+    "insightParamsTitle": {
+        "message": "インサイトパラメータ"
+    },
+    "aboutVersion": {
+        "message": "バージョン"
+    },
+    "aboutLinks": {
+        "message": "リンク"
+    },
+    "cloudBusyBackup": {
+        "message": "クラウドへバックアップ中…"
+    },
+    "cloudBusyRestore": {
+        "message": "クラウドから復元中…"
+    },
+    "cloudBusyDelete": {
+        "message": "クラウドバックアップを削除中…"
+    },
+    "cloudBusyStepData": {
+        "message": "データを準備中"
+    },
+    "cloudBusyStepKey": {
+        "message": "暗号化キーを取得中"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "バックアップを暗号化中"
+    },
+    "cloudBusyStepUpload": {
+        "message": "バックアップをアップロード中"
+    },
+    "cloudBusyStepDownload": {
+        "message": "バックアップをダウンロード中"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "バックアップを復号中"
+    },
+    "cloudBusyStepApply": {
+        "message": "データを復元中"
+    },
+    "cloudBusyStepDone": {
+        "message": "完了"
+    },
+    "cloudBusyStepDelete": {
+        "message": "削除中"
+    },
+    "cloudBusyHint": {
+        "message": "完了するまでこのウィンドウを閉じないでください。"
+    },
+    "connectCanceled": {
+        "message": "認証はキャンセルされました。"
+    },
+    "connectAuthLoadFailed": {
+        "message": "サイトの認証ページがこの拡張機能に戻りませんでした（ID: {id}）。サイトがストア版の拡張 ID のみを許可している（ローカルで読み込んだ版は ID が異なります）、またはネットワーク/プロキシが認証ウィンドウをブロックしている可能性があります。「アカウント」ページでアクセストークンを貼り付けることもできます。"
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "今回のアップロードは約 {size} です。サイズの大きいカテゴリ（チャット履歴、インサイトデータ）のチェックを外して再試行するか、サイトのアップロード上限を引き上げてください。"
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "このブラウザでは自動ログインを利用できません（Firefox for Android には identity API がありません）。サイトのアカウントページで作成したアクセストークンを下に貼り付けてください。クラウドのバックアップと復元は引き続き利用できます。"
+    },
+    "navGroupOther": {
+        "message": "その他"
+    },
+    "railSideLabel": {
+        "message": "ナビゲーションバーの位置"
+    },
+    "railSideLeft": {
+        "message": "左"
+    },
+    "railSideRight": {
+        "message": "右"
+    },
+    "railShowLabels": {
+        "message": "アイコンの下に名前を表示"
+    },
+    "railSideHint": {
+        "message": "横長のウィンドウで統合画面のナビゲーションバーに適用されます。"
+    },
+    "help": {
+        "message": "ヘルプ"
+    },
+    "connectDone": {
+        "message": "接続しました。"
+    },
+    "connectFailed": {
+        "message": "接続できませんでした。"
+    },
+    "connectUnsupported": {
+        "message": "このブラウザーは自動サインインに対応していません。代わりにトークンを貼り付けてください。"
+    },
+    "reportActions": {
+        "message": "操作"
+    },
+    "reportBase": {
+        "message": "基本設定"
+    },
+    "reportBookmarks": {
+        "message": "ブックマーク"
+    },
+    "reportChat": {
+        "message": "チャット履歴"
+    },
+    "reportInsights": {
+        "message": "インサイト"
+    },
+    "reportLearn": {
+        "message": "学習したメモ"
+    },
+    "reportMcp": {
+        "message": "MCP サーバー"
+    },
+    "reportProviders": {
+        "message": "API プロバイダー"
+    },
+    "reportScenarios": {
+        "message": "シナリオ"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "コンテンツアンカー"
+    },
+    "restorePreviewTitle": {
+        "message": "復元のプレビュー"
+    },
+    "restoreReplaceHint": {
+        "message": "上のカテゴリはローカルデータを置き換えます。それ以外のカテゴリは変更されません。"
+    },
+    "restoreSnapshotHint": {
+        "message": "復元の前にローカルのスナップショットが自動保存されます。"
+    },
+    "helpUnavailable": {
+        "message": "ヘルプの内容を読み込めませんでした。"
+    },
+    "themeSwitchToDark": {
+        "message": "ダークテーマに切り替える"
+    },
+    "themeSwitchToLight": {
+        "message": "ライトテーマに切り替える"
     }
 }

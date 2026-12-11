@@ -21,19 +21,15 @@
     </div>
 
     <div class="container-fluid mt-3">
-        <div class="d-flex mb-4">
-            <div class="btn-group" role="group">
-                <button id="add-config-btn" class="btn btn-sm btn-outline-primary i18n">add</button>
-                <a href="#" id="b_import" class="btn btn-sm btn-outline-primary i18n">import</a>
-            </div>
+        <div class="cfg-toolbar">
+            <button id="sc-add-config-btn" class="btn btn-primary i18n" type="button">add</button>
+            <a id="sc-b-import" href="#" class="btn btn-outline-secondary i18n">import</a>
         </div>
 
-        <div id="config-list" class="row g-4">
-
-        </div>
+        <div id="sc-config-list" class="cfg-list"></div>
     </div>
 
-    <div class="modal fade" id="addConfigModal" tabindex="-1">
+    <div class="modal fade" id="sc-addConfigModal" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -41,17 +37,17 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="add-config-form">
+                    <form id="sc-add-config-form">
                         <input type="hidden" id="aidId" value=""/>
                         <div class="mb-3">
                             <label class="form-label i18n">name</label>
-                            <input type="text" class="form-control is-must" id="name" maxlength="50" required>
+                            <input type="text" class="form-control is-must" id="sc-name" maxlength="50" required>
                             <div class="character-counter text-end mt-1"></div>
                         </div>
                         
                         <div class="mb-3">
                             <label class="form-label i18n">Prompt</label>
-                            <textarea class="form-control" id="prompt" rows="16" maxlength="20000" required></textarea>
+                            <textarea class="form-control" id="sc-prompt" rows="16" maxlength="20000" required></textarea>
                             <div class="character-counter text-end mt-1"></div>
                         </div>
 
@@ -101,7 +97,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
-                    <button type="button" class="btn btn-primary i18n" id="save-config-btn">save</button>
+                    <button type="button" class="btn btn-primary i18n" id="sc-save-config-btn">save</button>
                 </div>
             </div>
         </div>

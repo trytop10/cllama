@@ -9,7 +9,7 @@ import {
 import {
   getBackupStatus, downloadBackup, uploadBackup, deleteBackup, getAccountPassphrase
 } from "../js/backup-api.mjs";
-import { connectAccount } from "../js/extension-auth.mjs";
+import { connectAccount, supportsWebAuthFlow } from "../js/extension-auth.mjs";
 import { escapeHtml, exportFile, formatBytes, getStorageUsage } from "../js/util.js";
 import { SITE_BASE, siteUrl } from "../js/site-config.mjs";
 import { loadShareToken, saveShareToken, clearShareToken, testShareToken, maskShareToken, SHARE_TOKEN_KEY } from "../js/share-api.mjs";
@@ -190,6 +190,101 @@ async function initPage() {
   renderProviderList();
   populateServiceDropdowns();
   setInsightFormValues();
+  setupExportForm();
+}
+
+/* ---------------------------------------------------------------- export form
+   The backup list shows what each entry would roughly carry (byte size of the
+   storage data behind it), plus a select-all toggle and a selected state that
+   follows the checkboxes instead of the static markup. */
+function exportStorageKeysFor(value) {
+  if (value === 'chatData') return null; // computed separately: chatHistory_* + bookmarks
+  return [value];
+}
+
+async function updateExportInfo() {
+  const spans = document.querySelectorAll('.export-info[data-export-info]');
+  if (!spans.length) return;
+  let data;
+  try {
+    data = await browser.storage.local.get(null);
+  } catch (e) {
+    return;
+  }
+  const sizeOf = (v) => { try { return new Blob([JSON.stringify(v ?? null)]).size; } catch { return 0; } };
+  /* rough entry counts: null = not a countable list (plain config object) */
+  const countOf = (value, v) => {
+    if (value === 'chatData') {
+      let sessions = 0;
+      for (const [key, hist] of Object.entries(data)) {
+        if (key.startsWith('chatHistory_') && Array.isArray(hist?.history)) sessions += hist.history.length;
+      }
+      return sessions;
+    }
+    if (Array.isArray(v)) return v.length;
+    if (v && typeof v === 'object') {
+      if (value === 'urls') return Object.keys(v).length;
+      if (value === 'scenarioLearn') {
+        return Object.values(v).reduce((acc, s) => acc + (Array.isArray(s?.lessons) ? s.lessons.length : 0), 0);
+      }
+    }
+    return null;
+  };
+  const countTpl = browser.i18n.getMessage('exportInfoCount') || '≈ {count} items';
+  for (const span of spans) {
+    const input = document.getElementById(span.dataset.exportInfo);
+    if (!input) continue;
+    const value = input.value;
+    const raw = value === 'chatData' ? null : data[exportStorageKeysFor(value)[0]];
+    let bytes = 0;
+    if (value === 'chatData') {
+      for (const [key, v] of Object.entries(data)) {
+        if (key.startsWith('chatHistory_') || key === DB_KEY.chatBookmarks) bytes += sizeOf(v);
+      }
+    } else {
+      for (const key of exportStorageKeysFor(value)) bytes += sizeOf(data[key]);
+    }
+    if (bytes <= 0) {
+      span.textContent = '—';
+      continue;
+    }
+    const count = countOf(value, raw);
+    const size = formatBytes(bytes);
+    span.textContent = (count != null)
+      ? `${countTpl.replace('{count}', count)} · ${size}`
+      : size;
+  }
+}
+
+function setupExportForm() {
+  const selectAllBtn = document.getElementById('b_select_all');
+  const checkboxes = Array.from(document.querySelectorAll('input[name="backupOptions"]'));
+  if (!checkboxes.length) return;
+
+  const syncItem = (input) => {
+    const item = input.closest('.option-item');
+    if (item) item.classList.toggle('selected', input.checked);
+  };
+
+  checkboxes.forEach((input) => {
+    if (input.dataset.exportBound === '1') return;
+    input.dataset.exportBound = '1';
+    input.addEventListener('change', () => syncItem(input));
+  });
+  checkboxes.forEach(syncItem);
+
+  if (selectAllBtn && selectAllBtn.dataset.exportBound !== '1') {
+    selectAllBtn.dataset.exportBound = '1';
+    selectAllBtn.addEventListener('click', () => {
+      const allChecked = checkboxes.every((input) => input.checked);
+      checkboxes.forEach((input) => {
+        input.checked = !allChecked;
+        syncItem(input);
+      });
+    });
+  }
+
+  updateExportInfo();
 }
 
 /**
@@ -242,8 +337,16 @@ function renderProviderRow(entry) {
 
   const meta = document.createElement('div');
   meta.className = 'api-provider-meta';
-  meta.appendChild(document.createTextNode(entry.modelName || '—'));
-  meta.appendChild(document.createTextNode(' · '));
+  /* model name and separator get their own spans so narrow sidebars can hide
+     the decorative parts (type badge, caps) without leaving stray separators */
+  const modelEl = document.createElement('span');
+  modelEl.className = 'api-provider-model';
+  modelEl.textContent = entry.modelName || '—';
+  meta.appendChild(modelEl);
+  const sep = document.createElement('span');
+  sep.className = 'api-provider-sep';
+  sep.textContent = ' · ';
+  meta.appendChild(sep);
   const typeBadge = document.createElement('span');
   typeBadge.className = `api-type-badge api-type-${entry.modelType}`;
   typeBadge.textContent = modelTypeLabel(entry.modelType, translate);
@@ -548,11 +651,10 @@ async function fetchModelList() {
       datalist.appendChild(option);
     });
 
-    // Convenience only: never overwrite what the user already typed.
-    const modelInput = document.getElementById('modelName');
-    if (!modelInput.value.trim() && names.length > 0) {
-      modelInput.value = names[0];
-    }
+    // Do not pre-select a model here: clicking the empty field opens the
+    // datalist, and writing names[0] in the same gesture replaced the list the
+    // user was about to choose from (they had to clear it first). The list is a
+    // suggestion only; the field stays empty until the user picks or types.
 
     status.textContent = msg('apiModelsLoaded', '{count} models loaded').replace('{count}', String(names.length));
   } catch (error) {
@@ -998,7 +1100,23 @@ function bindEventListeners() {
   // chat history, skills…), next to where the user backs that data up.
   renderStorageUsage();
   browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local') renderStorageUsage();
+    if (area !== 'local') return;
+    renderStorageUsage();
+    // A provider saved in another window/tab — the hub hosts this page next to
+    // the chat and insight views — must reach this list and the insight hint
+    // without a reload. Only the two provider keys are re-read: running
+    // initPage() here would overwrite a form the user is editing.
+    if (!changes[DB_KEY.base] && !changes[DB_KEY.dsList]) return;
+    if (changes[DB_KEY.dsList]) {
+      const list = changes[DB_KEY.dsList].newValue;
+      dsList = normalizeApiList(Array.isArray(list) ? list : []);
+    }
+    if (changes[DB_KEY.base]) {
+      const base = changes[DB_KEY.base].newValue;
+      ds = { ...defaultSettings, ...(base && typeof base === 'object' ? base : {}) };
+    }
+    renderProviderList();
+    populateServiceDropdowns();
   });
   // Event listener for the import data button
   document.getElementById('b_undo_restore')?.addEventListener('click', undoRestore);
@@ -1091,6 +1209,110 @@ function cloudSelectedOptions() {
   ).map((box) => box.value);
 }
 
+/* ---------------------------------------------------------------- cloud busy overlay
+   Backup / restore / delete are real network round-trips: the upload alone can
+   be several MB. They used to run with no visible state, so the button looked
+   dead and a second click could start a second upload. The overlay shows the
+   current stage + progress and blocks the page while a run is in flight. */
+let cloudBusy = false;
+const CLOUD_BUSY_BUTTONS = ['b_cloud_backup', 'b_cloud_restore', 'b_cloud_delete'];
+
+/**
+ * Disable (or restore) the cloud action buttons.
+ * @param {boolean} disabled - Whether a run is in flight
+ */
+function setCloudButtonsDisabled(disabled) {
+  for (const id of CLOUD_BUSY_BUTTONS) {
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    btn.disabled = disabled;
+    if (disabled) btn.setAttribute('aria-busy', 'true');
+    else btn.removeAttribute('aria-busy');
+  }
+}
+
+/**
+ * Update the overlay's stage line, percentage and bar.
+ * @param {string} step - Localized stage name
+ * @param {number} percent - 0..100 (ignored when indeterminate)
+ * @param {boolean} [indeterminate] - Show the sliding bar instead of a value
+ */
+function setCloudBusyStep(step, percent, indeterminate = false) {
+  const overlay = document.getElementById('cloudBusy');
+  if (!overlay || overlay.hidden) return;
+  const pct = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+  overlay.classList.toggle('cloud-busy--indeterminate', !!indeterminate);
+  const stepEl = document.getElementById('cloudBusyStep');
+  if (stepEl) stepEl.textContent = step || '';
+  const pctEl = document.getElementById('cloudBusyPercent');
+  if (pctEl) pctEl.textContent = indeterminate ? '' : `${pct}%`;
+  const fill = document.getElementById('cloudBusyFill');
+  if (fill) fill.style.width = `${pct}%`;
+  const bar = document.getElementById('cloudBusyBar');
+  if (bar) bar.setAttribute('aria-valuenow', String(pct));
+}
+
+/**
+ * Show the overlay and lock the cloud buttons. The busy flag is set before any
+ * await, so a double click can never start a second operation.
+ * @param {object} content - { title, step, percent, indeterminate }
+ */
+function startCloudBusy({ title, step, percent, indeterminate }) {
+  cloudBusy = true;
+  setCloudButtonsDisabled(true);
+  const overlay = document.getElementById('cloudBusy');
+  if (!overlay) return;
+  const titleEl = document.getElementById('cloudBusyTitle');
+  if (titleEl) titleEl.textContent = title || '';
+  overlay.hidden = false;
+  setCloudBusyStep(step, percent ?? 0, indeterminate);
+}
+
+/** Hide the overlay and unlock the buttons (idempotent). */
+function endCloudBusy() {
+  cloudBusy = false;
+  setCloudButtonsDisabled(false);
+  const overlay = document.getElementById('cloudBusy');
+  if (overlay) overlay.hidden = true;
+}
+
+/** balert that never stacks on top of the busy overlay. */
+function cloudAlert(message) {
+  endCloudBusy();
+  return balert(message);
+}
+
+/**
+ * Run one cloud operation behind the overlay, refusing a concurrent second run.
+ * @param {object} content - Overlay content ({ title, step, percent, indeterminate })
+ * @param {Function} task - The operation; call the progress helpers as it goes
+ * @returns {Promise<*>} Whatever the task returns
+ */
+async function runCloudOperation(content, task) {
+  if (cloudBusy) return;
+  startCloudBusy(content);
+  try {
+    return await task();
+  } finally {
+    endCloudBusy();
+  }
+}
+
+/** Cloud progress sinks, so every stage update goes through one helper. */
+const cloudBackupProgress = {
+  key: () => setCloudBusyStep(cloudMsg('cloudBusyStepKey', 'Fetching the encryption key'), 22),
+  encrypt: () => setCloudBusyStep(cloudMsg('cloudBusyStepEncrypt', 'Encrypting the backup'), 38),
+  upload: (fraction) => setCloudBusyStep(cloudMsg('cloudBusyStepUpload', 'Uploading the backup'), 45 + Math.min(1, fraction) * 50),
+  done: () => setCloudBusyStep(cloudMsg('cloudBusyStepDone', 'Done'), 100)
+};
+
+const cloudRestoreProgress = {
+  download: (fraction) => setCloudBusyStep(cloudMsg('cloudBusyStepDownload', 'Downloading the backup'), 8 + Math.min(1, fraction) * 52),
+  key: () => setCloudBusyStep(cloudMsg('cloudBusyStepKey', 'Fetching the encryption key'), 66),
+  decrypt: () => setCloudBusyStep(cloudMsg('cloudBusyStepDecrypt', 'Decrypting the backup'), 78),
+  done: () => setCloudBusyStep(cloudMsg('cloudBusyStepDone', 'Done'), 100)
+};
+
 function toggleCloudMode() {
   document.getElementById('cloudPassphraseFields')?.classList.add('d-none');
   document.getElementById('cloudAccountModeHint')?.classList.remove('d-none');
@@ -1102,6 +1324,10 @@ async function initCloudBackup() {
 
   const base = document.getElementById('cloudSiteBase');
   if (base) base.textContent = SITE_BASE;
+
+  /* honest capability notice instead of a surprise dialog on the first backup */
+  const autoHint = document.getElementById('cloudAutoSignInHint');
+  if (autoHint) autoHint.hidden = supportsWebAuthFlow();
 
   const link = document.getElementById('a_open_cloud_account');
   if (link) {
@@ -1146,9 +1372,7 @@ async function initCloudBackup() {
     try {
       const result = await connectAccount(websiteLocale());
       if (!result.ok) {
-        balert(result.code === 'E_NO_IDENTITY'
-          ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token instead.')
-          : (result.message || cloudMsg('connectFailed', 'Could not connect.')));
+        reportCloudAuthError(result);
         return;
       }
       balert(cloudMsg('connectDone', 'Connected.'));
@@ -1165,8 +1389,27 @@ async function initCloudBackup() {
       .then(fn)
       .catch((err) => balert(String(err?.message || err)));
   };
-  document.getElementById('b_cloud_backup')?.addEventListener('click', guard(cloudBackupNow));
-  document.getElementById('b_cloud_restore')?.addEventListener('click', guard(cloudRestoreNow));
+  /**
+   * Wrap an operation in the busy overlay, then run it. `guard()` turns any
+   * uncaught error into a visible dialog — without it a closed auth window just
+   * looks like “nothing happened”.
+   * @param {object} content - Overlay content
+   * @param {Function} task - The cloud operation
+   * @returns {Function} Click handler
+   */
+  const busy = (content, task) => guard(() => runCloudOperation(content, task));
+
+  document.getElementById('b_cloud_backup')?.addEventListener('click', busy({
+    title: cloudMsg('cloudBusyBackup', 'Backing up to the cloud…'),
+    step: cloudMsg('cloudBusyStepData', 'Preparing data'),
+    percent: 5
+  }, cloudBackupNow));
+  document.getElementById('b_cloud_restore')?.addEventListener('click', busy({
+    title: cloudMsg('cloudBusyRestore', 'Restoring from the cloud…'),
+    step: cloudMsg('cloudBusyStepDownload', 'Downloading the backup'),
+    percent: 8
+  }, cloudRestoreNow));
+  /* delete confirms first: the dialog must not open behind the overlay */
   document.getElementById('b_cloud_delete')?.addEventListener('click', guard(cloudDeleteNow));
 
   await refreshCloudAccount();
@@ -1196,7 +1439,9 @@ async function refreshCloudStatus() {
   const token = await loadShareToken();
   if (!token) {
     cloudBackupMeta = null;
-    set(cloudMsg('cloudBackupNeedToken', 'Configure a share token first.'));
+    /* no token: leave the status lines empty — the hint would sit under the
+       backup buttons forever, and the restore buttons explain themselves */
+    set('');
     return;
   }
   const res = await getBackupStatus(token);
@@ -1324,6 +1569,49 @@ async function undoRestore() {
 }
 
 /** Return a usable account token, connecting the website if needed. */
+/**
+ * Bring the Account pane into view and focus its token field. Used when
+ * automatic sign-in is unavailable (Firefox for Android): the token is the only
+ * way in, so the user should not have to hunt for the field.
+ */
+function focusAccountTokenField() {
+  const input = document.getElementById('siteShareToken');
+  if (!input) return;
+  const trigger = document.getElementById('share-tab');
+  if (trigger && window.bootstrap?.Tab) bootstrap.Tab.getOrCreateInstance(trigger).show();
+  input.focus();
+  input.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+}
+
+/**
+ * One dialog for every failed automatic sign-in: a canceled window, an
+ * authorization page that never came back to this extension, or a browser
+ * without the identity API. The raw browser message (Chrome's
+ * "Authorization page could not be loaded.") is kept in the console only.
+ * @param {object} error - connectAccount error ({ code, message, extensionId })
+ */
+function reportCloudAuthError(error) {
+  const err = error || {};
+  if (err.code === 'E_AUTH_LOAD') {
+    cloudAlert(cloudFill(
+      cloudMsg('connectAuthLoadFailed',
+        "The website's authorization page did not return to this extension (ID: {id}). The site may only allow the store build — a locally loaded build has a different ID — or a network/proxy blocked the authorization window. You can paste an access token on the Account page instead."),
+      { id: err.extensionId || browser.runtime?.id || '?' }));
+    return;
+  }
+  if (err.code === 'E_AUTH_CANCELED') {
+    cloudAlert(cloudMsg('connectCanceled', 'Authorization was canceled.'));
+    return;
+  }
+  if (err.code === 'E_NO_IDENTITY') {
+    /* no web-auth-flow here (Android): after the dialog, land on the token field */
+    cloudAlert(cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token in the Account tab.'))
+      .then(focusAccountTokenField);
+    return;
+  }
+  cloudAlert(err.message || cloudMsg('connectFailed', 'Could not connect.'));
+}
+
 async function ensureAccountToken() {
   const existing = await loadShareToken();
   if (existing) return { ok: true, token: existing };
@@ -1351,18 +1639,16 @@ async function reconnectAccount() {
 }
 
 async function cloudBackupNow() {
+  cloudBackupProgress.key();
   const auth = await ensureAccountToken();
   if (!auth.ok) {
-    const err = auth.error || {};
-    balert(err.code === 'E_NO_IDENTITY'
-      ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token in the Account tab.')
-      : (err.message || cloudMsg('connectFailed', 'Could not connect.')));
+    reportCloudAuthError(auth.error);
     return;
   }
   let token = auth.token;
   const selected = cloudSelectedOptions();
   if (selected.length === 0) {
-    balert(browser.i18n.getMessage('exportOptionEmptyError'));
+    cloudAlert(browser.i18n.getMessage('exportOptionEmptyError'));
     return;
   }
 
@@ -1372,7 +1658,7 @@ async function cloudBackupNow() {
   if (mode === 'account') {
     const keyRes = await getAccountPassphrase(token);
     if (!keyRes.ok) {
-      balert(keyRes.code === 'E_EMAIL_UNVERIFIED'
+      cloudAlert(keyRes.code === 'E_EMAIL_UNVERIFIED'
         ? cloudMsg('cloudBackupUnverified', 'Verify your email on the website first.')
         : cloudMsg('cloudBackupNotConfigured', 'Account backup is not available on this site.'));
       return;
@@ -1380,18 +1666,19 @@ async function cloudBackupNow() {
     passphrase = keyRes.data.passphrase;
     keyVersion = keyRes.data.keyVersion || 1;
   } else {
-    passphrase = document.getElementById('cloudPassphrase').value;
-    const confirmPass = document.getElementById('cloudPassphraseConfirm').value;
+    passphrase = document.getElementById('cloudPassphrase')?.value || '';
+    const confirmPass = document.getElementById('cloudPassphraseConfirm')?.value || '';
     if (!passphrase) {
-      balert(cloudMsg('cloudBackupNeedPassphrase', 'Enter your backup passphrase.'));
+      cloudAlert(cloudMsg('cloudBackupNeedPassphrase', 'Enter your backup passphrase.'));
       return;
     }
     if (passphrase !== confirmPass) {
-      balert(cloudMsg('cloudBackupPassMismatch', 'The two passphrases do not match.'));
+      cloudAlert(cloudMsg('cloudBackupPassMismatch', 'The two passphrases do not match.'));
       return;
     }
   }
 
+  cloudBackupProgress.encrypt();
   const hint = (document.getElementById('cloudHint')?.value || '').trim();
   const all = await readAllStorage();
   const payload = collectBackupPayload(all, selected);
@@ -1408,29 +1695,39 @@ async function cloudBackupNow() {
       hint
     });
   } catch (err) {
-    balert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+    cloudAlert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
       { message: err.message || err }));
     return;
   }
 
+  const uploadOptions = { onProgress: cloudBackupProgress.upload };
   const baseRevision = Number(cloudBackupMeta?.revision) || 0;
-  let res = await uploadBackup(token, envelope, baseRevision);
+  cloudBackupProgress.upload(0);
+  let res = await uploadBackup(token, envelope, baseRevision, uploadOptions);
   if (!res.ok && (res.code === 'E_TOKEN_INVALID' || res.code === 'E_TOKEN_MISSING')) {
     const re = await reconnectAccount();
     if (re.ok) {
       token = re.token;
-      res = await uploadBackup(token, envelope, baseRevision);
+      res = await uploadBackup(token, envelope, baseRevision, uploadOptions);
     }
   }
   if (!res.ok && res.code === 'E_BACKUP_CONFLICT') {
+    /* the dialog must be readable: take the overlay away, and only add it back
+       for the overwrite upload */
+    endCloudBusy();
     const overwrite = await confirm(cloudFill(
       cloudMsg('cloudBackupConflict', 'The cloud has a newer backup (revision {revision}). Overwrite it?'),
       { revision: res.revision ?? '' }));
     if (!overwrite) return;
-    res = await uploadBackup(token, envelope, Number(res.revision) || 0);
+    startCloudBusy({
+      title: cloudMsg('cloudBusyBackup', 'Backing up to the cloud…'),
+      step: cloudMsg('cloudBusyStepUpload', 'Uploading the backup'),
+      percent: 45
+    });
+    res = await uploadBackup(token, envelope, Number(res.revision) || 0, uploadOptions);
   }
   if (!res.ok && res.code === 'E_SUBSCRIPTION_REQUIRED') {
-    balert(cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.'));
+    cloudAlert(cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.'));
     if (res.upgradeUrl) {
       const opened = window.open(res.upgradeUrl, '_blank', 'noopener');
       if (!opened) balert(res.upgradeUrl);
@@ -1438,42 +1735,50 @@ async function cloudBackupNow() {
     return;
   }
   if (!res.ok) {
-    balert(res.code === 'E_BACKUP_TOO_LARGE'
-      ? cloudMsg('cloudBackupTooLarge', 'Backup is too large for the cloud. Use a local backup instead.')
-      : cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
-        { message: res.message || res.code }));
+    if (res.code === 'E_BACKUP_TOO_LARGE') {
+      /* the site rejected the body (413 / its own size limit): name the size and
+         the categories that usually cause it, instead of showing "HTTP 413" */
+      const size = formatBytes(new TextEncoder().encode(
+        JSON.stringify({ envelope, baseRevision })).length);
+      cloudAlert(cloudMsg('cloudBackupTooLarge', 'Backup is too large for the cloud. Use a local backup instead.')
+        + '\n' + cloudFill(cloudMsg('cloudBackupTooLargeHint',
+          'This upload is about {size}. Deselect the bulky categories (chat records, insight data) and try again, or raise the upload limit on the website.'), { size }));
+      return;
+    }
+    cloudAlert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+      { message: res.message || res.code }));
     return;
   }
 
-  balert(cloudMsg('cloudBackupDone', 'Backup uploaded.') + '\n' + formatBackupReport(describeBackup(payload)));
+  cloudBackupProgress.done();
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  cloudAlert(cloudMsg('cloudBackupDone', 'Backup uploaded.') + '\n' + formatBackupReport(describeBackup(payload)));
   await refreshCloudStatus();
 }
 
 async function cloudRestoreNow() {
   const auth = await ensureAccountToken();
   if (!auth.ok) {
-    const err = auth.error || {};
-    balert(err.code === 'E_NO_IDENTITY'
-      ? cloudMsg('connectUnsupported', 'This browser does not support automatic sign-in. Paste a token in the Account tab.')
-      : (err.message || cloudMsg('connectFailed', 'Could not connect.')));
+    reportCloudAuthError(auth.error);
     return;
   }
   let token = auth.token;
 
-  let dl = await downloadBackup(token);
+  const downloadOptions = { onProgress: cloudRestoreProgress.download };
+  let dl = await downloadBackup(token, downloadOptions);
   if (!dl.ok && (dl.code === 'E_TOKEN_INVALID' || dl.code === 'E_TOKEN_MISSING')) {
     const re = await reconnectAccount();
     if (re.ok) {
       token = re.token;
-      dl = await downloadBackup(token);
+      dl = await downloadBackup(token, downloadOptions);
     }
   }
   if (!dl.ok) {
     if (dl.code === 'E_SUBSCRIPTION_EXPIRED' || dl.code === 'E_SUBSCRIPTION_REQUIRED') {
-      balert(cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.'));
+      cloudAlert(cloudMsg('cloudBackupNeedSubscription', 'Cloud backup requires an active subscription.'));
       return;
     }
-    balert(dl.code === 'E_BACKUP_EMPTY'
+    cloudAlert(dl.code === 'E_BACKUP_EMPTY'
       ? cloudMsg('cloudBackupNoBackup', 'No cloud backup yet.')
       : cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
         { message: dl.message || dl.code }));
@@ -1484,39 +1789,53 @@ async function cloudRestoreNow() {
   let passphrase = '';
   if (envelope?.mode === 'account') {
     // Use the envelope's key version: a rotated master key must not break old backups.
+    cloudRestoreProgress.key();
     const keyRes = await getAccountPassphrase(token, envelope?.key?.version);
     if (!keyRes.ok) {
-      balert(keyRes.code === 'E_EMAIL_UNVERIFIED'
+      cloudAlert(keyRes.code === 'E_EMAIL_UNVERIFIED'
         ? cloudMsg('cloudBackupUnverified', 'Verify your email on the website first.')
         : cloudMsg('cloudBackupNotConfigured', 'Account backup is not available on this site.'));
       return;
     }
     passphrase = keyRes.data.passphrase;
   } else {
-    passphrase = document.getElementById('cloudPassphrase').value;
+    /* passphrase mode has no UI any more; an old envelope still gets a clear
+       message instead of a TypeError on the missing input */
+    passphrase = document.getElementById('cloudPassphrase')?.value || '';
     if (!passphrase) {
-      balert(cloudMsg('cloudBackupNeedPassphrase', 'Enter your backup passphrase.'));
+      cloudAlert(cloudMsg('cloudBackupNeedPassphrase', 'Enter your backup passphrase.'));
       return;
     }
   }
 
+  cloudRestoreProgress.decrypt();
   let payload;
   try {
     payload = await decryptBackup(envelope, passphrase);
   } catch (_) {
-    balert(cloudMsg('cloudBackupDecryptFailed', 'Cannot decrypt: wrong passphrase or corrupted backup.'));
+    cloudAlert(cloudMsg('cloudBackupDecryptFailed', 'Cannot decrypt: wrong passphrase or corrupted backup.'));
     return;
   }
 
   const plan = planRestore(await readAllStorage(), payload);
   if (Object.keys(plan.write).length === 0) {
-    balert(cloudMsg('cloudBackupRestoreEmpty', 'The backup contains no restorable data.'));
+    cloudAlert(cloudMsg('cloudBackupRestoreEmpty', 'The backup contains no restorable data.'));
     return;
   }
+  /* the preview dialog must not open behind the overlay; the local apply is
+     fast, so the run continues with its own short overlay afterwards */
+  endCloudBusy();
   const proceed = await confirm(restorePreviewText(plan, payload));
   if (!proceed) return;
+  startCloudBusy({
+    title: cloudMsg('cloudBusyRestore', 'Restoring from the cloud…'),
+    step: cloudMsg('cloudBusyStepApply', 'Restoring data'),
+    percent: 92
+  });
   await applyRestore(plan);
-  balert(cloudMsg('cloudBackupRestoreDone', 'Restored from cloud backup.') + '\n' + formatBackupReport(describeBackup(payload)));
+  cloudRestoreProgress.done();
+  await new Promise((resolve) => setTimeout(resolve, 250));
+  cloudAlert(cloudMsg('cloudBackupRestoreDone', 'Restored from cloud backup.') + '\n' + formatBackupReport(describeBackup(payload)));
   await initPage();
   await refreshCloudStatus();
 }
@@ -1530,12 +1849,18 @@ async function cloudDeleteNow() {
   if (!(await confirm(cloudMsg('cloudBackupConfirmDelete', 'Delete the cloud backup? This cannot be undone.')))) {
     return;
   }
-  const res = await deleteBackup(token);
-  if (!res.ok) {
-    balert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
-      { message: res.message || res.code }));
-    return;
-  }
-  balert(cloudMsg('cloudBackupDeleted', 'Cloud backup deleted.'));
-  await refreshCloudStatus();
+  await runCloudOperation({
+    title: cloudMsg('cloudBusyDelete', 'Deleting the cloud backup…'),
+    step: cloudMsg('cloudBusyStepDelete', 'Deleting'),
+    indeterminate: true
+  }, async () => {
+    const res = await deleteBackup(token);
+    if (!res.ok) {
+      cloudAlert(cloudFill(cloudMsg('cloudBackupFailed', 'Backup failed: {message}'),
+        { message: res.message || res.code }));
+      return;
+    }
+    cloudAlert(cloudMsg('cloudBackupDeleted', 'Cloud backup deleted.'));
+    await refreshCloudStatus();
+  });
 }

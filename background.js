@@ -35,6 +35,21 @@ function openSidebar(url, tab) {
 }
 
 /**
+ * Toolbar icon click: open the unified hub (洞察 / 对话 / 设置 in one sidebar).
+ * The popup was removed, so the click reaches this handler.
+ * @param {Object} [tab] - The active tab the icon was clicked on
+ */
+function onActionClicked(tab) {
+  openSidebar('/hub/hub.html', tab);
+}
+
+if (isFirefox) {
+  (browser.browserAction || browser.action).onClicked.addListener(onActionClicked);
+} else if (browser.action?.onClicked) {
+  browser.action.onClicked.addListener(onActionClicked);
+}
+
+/**
  * Load the list of insight actions (stored config, fallback to defaults)
  * @returns {Promise<Array>} Array of { id, name, prompt } objects
  */
@@ -81,7 +96,10 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
     const action = actionList.find(a => String(a.id) === String(actionId));
     if (!action) return;
 
-    // Store the pending insight so the sidebar can start processing automatically
+    // Store the pending insight so the sidebar can start processing automatically.
+    // Also remember the insight view: the hub reopens on the view used last, so
+    // without this a right-click would land on the chat (or the settings) while
+    // the card renders out of sight.
     browser.storage.local.set({
       [DB_KEY.pendingInsight]: {
         // Keep the recipe's own model type and API binding so the sidebar runs
@@ -96,10 +114,11 @@ browser.contextMenus.onClicked.addListener((info, tab) => {
         selectionText: info.selectionText || '',
         url: info.pageUrl,
         title: tab?.title || ''
-      }
+      },
+      [DB_KEY.hubLastView]: 'insight'
     });
 
-    openSidebar('/insightify/insightify.html', tab);
+    openSidebar('/hub/hub.html', tab);
   }
 });
 

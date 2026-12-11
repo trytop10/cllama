@@ -2,10 +2,9 @@
     "manifest_version": 3,
     "name": "__MSG_extensionName__",
     "description": "__MSG_cllamaDescription__",  
-    "version": "3.4.0",
+    "version": "4.0.0",
     "action": {
-      "default_popup": "/popup/popup.html",
-      "default_title": "__MSG_browserActionTitle__",      
+      "default_title": "__MSG_browserActionTitle__",
       "default_icon": {
         "48": "logo/48.png",
         "96": "logo/96.png"
@@ -27,7 +26,7 @@
       "service_worker": "background.js",
       "type": "module"
     },
-    "permissions": ["sidePanel", "activeTab", "storage", "unlimitedStorage", "contextMenus", "identity"],
+    "permissions": ["sidePanel", "identity", "storage", "unlimitedStorage", "contextMenus"],
     "host_permissions": ["<all_urls>"],
     "sandbox": {
         "pages": ["viewer/mcp-app.html"]
@@ -35,18 +34,6 @@
     "content_security_policy": {
         "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-modals; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; child-src 'self' https:;"
     },
-    "web_accessible_resources": [
-      {
-        "resources": [
-          "viewer/viewer.html",
-          "/css/android.css",
-          "/css/cllama.css",
-          "/css/github-markdown-dark.css",
-          "/init/insightify/*"
-        ],
-        "matches": ["<all_urls>"]
-      }
-    ],
     "icons": {
       "48": "logo/48.png",
       "96": "logo/96.png"

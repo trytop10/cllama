@@ -64,6 +64,59 @@ export async function sha256Hex(input) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/* ---------------------------------------------------------------- compression
+   Cloud uploads are JSON -> AES -> base64, so the request body is ~1.4x the
+   plaintext. A site behind nginx (default client_max_body_size = 1 MB) rejects
+   anything bigger with HTTP 413 before the app even sees it. Gzip shrinks chat
+   histories / repeated JSON by 5-15x, which is the difference between "backup
+   works" and "413". The envelope format is unchanged: the reader detects gzip
+   by its magic bytes, so older uncompressed backups still decrypt and no
+   server-side schema has to know about compression. */
+const GZIP_MAGIC = [0x1f, 0x8b];
+
+function bytesLookGzip(bytes) {
+  return bytes.length >= 2 && bytes[0] === GZIP_MAGIC[0] && bytes[1] === GZIP_MAGIC[1];
+}
+
+/** True when the platform can (de)compress streams (Chrome 80+, Firefox 113+). */
+export function supportsBackupCompression() {
+  return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+}
+
+/**
+ * Gzip the bytes, but only when that actually helps.
+ * @param {Uint8Array} bytes - Plaintext bytes
+ * @returns {Promise<Uint8Array>} Compressed bytes, or the input unchanged
+ */
+/** Compress only payloads that are likely to hit a server upload limit. */
+const COMPRESS_MIN_BYTES = 256 * 1024;
+
+async function gzipIfSmaller(bytes, force = false) {
+  if (!supportsBackupCompression()) return bytes;
+  if (!force && bytes.length < COMPRESS_MIN_BYTES) return bytes;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+    /* gzip has ~20 bytes of framing: only keep it when it really saves space */
+    return packed.length + 64 < bytes.length ? packed : bytes;
+  } catch (_) {
+    return bytes;
+  }
+}
+
+/**
+ * Inflate a gzip body produced by gzipIfSmaller().
+ * @param {Uint8Array} bytes - Compressed bytes
+ * @returns {Promise<Uint8Array>} Plaintext bytes
+ */
+async function gunzip(bytes) {
+  if (typeof DecompressionStream !== 'function') {
+    throw new Error('this build cannot read compressed backups');
+  }
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 /** AAD binds an envelope to its format version, provider and mode. */
 function aadFor(provider, mode, version = BACKUP_FORMAT_VERSION) {
   return new TextEncoder().encode(`${BACKUP_FORMAT}:${version}:${provider}:${mode}`);
@@ -148,6 +201,15 @@ export async function encryptBackup(payload, passphrase, options = {}) {
 
   const plaintext = typeof payload === 'string' ? payload : JSON.stringify(payload ?? {});
   const plainBytes = new TextEncoder().encode(plaintext);
+  /* options.compress === false keeps the old, uncompressed envelope, true forces
+     the attempt, and the default only compresses payloads big enough to risk a
+     server limit (so ordinary backups stay byte-compatible with older builds
+     and with a server that expects plain JSON inside the ciphertext). */
+  const bodyBytes = options.compress === false
+    ? plainBytes
+    : (options.compress === true || plainBytes.length >= COMPRESS_MIN_BYTES)
+      ? await gzipIfSmaller(plainBytes, options.compress === true)
+      : plainBytes;
   const salt = randomBytes(16);
   const iv = randomBytes(12);
 
@@ -155,7 +217,7 @@ export async function encryptBackup(payload, passphrase, options = {}) {
   const ciphertext = await subtle().encrypt(
     { name: 'AES-GCM', iv, additionalData: aadFor(provider, mode), tagLength: 128 },
     key,
-    plainBytes
+    bodyBytes
   );
 
   const scope = Array.isArray(options.scope)
@@ -184,7 +246,8 @@ export async function encryptBackup(payload, passphrase, options = {}) {
     deviceLabel: String(options.deviceLabel || ''),
     createdAt: options.createdAt || new Date().toISOString(),
     hint: String(options.hint || ''),
-    plainSha256: await sha256Hex(plainBytes),
+    /* hash of the bytes that were encrypted (gzip or plain) */
+    plainSha256: await sha256Hex(bodyBytes),
     ciphertext: bytesToBase64(new Uint8Array(ciphertext))
   };
 }
@@ -221,9 +284,16 @@ export async function decryptBackup(envelope, passphrase) {
     throw new Error('backup decryption failed: wrong passphrase or corrupted envelope');
   }
 
-  const bytes = new Uint8Array(plain);
+  let bytes = new Uint8Array(plain);
   if ((await sha256Hex(bytes)) !== String(envelope.plainSha256 || '').toLowerCase()) {
     throw new Error('backup integrity check failed');
+  }
+  if (bytesLookGzip(bytes)) {
+    try {
+      bytes = await gunzip(bytes);
+    } catch (err) {
+      throw new Error(`backup decompression failed: ${err.message || err}`);
+    }
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }

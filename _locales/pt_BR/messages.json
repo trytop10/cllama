@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} itens"
+    },
     "extensionName": {
         "message": "cllama — Chat com IA e assistente web"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "Análise Profunda"
+    },
+    "modelListError": {
+        "message": "Falha ao obter a lista de modelos"
+    },
+    "navBasicSettings": {
+        "message": "Configurações básicas"
+    },
+    "paneBack": {
+        "message": "Voltar"
+    },
+    "selectAll": {
+        "message": "Selecionar tudo"
     },
     "urlCssSelector": {
         "message": "Âncora de Conteúdo"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Lista de Skills"
     },
     "skillListEmpty": {
         "message": "Nenhum Skill configurado. Clique em Adicionar Skill."
@@ -64,16 +79,16 @@
         "message": "Prompt"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "Ferramentas (separadas por vírgula)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "Uma linha por ferramenta: escolha a ferramenta (a descrição aparece sozinha), preencha argumentos padrão em JSON se quiser e salve. Ferramentas de servidores MCP começam com mcp_."
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skills são capacidades reutilizáveis. Escolha um no chat com «/» (ou deixe a seleção automática decidir). Um Skill adiciona as próprias instruções e pode usar as ferramentas que você vincula abaixo. Ferramentas MCP só rodam quando um Skill permite."
     },
     "skillPickerEmpty": {
         "message": "Nenhuma habilidade disponível. Adicione em Configurações."
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "Chat Inteligente"
+    },
+    "chatSessions": {
+        "message": "Sessões de chat"
     },
     "scenario": {
         "message": "Cenário"
@@ -248,6 +266,14 @@
     },
     "confirmDeleteChat": {
         "message": "Excluir esta conversa? Não é possível desfazer."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "Excluir TODAS as conversas deste cenário? Isso não pode ser desfeito.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "Excluir esta conversa? Isso não pode ser desfeito.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "apiSettingsCreativityLabel": {
         "message": "Criatividade (0-2)"
@@ -428,7 +454,7 @@
         "message": "Adicionar servidor"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Servidores MCP (Model Context Protocol) via Streamable HTTP. As ferramentas deles são registradas como mcp_*, mas o modelo só pode chamar uma se um Skill permitir: edite um Skill e adicione as ferramentas mcp_* de que ele precisa (o modo automático também só usa as permitidas). Servidores que só falam stdio precisam de um gateway como o supergateway."
     },
     "mcpServersEmpty": {
         "message": "Nenhum servidor MCP configurado."
@@ -566,121 +592,121 @@
         "message": "Mostra no chat uma lista de opções clicáveis para o usuário escolher com um clique em vez de digitar; nada é selecionado antes de confirmar."
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "falhou"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "não confirmado, ignorado"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "Executar «{tool}»?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "Pedido pelo Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "Executar uma vez"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "Permitir sempre neste chat"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "Recusar"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "Esta ferramenta grava seus dados."
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "Esta ferramenta chama um serviço externo."
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "Modelo (opcional)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "Rodar este Skill numa fonte de dados específica em vez do modelo atual."
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "Usar o modelo atual"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "Histórico de execução"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "Nenhuma execução registrada ainda."
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "Limpar histórico"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Sem Skill"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "Nenhuma ferramenta foi chamada."
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "Importar (sobrescrever)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "Não foi possível importar"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "Este cartão não vale mais: os rascunhos já foram tratados ou substituídos."
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "O modelo não devolveu texto."
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "Este endpoint devolveu uma resposta vazia. Tente de novo ou troque de modelo."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "Ele respondeu com uma chamada de ferramenta ({tools}) que não pôde ser executada. Tente de novo ou troque de modelo."
     },
     "skillRunManual": {
         "message": "Manual"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "Página"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "cartão desatualizado"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "{count} rascunho(s) lido(s) da resposta"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "Tudo"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "Ferramentas do modelo"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "Minhas ações"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "Eventos de página"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "Bem-sucedido"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "Falhou"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "Todos os Skills"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "Buscar ferramenta, Skill ou erro…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "Redefinir"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "Nenhum registro corresponde ao filtro."
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "Armazenamento local usado: {size}"
     },
     "exportChat": {
         "message": "Exportar conversa"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "Modelo de geração de vídeo"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "Endpoint da API de imagem"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "É separado do endpoint do chat. O OpenRouter usa https://openrouter.ai/api/v1/images."
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "Padrões de imagem"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "Tamanho"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "Proporção"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "Qualidade"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "Imagens por requisição"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "Seed (opcional)"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "Formato"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "Fundo"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "Automático"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "Geração de vídeo existe como tipo de modelo, mas ainda não está implementada. O envio é bloqueado."
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "Gerando a imagem…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "A geração da imagem falhou."
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "O provedor não devolveu nenhuma imagem."
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "O provedor devolveu menos imagens do que o pedido."
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "Geração de imagem cancelada."
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "{count} imagem(ns)"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "Abrir a imagem"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "Imagem gerada"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "Descreva a imagem que você quer gerar…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "Modelos de imagem só aceitam anexos de imagem (usados como referência)."
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "Com este tipo de modelo não há Skills nem reflexão."
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "A geração de vídeo ainda não está implementada."
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "A geração de vídeo ainda não está disponível."
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "A chave de API foi recusada. Confira as configurações do provedor."
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "O provedor relata um problema de cobrança ou cota."
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "Limite de requisições atingido. Tente mais tarde."
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "O prompt foi recusado pela política de conteúdo."
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "Este modelo não aceita uma das opções de imagem pedidas."
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "Ainda não há protocolo de imagem implementado para este provedor."
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "A geração da imagem expirou."
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "Erro de rede ao gerar a imagem."
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "O provedor falhou ao gerar a imagem. Tente de novo."
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "A imagem gerada passa do limite de tamanho."
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "A análise profunda precisa de um modelo de texto. Escolha um nas configurações de API."
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "Usar esta imagem como entrada do próximo turno"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "Este Skill declara ferramentas; a geração de imagens não roda ferramentas, então só o prompt dele foi usado."
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "Este Skill pede a página atual, mas não foi possível ler conteúdo da aba ativa."
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "Ler a página atual"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "Buscar o conteúdo da aba ativa e incluir no prompt (chat de texto e geração de imagens)."
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "O modelo ficou chamando ferramentas ({tools}) por {count} rodadas sem dar resposta final. Tente de novo, reduza as ferramentas ativas ou troque de modelo."
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "As chamadas de ferramenta ({tools}) falharam e depois o modelo não respondeu nada. Confira a configuração das ferramentas ou tente outro modelo."
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "As ferramentas ({tools}) rodaram, mas o modelo não deu resposta final. Tente de novo ou troque de modelo."
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "Copiar tudo"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "Chamadas de ferramentas"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "Máximo de rodadas de ferramentas por resposta"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "rodadas"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "Se o modelo continuar chamando ferramentas além destas rodadas sem resposta final, o turno termina com um aviso. Padrão 6, faixa 1–20; valores altos custam mais requisições e dinheiro quando um modelo entra em laço. As mudanças valem a partir da próxima mensagem."
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "Importar conteúdo do site"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "Origem"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "Já existe um item com este nome"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "Sobrescrever o item existente"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "Nome"
     },
     "shareImportPrompt": {
         "message": "Prompt"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "Exemplo de abertura"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "Cancelar"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "Importar"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "A importação falhou"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "Importar conteúdo"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "Importado"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "Importação cancelada"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "Abrir o gerenciamento"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "Nenhuma importação pendente"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "Tipo"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "Descrição"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "Importado"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "Compartilhar no site"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "Importar Skill do site"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "Importar MCP do site"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "Compartilhar no site"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "Compartilhar no site"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Publicar Skills, cenários, receitas e servidores MCP direto na biblioteca de conteúdo."
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "Token de acesso"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "Nenhum token de compartilhamento configurado."
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "Configurado:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "Testar conexão"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "Limpar token"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "Gere um token na página de conta do site, cole aqui e salve."
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "Abrir a conta do site"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "Cole primeiro um token de compartilhamento."
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "O token é válido."
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "O token é inválido ou foi revogado."
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "Não foi possível alcançar o site."
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "Remover o token de compartilhamento salvo?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "Token de compartilhamento necessário"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "Gere um token na página de conta do site e cole nas configurações do cllama."
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "Abrir configurações"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "Abrir a conta do site"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "O token de compartilhamento é inválido"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "O token pode ter sido revogado no site. Gere outro e atualize as configurações do cllama."
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "Compartilhado com sucesso"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "Publicado na biblioteca de conteúdo."
     },
     "shareItemTitle": {
         "message": "Item"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "Ver detalhes"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "O conteúdo não pode ser compartilhado"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "Corrija os campos abaixo e compartilhe de novo."
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "O conteúdo já existe"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "Já existe um item com o mesmo slug."
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "Falha ao compartilhar"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "Não foi possível alcançar o site. Confira a conexão e tente de novo."
     },
     "nameLimitError": {
         "message": "O nome é longo demais: no máximo 10 caracteres chineses/japoneses ou 50 letras."
     },
     "retry": {
-        "message": "Retry"
+        "message": "Tentar de novo"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "Site"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "Backup na nuvem"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "Backup da conta"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "Sincronização de dados entre dispositivos (manual)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "Gere um token de compartilhamento na página de conta do site e cole na aba «Compartilhar no site»."
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "Criptografia"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "Frase secreta (ponta a ponta; o site não consegue descriptografar)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "Seguir minha conta (sem frase secreta; o site pode ajudar a recuperar)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "Usa uma chave de alta entropia derivada pelo servidor. Quem tiver seu token de compartilhamento consegue descriptografar."
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "Frase secreta do backup"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "Confirmar a frase secreta"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "Dica da frase secreta (opcional, salva em texto puro)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "O que incluir no backup"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "A frase secreta nunca é enviada. Se você esquecê-la, um backup com frase secreta não pode ser recuperado. Guarde também um backup local."
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "Fazer backup agora"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "Restaurar da nuvem"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "Excluir o backup da nuvem"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "Configure um token de compartilhamento primeiro (aba «Compartilhar no site»)."
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "Digite a frase secreta do backup."
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "As duas frases secretas não coincidem."
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "Backup enviado."
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "Restaurado do backup na nuvem."
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "Backup da nuvem excluído."
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "A nuvem tem um backup mais novo (revisão {revision}). Sobrescrever?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "O backup falhou: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "Excluir o backup da nuvem? Isso não pode ser desfeito."
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "Não foi possível descriptografar: frase secreta errada ou backup corrompido."
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "Ainda não há backup na nuvem."
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "Este backup contém {keys} itens ({sessions} conversas). Restaurar sobrescreve os dados locais. Continuar?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "Chave da conta pronta (versão {version})."
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "Não há backup por conta neste site."
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "Verifique seu e-mail no site para usar o backup por conta."
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "O backup não tem dados restauráveis."
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "O backup é grande demais para a nuvem. Use um backup local."
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "Notas aprendidas"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "Backup local"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "Restauração"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "Conectar conta"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "Desfazer a última restauração"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "Voltar ao instantâneo de antes da última restauração? As mudanças atuais serão sobrescritas."
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "Instantâneo de antes da última restauração restaurado."
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "Nenhum instantâneo de restauração encontrado."
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "Exportar para arquivo"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "Restaurar de arquivo"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "Conta"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "Fazer backup local"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "Fazer backup na nuvem"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "Ver informações da conta"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "Restaurar substitui os dados locais das categorias incluídas no backup; as que não estão ficam como estão. Antes disso um instantâneo é salvo automaticamente."
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "Cada restauração salva um instantâneo antes, então dá para desfazer."
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "Escolha primeiro um arquivo .json (só .json é aceito)."
     },
     "artifactServiceHint": {
         "message": "Usa esta API configurada por padrão ao executar o item. A vinculação fica apenas no armazenamento local e não é incluída na exportação ou importação."
@@ -1589,7 +1615,7 @@
         "message": "O backup na nuvem requer uma assinatura ativa."
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "Modo de discussão"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "O modo é fixado quando o cenário é criado. Crie uma cópia para usar outro modo."
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "Modelo juiz padrão"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "Nenhum modelo de decisão configurado"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "Configure um «Default judge model» antes de usar cenários de mesa-redonda."
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "O juiz padrão precisa ser um modelo de decisão."
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "Cenários de mesa-redonda exigem um «Default judge model»."
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "Personagens"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "Cada personagem tem seu prompt e um modelo opcional. O prompt do cenário é compartilhado por todos."
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "Adicionar personagem"
+    },
+    "rename": {
+        "message": "Renomear",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "Remover"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "Nome"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "Prompt do personagem"
     },
     "characterModelLabel": {
-        "message": "Model"
+        "message": "Modelo"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "Herdar o modelo do cenário"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "Duplicar"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "Duplicar como {mode}"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "Esta cópia herda o conteúdo do cenário principal. Edite o principal para mudar prompts ou personagens."
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "Cópia"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "Principal"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "Falta o modelo juiz"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "Abrir configurações"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "Adicione pelo menos um personagem antes de escolher um modo com vários personagens."
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "Um cenário com personagens precisa usar um modelo de texto ou de decisão."
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "Esta cópia herda de um cenário principal que não existe mais."
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "O chat com vários personagens ainda não está ativo; a configuração fica salva."
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "Excluir este cenário principal e as cópias dele?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "Este modo já existe na família de cenários."
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "Personagem desconhecido: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "Mencionar um personagem"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "Este cenário não tem personagens."
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "Nenhum personagem corresponde."
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "Crie um cenário novo para usar personagens; o modo é fixado na criação."
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "Histórico de compressões"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "Compartilhado"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "Ainda não há nada comprimido."
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "Não foi possível gerar o resumo."
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "Comprimindo o contexto…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "Ver resumos de compressão"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "Personagem"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "Limpar tudo"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "Excluir todos os resumos de compressão?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "O contexto está longo (cerca de {tokens} tokens). Comprimir antes de enviar?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "Comprimir o contexto"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "Comprimir e enviar"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "Enviar sem comprimir"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "Participantes por rodada"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "Quantos personagens podem responder por rodada de mesa-redonda (1–8). O juiz pode parar antes; menções com @ contam para este limite."
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "Mostrar o modelo junto ao nome do personagem"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "Desligado: só o nome do personagem. Ligado: «Nome · modelo» nas respostas dele."
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "O juiz não conseguiu decidir ({error}); aguardando sua entrada."
+    },
+    "edit": {
+        "message": "Editar"
+    },
+    "scenarioListEmpty": {
+        "message": "Nenhum cenário de chat ainda. Adicione um ou importe da biblioteca de conteúdo."
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} personagens"
+    },
+    "insightEmpty": {
+        "message": "Nenhuma análise ainda. Escolha uma receita para analisar a página atual."
+    },
+    "insightOpenPage": {
+        "message": "Abrir página de origem"
+    },
+    "recipeListEmpty": {
+        "message": "Nenhuma receita de análise ainda. Adicione uma — ela vira botão da barra lateral e ação do menu de contexto."
+    },
+    "anchorListEmpty": {
+        "message": "Nenhuma âncora de conteúdo ainda. Adicione um prefixo de URL e um seletor CSS."
+    },
+    "navGroupAiService": {
+        "message": "Serviços de IA"
+    },
+    "navGroupChat": {
+        "message": "Chat"
+    },
+    "navGroupInsight": {
+        "message": "Análise"
+    },
+    "navGroupData": {
+        "message": "Dados"
+    },
+    "navGroupApp": {
+        "message": "Aplicativo"
+    },
+    "navGenerationParams": {
+        "message": "Parâmetros de geração"
+    },
+    "navScenarios": {
+        "message": "Cenários"
+    },
+    "navRuns": {
+        "message": "Histórico de execução"
+    },
+    "insightParamsTitle": {
+        "message": "Parâmetros de análise"
+    },
+    "aboutVersion": {
+        "message": "Versão"
+    },
+    "aboutLinks": {
+        "message": "Links"
+    },
+    "cloudBusyBackup": {
+        "message": "Enviando backup para a nuvem…"
+    },
+    "cloudBusyRestore": {
+        "message": "Restaurando da nuvem…"
+    },
+    "cloudBusyDelete": {
+        "message": "Excluindo o backup da nuvem…"
+    },
+    "cloudBusyStepData": {
+        "message": "Preparando os dados"
+    },
+    "cloudBusyStepKey": {
+        "message": "Obtendo a chave de criptografia"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "Criptografando o backup"
+    },
+    "cloudBusyStepUpload": {
+        "message": "Enviando o backup"
+    },
+    "cloudBusyStepDownload": {
+        "message": "Baixando o backup"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "Descriptografando o backup"
+    },
+    "cloudBusyStepApply": {
+        "message": "Restaurando os dados"
+    },
+    "cloudBusyStepDone": {
+        "message": "Concluído"
+    },
+    "cloudBusyStepDelete": {
+        "message": "Excluindo"
+    },
+    "cloudBusyHint": {
+        "message": "Mantenha esta janela aberta até terminar."
+    },
+    "connectCanceled": {
+        "message": "A autorização foi cancelada."
+    },
+    "connectAuthLoadFailed": {
+        "message": "A página de autorização do site não retornou a esta extensão (ID: {id}). O site pode permitir apenas a versão da loja (uma versão carregada localmente tem outro ID), ou a rede/proxy bloqueou a janela de autorização. Você também pode colar um token de acesso na página Conta."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "Este envio tem cerca de {size}. Desmarque as categorias volumosas (histórico de chat, dados de análise) e tente de novo, ou aumente o limite de upload do site."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "O login automático não está disponível neste navegador (o Firefox para Android não tem a API identity). Cole abaixo um token de acesso criado na página Conta do site; o backup e a restauração na nuvem continuam funcionando."
+    },
+    "navGroupOther": {
+        "message": "Outros"
+    },
+    "railSideLabel": {
+        "message": "Posição da barra de navegação"
+    },
+    "railSideLeft": {
+        "message": "Esquerda"
+    },
+    "railSideRight": {
+        "message": "Direita"
+    },
+    "railShowLabels": {
+        "message": "Mostrar os nomes sob os ícones"
+    },
+    "railSideHint": {
+        "message": "Aplica-se à barra de navegação da interface unificada em janelas largas."
+    },
+    "help": {
+        "message": "Ajuda"
+    },
+    "connectDone": {
+        "message": "Conectado."
+    },
+    "connectFailed": {
+        "message": "Não foi possível conectar."
+    },
+    "connectUnsupported": {
+        "message": "Este navegador não oferece login automático. Cole um token em vez disso."
+    },
+    "reportActions": {
+        "message": "Ações"
+    },
+    "reportBase": {
+        "message": "Configuração básica"
+    },
+    "reportBookmarks": {
+        "message": "Favoritos"
+    },
+    "reportChat": {
+        "message": "Histórico de conversas"
+    },
+    "reportInsights": {
+        "message": "Análises"
+    },
+    "reportLearn": {
+        "message": "Notas aprendidas"
+    },
+    "reportMcp": {
+        "message": "Servidores MCP"
+    },
+    "reportProviders": {
+        "message": "Provedores de API"
+    },
+    "reportScenarios": {
+        "message": "Cenários"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "Âncoras de conteúdo"
+    },
+    "restorePreviewTitle": {
+        "message": "Prévia da restauração"
+    },
+    "restoreReplaceHint": {
+        "message": "As categorias acima substituem os dados locais; as demais não são alteradas."
+    },
+    "restoreSnapshotHint": {
+        "message": "Um instantâneo local é salvo automaticamente antes de restaurar."
+    },
+    "helpUnavailable": {
+        "message": "Não foi possível carregar o conteúdo da ajuda."
+    },
+    "themeSwitchToDark": {
+        "message": "Mudar para o tema escuro"
+    },
+    "themeSwitchToLight": {
+        "message": "Mudar para o tema claro"
     }
 }

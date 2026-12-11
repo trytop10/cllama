@@ -1,0 +1,1114 @@
+/* cllama hub — the unified interface shell (深度洞察 / 智能对话 / 设置 in one window).
+   Loaded AFTER the embedded pages' stylesheets, so the rules below also resolve the
+   collisions between them (chat.css and options.css both style body; options.css
+   centres a fixed-size card). The design language follows the prototype in
+   doc/unified-shell: the logo's navy and cyan, system fonts. */
+:root {
+  color-scheme: light dark;
+  --rail-bg: #0d2231;
+  --rail-ink: #f0f5f8;
+  --rail-muted: #9fb2c0;
+  --rail-active: #70c0e0;
+  --rail-active-bg: rgba(112, 192, 224, .17);
+  --rail-hover: rgba(240, 245, 248, .11);
+  --rail-border: rgba(240, 245, 248, .12);
+  --bg: #ffffff;
+  --side-bg: #f3f6f8;
+  --line-c: rgba(13, 34, 49, .12);
+  --hover: rgba(13, 34, 49, .06);
+  --sel: rgba(15, 127, 163, .12);
+  --accent: #0f7fa3;
+  --accent-rgb: 15, 127, 163;
+  --accent-strong: #0c6887;
+  --accent-ink: #ffffff;
+  --danger: #d64550;
+  --danger-rgb: 214, 69, 80;
+  --danger-strong: #b83a44;
+  --danger-ink: #ffffff;
+  --hub-ink: #0d2231;
+  --hub-ink-rgb: 13, 34, 49;
+  --hub-muted: #5f6e79;
+  /* body text inside github-markdown blocks (see the override further down) */
+  --md-ink: #1f2328;
+  /* scrollbar thumb; the track stays transparent so the bar melts into the
+     surface it scrolls (chat.css paints a #f1f1f1 track globally) */
+  --scroll-thumb: rgba(13, 34, 49, .22);
+  --scroll-thumb-hover: rgba(13, 34, 49, .36);
+  --shadow: 0 14px 36px rgba(13, 34, 49, .16), 0 2px 6px rgba(13, 34, 49, .08);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+/* The ThemeManager (window.themeManager, created by cllama.js) sets data-bs-theme on
+   <html>; the shell follows the same switch as the embedded pages. */
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --rail-bg: #081925;
+  --bg: #13293a;
+  --side-bg: #112a3b;
+  --line-c: rgba(232, 238, 242, .14);
+  --hover: rgba(232, 238, 242, .08);
+  --sel: rgba(112, 192, 224, .18);
+  --accent: #70c0e0;
+  --accent-rgb: 112, 192, 224;
+  --accent-strong: #97d1ea;
+  --accent-ink: #08222f;
+  --danger: #ff8b8f;
+  --danger-rgb: 255, 139, 143;
+  --danger-strong: #ff6f74;
+  --danger-ink: #2a0d0f;
+  /* softer than pure white: #f0f6fc on these navy surfaces read as glare.
+     The accent is dimmed one step for the same reason — bright cyan is fine as
+     a button fill, less so as small text (insight recipe chips, the active
+     session name). */
+  --hub-ink: #d2dde5;
+  --hub-ink-rgb: 210, 221, 229;
+  --hub-muted: #9aa4ab;
+  --accent: #69b5d3;
+  --accent-rgb: 105, 181, 211;
+  --accent-strong: #8ec8dd;
+  --md-ink: #ccd8e0;
+  --scroll-thumb: rgba(232, 238, 242, .15);
+  --scroll-thumb-hover: rgba(232, 238, 242, .26);
+  --shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+}
+/* before the ThemeManager has read its storage: the OS preference */
+@media (prefers-color-scheme: dark) {
+  html:not([data-bs-theme]) {
+    color-scheme: dark;
+    --rail-bg: #081925;
+    --bg: #13293a;
+    --side-bg: #112a3b;
+    --line-c: rgba(232, 238, 242, .14);
+    --hover: rgba(232, 238, 242, .08);
+    --sel: rgba(112, 192, 224, .18);
+    --accent: #70c0e0;
+    --accent-rgb: 112, 192, 224;
+    --accent-strong: #97d1ea;
+    --accent-ink: #08222f;
+    --danger: #ff8b8f;
+    --danger-rgb: 255, 139, 143;
+    --danger-strong: #ff6f74;
+    --danger-ink: #2a0d0f;
+    --hub-ink: #d2dde5;
+    --hub-ink-rgb: 210, 221, 229;
+    --hub-muted: #9aa4ab;
+    --accent: #69b5d3;
+    --accent-rgb: 105, 181, 211;
+    --accent-strong: #8ec8dd;
+    --md-ink: #ccd8e0;
+    --scroll-thumb: rgba(232, 238, 242, .15);
+    --scroll-thumb-hover: rgba(232, 238, 242, .26);
+    --shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+}
+
+/* chat.css makes body a flex column and options.css pads and centres it; the shell
+   owns the body from here on. */
+html, body { height: 100%; margin: 0; }
+body {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: grid;
+  /* the list column is an overlay drawer at every width, so the shell is
+     rail + main; the drawer covers both when opened. `--rail-w` is the only
+     thing the two rail preferences touch (see the rules below). The rail sits
+     on the right by default; the setting can move it to the left. */
+  --rail-w: 60px;
+  grid-template-columns: minmax(0, 1fr) var(--rail-w);
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------- rail */
+.rail {
+  /* explicit row: with only auto-placed rows the swapped-column layout would
+     push the main column into a second row */
+  grid-column: 2; grid-row: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 0 14px;
+  background: var(--rail-bg);
+}
+.rail__logo { width: 30px; height: 30px; margin: 4px 0 12px; border-radius: 50%; }
+.rail__item {
+  display: flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; padding: 0; border: 0; border-radius: 11px;
+  background: none; color: var(--rail-muted);
+  font: inherit; font-weight: 500; line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
+}
+.rail__item svg {
+  width: 21px; height: 21px;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+.rail__item:hover { color: var(--rail-ink); background: var(--rail-hover); }
+.rail__item:active { background: rgba(240, 245, 248, .17); }
+.rail__item:focus-visible { outline: 2px solid var(--rail-active); outline-offset: -2px; }
+.rail__item[aria-current="page"] { color: var(--rail-active); background: var(--rail-active-bg); }
+/* The label under each icon. Hidden by default (still read by screen readers)
+   and shown only when the user asks for it in Settings → Other. */
+.rail__label {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; border: 0;
+}
+
+/* --- rail preferences (Settings → Other) -----------------------------
+   Left-hand rail: the grid columns swap, so the main column keeps the space
+   the rail does not use. Labels: the rail and its buttons grow just enough for
+   the names. Both are plain body attributes written by hub.js, which keeps the
+   layout independent from when storage answers. */
+body[data-rail-side="left"] .app { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+body[data-rail-side="left"] .rail { grid-column: 1; }
+body[data-rail-side="left"] .main-col { grid-column: 2; }
+
+body[data-rail-labels="1"] .app { --rail-w: 96px; }
+body[data-rail-labels="1"] .rail__item {
+  flex-direction: column; gap: 2px;
+  width: 88px; height: 56px; font-size: 11.5px;
+}
+body[data-rail-labels="1"] .rail__item svg { width: 20px; height: 20px; }
+body[data-rail-labels="1"] .rail__subs { align-items: stretch; }
+body[data-rail-labels="1"] .rail__sub {
+  flex-direction: row; justify-content: flex-start; gap: 6px;
+  width: 88px; height: 28px; padding: 0 8px; font-size: 10.5px;
+}
+body[data-rail-labels="1"] .rail__sub svg { width: 15px; height: 15px; }
+body[data-rail-labels="1"] .rail__sub .rail__label {
+  position: static; width: auto; height: auto; margin: 0;
+  overflow: hidden; clip: auto; clip-path: none;
+  max-width: 100%; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* --- the current view's pages, under the three view buttons ----------------
+   Exactly one group is on screen at a time (hub.js flips [hidden]); the top
+   border is the divider between "views" and "pages of this view". The group is
+   last in the rail, so the three view icons never move when the set changes.
+   Narrow sidebars hide the groups and keep the drawer (see the 639px block). */
+.rail__subs {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 100%; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--rail-border);
+}
+.rail__subs[hidden] { display: none !important; }
+.rail__sub {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 9px;
+  background: none; color: var(--rail-muted);
+  font: inherit; font-weight: 500; line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
+}
+.rail__sub svg {
+  width: 17px; height: 17px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.rail__sub:hover { color: var(--rail-ink); background: var(--rail-hover); }
+.rail__sub:active { background: rgba(240, 245, 248, .17); }
+.rail__sub:focus-visible { outline: 2px solid var(--rail-active); outline-offset: -2px; }
+.rail__sub[aria-current="page"] { color: var(--rail-active); background: rgba(112, 192, 224, .12); }
+/* the session-history shortcut opens the list drawer: light it while the drawer
+   is showing, so "the list is open" reads at a glance */
+html.ax-side-open .rail__sub--sessions { color: var(--rail-active); background: rgba(112, 192, 224, .12); }
+/* when one of the pages is selected, the view button above keeps the accent but
+   drops its filled block — two solid tiles stacked read as one target */
+body.rail-sub-active .rail__item[data-view="settings"][aria-current="page"] { background: none; }
+
+/* ---------------------------------------------------------------- main column */
+.main-col {
+  grid-column: 1; grid-row: 1;
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+}
+/* the shell bar: view title on the left, the theme switcher on the right —
+   the same row in every view, wide and narrow */
+.hub-bar {
+  display: flex; align-items: center; gap: 6px; flex: none;
+  height: 46px; padding: 0 8px;
+  border-bottom: 1px solid var(--line-c);
+  background: var(--bg);
+}
+.hub-bar__title {
+  font-size: 15px; font-weight: 600; color: var(--hub-ink);
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hub-bar__title[hidden] { display: none !important; }
+/* the chat view's title doubles as the scenario switcher */
+.hub-bar__scenario { min-width: 0; max-width: 46vw; }
+.hub-bar__scenario[hidden] { display: none !important; }
+.hub-scenario-btn {
+  max-width: 100%; height: 2.2rem; padding: 0 .45rem 0 .6rem;
+  border-radius: 8px; background: none; border: 0;
+  color: var(--hub-ink); font-size: 15px; font-weight: 600; line-height: 1;
+  display: inline-flex; align-items: center; gap: .3rem;
+}
+.hub-scenario-btn:hover,
+.hub-scenario-btn:focus-visible { color: var(--hub-ink); background: var(--hover); }
+.hub-scenario-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hub-scenario-caret { width: .85em; height: .85em; flex: none; color: var(--hub-muted); margin: 0; }
+.hub-bar__scenario .dropdown-menu { max-width: min(72vw, 22rem); min-width: 12rem; }
+.hub-bar__scenario .dropdown-item {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* the hamburger opens the list drawer — at every width, never automatically.
+   Help + theme travel together on the right; the help icon sits just left of
+   the theme switch (see hub.html) and opens help/help.html in a new tab. */
+.hub-bar__tools { margin-left: auto; display: flex; align-items: center; gap: 2px; flex: none; }
+.hub-bar__help { width: 2.2rem; height: 2.2rem; border-radius: 8px; color: var(--hub-muted); }
+.hub-bar__help:hover,
+.hub-bar__help:focus-visible { color: var(--hub-ink); }
+.hub-bar__help svg { width: 1.1em; height: 1.1em; }
+.hub-bar__theme {
+  width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; color: var(--hub-muted); cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
+}
+.hub-bar__theme:hover,
+.hub-bar__theme:focus-visible { color: var(--hub-ink); background: var(--hover); }
+.hub-bar__theme:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* the sun/moon symbols are filled paths, not the shell's stroked icons */
+.hub-bar__theme svg { width: 1.1em; height: 1.1em; fill: currentColor; }
+.main { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.view { position: absolute; inset: 0; }
+.view[hidden] { display: none !important; }
+
+/* the embedded pages' roots: chat.css expected body to be its flex column */
+.view--chat:not([hidden]) { display: flex; flex-direction: column; }
+.view--chat .chat-root { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* a chat page is open: the composer steps aside (its display:flex would beat
+   the [hidden] attribute) */
+.view--chat .chat-root[hidden] { display: none !important; }
+.view--chat .chat-root .container-fluid { padding-right: 1px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.view--chat #scenarioRuntimeNotice { flex: none; }
+
+/* the chat toolbar keeps its ids and behaviour; only the boxes go, so the row reads
+   as one quiet strip. The thin dividers sit between the clusters. */
+.view--chat .function-icons { align-items: center; }
+.view--chat .function-icons .btn {
+  border: 0; background: none; box-shadow: none; color: var(--hub-muted);
+}
+.view--chat .function-icons .btn:hover,
+.view--chat .function-icons .btn:focus-visible {
+  background: var(--hover); color: var(--hub-ink); border: 0;
+}
+.view--chat .function-icons .btn:active { background: var(--hover); color: var(--hub-ink); }
+.view--chat .function-icons .icon-cluster { display: inline-flex; align-items: center; }
+.view--chat .function-icons .icon-cluster + .icon-cluster::before {
+  content: ""; flex: none; width: 1px; height: 16px; margin: 0 4px;
+  background: var(--line-c);
+}
+
+.view--chat .bi, .view--insight .bi { width: 1em; height: 1em; margin: 0; vertical-align: -.125em; }
+
+.view--insight:not([hidden]) { display: flex; flex-direction: column; }
+/* the wallpaper is per card (insightify.css), not on the scrolling column */
+.view--insight .insight-root {
+  flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 12px;
+}
+
+.view--settings .settings-root { height: 100%; display: flex; overflow: hidden; }
+/* options.css centres a 620x680 card on the page; here it fills the view instead.
+   Only the shell's own card — the management pages generate `.config-card.card`
+   entries inside, which must keep their card look. */
+.view--settings .settings-root > .card {
+  flex: 1; width: auto; max-width: none; height: auto; min-height: 0; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+}
+.view--settings .settings-root > .card > .card-body { flex: 1; min-height: 0; overflow-y: auto; }
+/* the side navigation replaces the tab strip (hub.js drives the same tabs) */
+.view--settings .nav-tabs { display: none; }
+.spane-hub { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.spane-hub[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- list drawer
+   The list column is a drawer at every width: hidden until the hamburger in
+   the shell bar opens it, closed by the scrim, the × or Escape. */
+.side {
+  display: flex; flex-direction: column;
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px;
+  background: var(--side-bg);
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
+  width: min(86vw, 320px);
+  box-shadow: var(--shadow);
+  transform: translateX(-100%); visibility: hidden;
+  transition: transform 200ms var(--ease), visibility 0s linear 200ms;
+}
+html.ax-side-open .side { transform: none; visibility: visible; transition: transform 200ms var(--ease); }
+.sidepane { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding-top: 4px; }
+.sidepane[hidden] { display: none !important; }
+/* each pane opens with its label and the drawer's × on one visually centered
+   row: the label and the glyph share a centerline, the × is the shell's 32px
+   small size so the row stays compact */
+.side__headrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 2rem; margin-bottom: 4px;
+}
+.side__headrow .set-nav__head { margin-bottom: 0; }
+.side__headrow .hub-icon-btn { width: 2rem; height: 2rem; }
+
+.side-head { margin: 2px 0 0; font-size: 1rem; line-height: 1.4; }
+.btn-group.side-wrap { display: flex; flex-wrap: wrap; gap: 6px 0; }
+.sidepane #chat_records_container { margin-top: 2px; flex-wrap: wrap; }
+
+.set-nav { display: flex; flex-direction: column; gap: 2px; }
+/* labelled groups (AI 服务 / 对话 / 洞察 / 数据 / 应用); no rules between them,
+   the heading alone separates the groups */
+.set-nav--pane { margin-top: 16px; }
+.set-nav__head { margin: 0 0 4px; padding: 0 10px; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--hub-muted); }
+.set-nav__icon {
+  width: 18px; height: 18px; flex: none; margin-right: 10px;
+  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  opacity: .8;
+}
+.set-nav__item[aria-current="page"] .set-nav__icon { opacity: 1; }
+.set-nav__item {
+  display: flex; align-items: center; min-height: 38px; padding: 6px 10px;
+  border: 0; border-radius: 8px; background: none; color: inherit;
+  font: inherit; font-size: 14px; line-height: 1.4; text-align: left; text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+.set-nav__item:hover { background: var(--hover); }
+.set-nav__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.set-nav__item[aria-current="page"] { background: var(--sel); color: var(--accent); font-weight: 600; }
+
+.hub-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px;
+  background: none; color: inherit; cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+.hub-icon-btn:hover { background: var(--hover); }
+.hub-icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hub-icon-btn svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.scrim {
+  display: block; position: fixed; inset: 0; z-index: 45; margin: 0; padding: 0; border: 0;
+  background: rgba(13, 34, 49, .46);
+  opacity: 0; pointer-events: none; cursor: pointer;
+  transition: opacity 200ms var(--ease);
+}
+html.ax-side-open .scrim { opacity: 1; pointer-events: auto; }
+
+/* ---------------------------------------------------------------- narrow: bottom bar + drawer */
+@media (max-width: 639px) {
+  .app {
+    display: block;
+    /* keep the main area clear of the fixed bottom bar: the composer must not
+       end up underneath it */
+    height: 100%;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+  .main-col { height: 100%; }
+
+  .rail {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    flex-direction: row; justify-content: space-around; gap: 0;
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--rail-border);
+  }
+  .rail__logo { display: none; }
+  .rail__item { flex: 1; width: auto; height: 56px; border-radius: 0; }
+  .rail__item:hover, .rail__item:active { background: none; color: var(--rail-ink); }
+  .rail__item[aria-current="page"], .rail__item[aria-current="page"]:hover { background: none; color: var(--rail-active); }
+  /* the bottom bar carries the three views only; the drawer holds the pages */
+  .rail__subs { display: none !important; }
+
+  .hub-bar { height: 44px; padding: 0 6px; }
+
+  /* thumb-sized targets */
+  .hub-icon-btn { width: 44px; height: 44px; }
+  .set-nav__item { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail__item, .set-nav__item, .hub-icon-btn, .side, .scrim { transition: none; }
+}
+
+/* =====================================================================
+   The settings view in the shell's design language. The pages' own
+   stylesheets keep their bootstrap-blue look on the standalone pages;
+   everything below re-points bootstrap's component palette onto the
+   shell tokens (navy ink, cyan accent, quiet surfaces) inside the hub
+   only. Theme flips ride on the token blocks above, so light and dark
+   both come from one source.
+   ===================================================================== */
+body[data-hub] {
+  --bs-body-bg: var(--bg);
+  --bs-secondary-bg: var(--side-bg);
+  --bs-tertiary-bg: var(--side-bg);
+  --bs-body-color: var(--hub-ink);
+  --bs-body-color-rgb: var(--hub-ink-rgb);
+  --bs-secondary-color: var(--hub-muted);
+  /* bootstrap's dark theme sets this to #fff; it drives .insight-page (the card
+     title) and table text, which is what still read as glare */
+  --bs-emphasis-color: var(--hub-ink);
+  --bs-emphasis-color-rgb: var(--hub-ink-rgb);
+  --bs-tertiary-color: var(--hub-muted);
+  --bs-emphasis-color: var(--hub-ink);
+  --bs-border-color: var(--line-c);
+  --bs-border-radius: 10px;
+  --bs-primary: var(--accent);
+  --bs-primary-rgb: var(--accent-rgb);
+  --bs-primary-bg-subtle: rgba(var(--accent-rgb), .08);
+  --bs-primary-border-subtle: rgba(var(--accent-rgb), .35);
+  --bs-primary-text-emphasis: var(--accent);
+  --bs-danger: var(--danger);
+  --bs-danger-rgb: var(--danger-rgb);
+  --bs-link-color: var(--accent);
+  --bs-link-color-rgb: var(--accent-rgb);
+  --bs-link-hover-color: var(--accent-strong);
+}
+
+/* buttons */
+body[data-hub] .btn-primary {
+  --bs-btn-color: var(--accent-ink);
+  --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: var(--accent-ink);
+  --bs-btn-hover-bg: var(--accent-strong); --bs-btn-hover-border-color: var(--accent-strong);
+  --bs-btn-active-color: var(--accent-ink);
+  --bs-btn-active-bg: var(--accent-strong); --bs-btn-active-border-color: var(--accent-strong);
+  --bs-btn-disabled-color: var(--accent-ink);
+  --bs-btn-disabled-bg: var(--accent); --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-focus-shadow-rgb: var(--accent-rgb);
+  /* options.css `button.btn-primary` hardcodes #0d6efd and a 100px width with a
+     higher-specificity selector than bootstrap's, so the colour must be
+     re-declared literally here, not just via the button's css variables */
+  background-color: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  width: auto; padding: .4rem 1rem; border-radius: 8px; font-weight: 500;
+}
+body[data-hub] .btn-primary:hover {
+  background-color: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink);
+}
+body[data-hub] .btn-primary:active,
+body[data-hub] .btn-primary:focus-visible {
+  background-color: var(--accent-strong) !important; border-color: var(--accent-strong) !important; color: var(--accent-ink) !important;
+}
+body[data-hub] .btn-primary:disabled {
+  background-color: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+}
+/* danger: solid and outline follow the same red in every state */
+body[data-hub] .btn-danger {
+  --bs-btn-color: var(--danger-ink);
+  --bs-btn-bg: var(--danger); --bs-btn-border-color: var(--danger);
+  --bs-btn-hover-color: var(--danger-ink);
+  --bs-btn-hover-bg: var(--danger-strong); --bs-btn-hover-border-color: var(--danger-strong);
+  --bs-btn-active-color: var(--danger-ink);
+  --bs-btn-active-bg: var(--danger-strong); --bs-btn-active-border-color: var(--danger-strong);
+  --bs-btn-disabled-color: var(--danger-ink);
+  --bs-btn-disabled-bg: var(--danger); --bs-btn-disabled-border-color: var(--danger);
+  background-color: var(--danger); border-color: var(--danger); color: var(--danger-ink);
+}
+body[data-hub] .btn-outline-danger {
+  --bs-btn-color: var(--danger);
+  --bs-btn-border-color: rgba(var(--danger-rgb), .5);
+  --bs-btn-hover-color: var(--danger-ink);
+  --bs-btn-hover-bg: var(--danger); --bs-btn-hover-border-color: var(--danger);
+  --bs-btn-active-color: var(--danger-ink);
+  --bs-btn-active-bg: var(--danger-strong); --bs-btn-active-border-color: var(--danger-strong);
+  color: var(--danger); border-color: rgba(var(--danger-rgb), .5);
+}
+body[data-hub] .btn-outline-danger:hover {
+  background-color: var(--danger); color: var(--danger-ink);
+}
+/* the neutral cancel: a quiet surface, not a grey slab */
+body[data-hub] .btn-secondary {
+  --bs-btn-color: var(--hub-ink);
+  --bs-btn-bg: var(--side-bg); --bs-btn-border-color: var(--line-c);
+  --bs-btn-hover-color: var(--hub-ink);
+  --bs-btn-hover-bg: var(--hover); --bs-btn-hover-border-color: var(--line-c);
+  --bs-btn-active-color: var(--hub-ink);
+  --bs-btn-active-bg: var(--hover); --bs-btn-active-border-color: var(--line-c);
+  background-color: var(--side-bg); border-color: var(--line-c); color: var(--hub-ink);
+}
+body[data-hub] .btn-secondary:hover,
+body[data-hub] .btn-secondary:active {
+  background-color: var(--hover); color: var(--hub-ink);
+}
+body[data-hub] .btn-outline-primary {
+  --bs-btn-color: var(--accent);
+  --bs-btn-border-color: rgba(var(--accent-rgb), .5);
+  --bs-btn-hover-color: var(--accent-ink);
+  --bs-btn-hover-bg: var(--accent); --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-color: var(--accent-ink);
+  --bs-btn-active-bg: var(--accent-strong); --bs-btn-active-border-color: var(--accent-strong);
+  --bs-btn-disabled-color: var(--accent);
+  --bs-btn-disabled-border-color: rgba(var(--accent-rgb), .5);
+  --bs-btn-focus-shadow-rgb: var(--accent-rgb);
+}
+body[data-hub] .btn-outline-secondary {
+  --bs-btn-color: var(--hub-muted);
+  --bs-btn-border-color: var(--line-c);
+  --bs-btn-hover-color: var(--hub-ink);
+  --bs-btn-hover-bg: var(--hover); --bs-btn-hover-border-color: var(--line-c);
+  --bs-btn-active-color: var(--hub-ink);
+  --bs-btn-active-bg: var(--hover); --bs-btn-active-border-color: var(--line-c);
+}
+body[data-hub] .btn-link { --bs-btn-color: var(--accent); --bs-btn-hover-color: var(--accent-strong); }
+
+/* form controls */
+.hub-pages .form-control, .hub-pages .form-select,
+body[data-hub] .modal .form-control, body[data-hub] .modal .form-select {
+  border-color: var(--line-c); border-radius: 8px; color: var(--hub-ink);
+}
+.hub-pages .form-control::placeholder { color: var(--hub-muted); }
+.hub-pages .form-control:focus, .hub-pages .form-select:focus,
+body[data-hub] .modal .form-control:focus, body[data-hub] .modal .form-select:focus {
+  border-color: rgba(var(--accent-rgb), .75);
+  box-shadow: 0 0 0 .22rem rgba(var(--accent-rgb), .15);
+}
+.hub-pages .form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+.hub-pages .form-check-input:focus {
+  border-color: rgba(var(--accent-rgb), .75);
+  box-shadow: 0 0 0 .22rem rgba(var(--accent-rgb), .15);
+}
+.hub-pages .form-range::-webkit-slider-thumb { background-color: var(--accent); }
+.hub-pages .form-range::-webkit-slider-thumb:active { background-color: var(--accent-strong); }
+.hub-pages .form-range::-moz-range-thumb { background-color: var(--accent); }
+/* the track inherits --bs-secondary-bg, which the bridge maps to the card
+   colour in dark mode — a barely visible line. Pin it to the border tone. */
+.hub-pages .form-range::-webkit-slider-runnable-track { background-color: var(--line-c); }
+.hub-pages .form-range::-moz-range-track { background-color: var(--line-c); }
+.hub-pages .form-label { color: var(--hub-ink); }
+/* Settings → Other: the rail position picker holds two short words, not a row */
+.view--settings #railSide { max-width: 14rem; }
+
+/* pane head: every settings page opens with its title (and a short note when
+   one exists), then a little air before the content */
+.hub-pages .pane-head { margin-bottom: 1.1rem; }
+.hub-pages .pane-head h6 { margin: 0 0 .15rem; font-size: 1rem; font-weight: 600; }
+.hub-pages .pane-head p { margin: 0; line-height: 1.45; max-width: 34rem; }
+
+/* backup list rows: label on the left, the rough data size on the right */
+.view--settings .option-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.view--settings .option-item .form-check { margin-bottom: 0; min-width: 0; }
+.view--settings .export-info { flex: none; color: var(--hub-muted); font-variant-numeric: tabular-nums; }
+
+/* hints, panels and text */
+.hub-pages .alert, body[data-hub] .modal .alert { border-radius: 10px; border: 1px solid transparent; }
+.hub-pages .alert-info, body[data-hub] .modal .alert-info {
+  --bs-alert-color: var(--hub-ink);
+  --bs-alert-bg: rgba(var(--accent-rgb), .08);
+  --bs-alert-border-color: rgba(var(--accent-rgb), .3);
+  border-color: var(--bs-alert-border-color);
+}
+.hub-pages code {
+  color: var(--accent); background: rgba(var(--accent-rgb), .08);
+  padding: .1em .35em; border-radius: 5px;
+}
+.hub-pages hr { border-color: var(--line-c); opacity: 1; }
+.hub-pages .list-group-item { color: var(--hub-ink); background-color: transparent; border-color: var(--line-c); }
+
+/* dropdowns: the shell bar's theme menu sits outside the settings view, and
+   the chat page's own menus follow the same surface */
+body[data-hub] .dropdown-menu {
+  --bs-dropdown-border-color: var(--line-c);
+  --bs-dropdown-link-active-bg: var(--accent);
+  --bs-dropdown-link-active-color: var(--accent-ink);
+  --bs-dropdown-link-hover-bg: var(--hover);
+}
+
+/* cards the management pages generate (scenarios, recipes, anchors):
+   their css hardcodes the old blue and light-only greys, and options.css
+   pins every .card to the shell's 620x680 size. No left accent stripe and no
+   background change on hover — only the border colour shifts a little. */
+.hub-pages .config-card.card {
+  border: 1px solid var(--line-c);
+  border-radius: 10px; box-shadow: none; background: var(--bg);
+  width: auto; height: auto;
+}
+.hub-pages .config-card.card:hover { border-color: rgba(var(--accent-rgb), .45); }
+/* no horizontal scrollbar anywhere in the folded panes: kill the grid
+   gutters (lists are single-column), let titles and prompt previews wrap */
+.spane-hub { overflow-x: hidden; }
+.spane-hub .row { --bs-gutter-x: 0; }
+.hub-pages .config-card .card-title { white-space: normal; word-break: break-word; }
+.hub-pages .config-card .markdown-body { overflow-x: hidden; background: transparent; }
+.hub-pages .config-card .markdown-body pre {
+  white-space: pre-wrap; word-break: break-word; overflow-x: hidden; margin-bottom: 0;
+}
+/* the small insight icon that marks the action group of a recipe card */
+.hub-pages .insight-tag {
+  width: 1.05em; height: 1.05em; flex: none; color: var(--hub-muted);
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.hub-pages .character-counter { color: var(--hub-muted); }
+body[data-hub] .import-preview-pre { background: var(--side-bg); border-color: var(--line-c); color: var(--hub-ink); }
+body[data-hub] .import-preview-sample { border-left-color: var(--line-c); }
+.hub-pages .file-input-label { border-color: var(--line-c); }
+.hub-pages .file-input-label:hover { border-color: var(--accent); }
+
+/* modals share the same surface language */
+body[data-hub] .modal-content {
+  background: var(--bg);
+  border: 1px solid var(--line-c);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+body[data-hub] .modal-header { border-bottom: 1px solid var(--line-c); }
+body[data-hub] .modal-title { font-size: 1rem; font-weight: 600; color: var(--hub-ink); }
+body[data-hub] .modal-footer { border-top: 1px solid var(--line-c); }
+body[data-hub] .modal-body { color: var(--hub-ink); }
+
+/* =====================================================================
+   Button scale + typography. Three heights, one icon rule, driven by
+   tokens so size classes keep their meaning wherever they appear:
+     lg 44px — the one primary action of a view (save, backup/restore)
+     md 36px — pane-header and modal buttons (the default)
+     sm 32px — dense rows: filters, toolbars, recipes, share tab
+   Row actions inside cards are ghost icon buttons (32px, no border).
+   Buttons with text carry a 1em leading icon only when the action needs
+   one (view-level actions, backup/restore); short verbs stay text-only.
+   ===================================================================== */
+body[data-hub] {
+  --btn-h-sm: 2rem;   --btn-fs-sm: .8rem;
+  --btn-h-md: 2.3rem; --btn-fs-md: .85rem;
+  --btn-h-lg: 2.75rem; --btn-fs-lg: .95rem;
+  --btn-radius: 8px;
+}
+
+/* base box: every hub button aligns its content and never wraps */
+.hub-pages .btn, body[data-hub] .modal .btn,
+.view--insight .insight-actions .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  font-weight: 500; white-space: nowrap;
+}
+.hub-pages .btn svg, body[data-hub] .modal .btn svg { width: 1em; height: 1em; flex: none; }
+.hub-pages .btn .api-icon { width: .9em; height: .9em; margin: 0; }
+.hub-pages .btn .btn-icon { margin-right: 0; }
+/* options.css ships .bi with a 10px left margin and a -0.7em baseline shift */
+.hub-pages .bi, body[data-hub] .modal .bi { width: 1em; height: 1em; margin: 0; vertical-align: -.125em; }
+
+/* md is the default */
+.hub-pages .btn:not(.btn-sm), body[data-hub] .modal .btn:not(.btn-sm) {
+  min-height: var(--btn-h-md); padding: .4rem 1rem; font-size: var(--btn-fs-md);
+}
+/* sm: dense rows */
+.hub-pages .btn-sm, body[data-hub] .modal .btn-sm {
+  min-height: var(--btn-h-sm); padding: .25rem .7rem; font-size: var(--btn-fs-sm);
+}
+/* lg: one primary action per view */
+.view--settings #a_export, .view--settings #b_cloud_backup {
+  height: var(--btn-h-lg); min-height: var(--btn-h-lg); padding: .55rem 1.2rem; font-size: var(--btn-fs-lg);
+}
+/* icon-only header buttons keep their square look at md */
+.hub-pages .icon-btn, body[data-hub] .modal .icon-btn { padding: .4rem .55rem; }
+
+/* row actions inside cards stay a joined bootstrap button group (like the
+   standalone pages) — just smaller: the group look needs its borders, ghost
+   buttons made the middle button's corners read wrong */
+.hub-pages .btn-group .btn-sm,
+.hub-pages .tool-row .btn-sm {
+  min-height: 1.6rem; padding: .05rem .45rem; font-size: .72rem;
+}
+
+/* ---------------------------------------------------------------- typography */
+.view--settings .settings-root > .card > .card-body { padding: 1rem 1.15rem; font-size: .875rem; line-height: 1.5; }
+body[data-hub] .modal-body { font-size: .875rem; line-height: 1.5; }
+/* the panes sit inside the shell card's padded body; their own 15px padding
+   doubled the inset (and options.html even nests a second .card-body) */
+.hub-pages .opane { padding: 0; }
+.hub-pages .opane .card-body { padding: 0; }
+
+.hub-pages h5, body[data-hub] .modal-body h5 { font-size: 1rem; font-weight: 600; margin-bottom: .75rem; }
+.hub-pages h6 { font-size: .95rem; font-weight: 600; margin-bottom: .5rem; }
+.hub-pages .form-label { font-size: .85rem; font-weight: 500; margin-bottom: .35rem; color: var(--hub-ink); }
+.hub-pages .form-label.small { font-size: .8rem; }
+.hub-pages .text-muted.small { font-size: .8rem; line-height: 1.45; } /* options.css: .85rem / 1.3 — cramped */
+.hub-pages .alert { padding: .65rem .85rem; line-height: 1.5; }
+.hub-pages .form-control, .hub-pages .form-select,
+body[data-hub] .modal .form-control, body[data-hub] .modal .form-select {
+  padding: .42rem .75rem; font-size: .875rem; min-height: 2.2rem;
+}
+.hub-pages .form-control-sm, .hub-pages .form-select-sm,
+body[data-hub] .modal .form-control-sm, body[data-hub] .modal .form-select-sm {
+  padding: .25rem .6rem; font-size: .8rem; min-height: 1.9rem;
+}
+/* the compact padding above must not eat the native chevron's room */
+.hub-pages .form-select, body[data-hub] .modal .form-select { padding-right: 2.1rem; }
+.hub-pages .form-select-sm, body[data-hub] .modal .form-select-sm { padding-right: 1.9rem; }
+.view--settings .api-provider-actions .btn { width: var(--btn-h-sm); height: var(--btn-h-sm); }
+
+/* run-history filters: quiet surfaces on the card (no boxed-off fill), wide
+   enough for their labels, with the native chevron clear of the text */
+#skillRunFilters .form-select,
+#skillRunFilters .skill-run-search { background-color: transparent; }
+#skillRunFilters .form-select { min-width: 3rem; max-width: 10rem; }
+#skillRunFilters .form-select:hover { border-color: var(--hub-muted); }
+
+/* themed tooltips: native title popups cannot be styled (they read as a white
+   strip), so hub.js swaps the attribute for this bubble while hovered */
+.hub-tip {
+  position: fixed; z-index: 3000; max-width: 18rem; padding: .3rem .55rem;
+  border-radius: 6px; font-size: .75rem; line-height: 1.4; text-align: center;
+  pointer-events: none;
+  background: #22323f; color: #f0f5f8; border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+  /* appears after the delay in hub.js, so a short fade keeps the arrival calm */
+  animation: hub-tip-in 110ms ease-out;
+}
+@keyframes hub-tip-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-tip { animation: none; }
+}
+[data-bs-theme="dark"] .hub-tip {
+  background: #0c1e2c; border-color: var(--line-c); color: var(--hub-ink);
+}
+
+/* ---------------------------------------------------------------- help sheet
+   One in-place overlay shared by the three views (the ? in the hub bar). Sits
+   above the list drawer (z-index 50) and below the styled tooltip (3000); the
+   scrim swallows clicks, so closing is deliberate (x / scrim / Esc). */
+.help-sheet {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.help-sheet[hidden] { display: none; }
+.help-sheet__scrim {
+  position: absolute; inset: 0;
+  background: rgba(6, 18, 26, .55);
+  backdrop-filter: blur(2px);
+}
+.help-sheet__panel {
+  position: relative;
+  outline: none;
+  display: flex; flex-direction: column;
+  width: min(100%, 620px); max-height: min(86vh, 780px);
+  border: 1px solid var(--line-c); border-radius: 14px;
+  background: var(--bg); box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.help-sheet__head {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid var(--line-c);
+}
+.help-sheet__title { margin: 0; font-size: .92rem; font-weight: 600; color: var(--hub-ink); }
+.help-sheet__tabs {
+  display: flex; gap: 2px; margin-left: auto; padding: 2px;
+  border: 1px solid var(--line-c); border-radius: 9px; background: var(--side-bg);
+}
+.help-tab {
+  padding: .2rem .62rem; border: 0; border-radius: 7px;
+  background: none; color: var(--hub-muted);
+  font: inherit; font-size: .8rem; font-weight: 500; line-height: 1.4;
+  cursor: pointer; white-space: nowrap;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
+}
+.help-tab:hover { color: var(--hub-ink); }
+.help-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.help-tab[aria-selected="true"] {
+  background: var(--bg); color: var(--hub-ink); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(13, 34, 49, .14);
+}
+.help-sheet__close { width: 2rem; height: 2rem; color: var(--hub-muted); }
+.help-sheet__close:hover { color: var(--hub-ink); background: var(--hover); }
+.help-sheet__close svg { width: 1rem; height: 1rem; }
+
+/* the copy itself: compact documentation typography, one scrolling column */
+.help-sheet__body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px 16px 22px;
+  color: var(--hub-ink); font-size: .86rem; line-height: 1.7;
+}
+.help-sheet__body:focus-visible { outline: none; }
+.help-sheet__body h3 {
+  margin: 1.25rem 0 .35rem; font-size: .9rem; font-weight: 650; color: var(--hub-ink);
+}
+.help-sheet__body h3:first-child { margin-top: 0; }
+.help-sheet__body p { margin: 0 0 .65rem; }
+.help-sheet__body ul,
+.help-sheet__body ol { margin: 0 0 .7rem; padding-left: 1.15rem; }
+.help-sheet__body li { margin: .2rem 0; }
+.help-sheet__body li::marker { color: var(--hub-muted); }
+.help-sheet__body strong { font-weight: 650; }
+.help-sheet__body a { color: var(--accent); }
+.help-sheet__body code {
+  padding: .06rem .3rem; border-radius: 5px;
+  background: var(--hover); color: var(--hub-ink);
+  font: .84em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  word-break: break-word;
+}
+.help-sheet__body .doc-foot {
+  margin: 1.6rem 0 0; padding-top: .8rem;
+  border-top: 1px solid var(--line-c);
+  font-size: .8rem; color: var(--hub-muted);
+}
+.help-sheet__body kbd {
+  display: inline-block; min-width: 1.4em; padding: 0 .3rem;
+  border: 1px solid var(--line-c); border-bottom-width: 2px; border-radius: 5px;
+  background: var(--side-bg); color: var(--hub-ink);
+  font: .8em/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+.help-figure { margin: .2rem 0 1rem; }
+.help-figure img {
+  display: block; width: 100%; max-width: 560px;
+  margin: 0 auto; border: 1px solid var(--line-c); border-radius: 10px;
+  background: var(--side-bg);
+}
+.help-figure figcaption {
+  max-width: 560px; margin: .45rem auto 0;
+  text-align: center; font-size: .75rem; line-height: 1.5; color: var(--hub-muted);
+}
+
+.help-table { width: 100%; margin: 0 0 .7rem; border-collapse: collapse; table-layout: fixed; font-size: .82rem; }
+.help-table th,
+.help-table td:first-child {
+  width: 6.6rem; padding: .34rem .45rem; text-align: left;
+  font-size: .76rem; font-weight: 600; color: var(--hub-muted);
+  border-bottom: 1px solid var(--line-c);
+}
+.help-table th { white-space: nowrap; }
+.help-table td:first-child {
+  font-size: .82rem; font-weight: 400; white-space: normal;
+  border-bottom: 1px solid var(--line-c);
+}
+
+.help-table td {
+  padding: .34rem .45rem; vertical-align: top; text-align: left;
+  border-bottom: 1px solid var(--line-c);
+}
+.help-table tr:last-child td { border-bottom: 0; }
+
+
+@media (max-width: 639px) {
+  /* a sheet, not a floating card: the sidebar is the whole screen here */
+  .help-sheet { padding: 0; }
+  .help-sheet__panel { width: 100%; max-height: 100%; border: 0; border-radius: 0; }
+  .help-sheet__head { padding-left: 10px; }
+  .help-sheet__tabs { overflow-x: auto; scrollbar-width: none; }
+  .help-tab { padding: .2rem .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-tab { transition: none; }
+}
+
+/* =====================================================================
+   Chat view cohesion. The chat page keeps its own layout; the pieces
+   below only bring its hard-coded colours and the empty state into the
+   same system (the bubbles already use bootstrap variables, which the
+   body-level bridge flips for them).
+   ===================================================================== */
+
+/* github-markdown-dark paints its body text near-white (#f0f6fc), which reads as
+   glare on the navy bubbles and insight cards; the shell uses the softened
+   --md-ink instead. (Light mode already matches the light stylesheet.) */
+body[data-hub] .markdown-body { color: var(--md-ink); }
+
+/* Scrollbars. chat.css styles them globally with a #f1f1f1 track and a #888
+   thumb — a bright stripe that is especially loud in dark mode. Same thin
+   geometry, neutral thumb, transparent track, so the bar belongs to whatever
+   surface it scrolls. `scrollbar-color` is inherited, so Firefox follows too. */
+body[data-hub] { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+body[data-hub] ::-webkit-scrollbar { width: 10px; height: 10px; }
+body[data-hub] ::-webkit-scrollbar-track { background: transparent; }
+body[data-hub] ::-webkit-scrollbar-thumb {
+  background-color: var(--scroll-thumb); border-radius: 999px;
+  /* a transparent border shrinks the visible thumb: a 4px bar, not a 10px slab */
+  border: 3px solid transparent; background-clip: padding-box;
+}
+body[data-hub] ::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+body[data-hub] ::-webkit-scrollbar-corner { background: transparent; }
+
+/* "请先配置 API 信息" — a quiet accent notice, not a pink banner */
+.view--chat .system-error-message {
+  background: rgba(var(--accent-rgb), .08);
+  border: 1px solid rgba(var(--accent-rgb), .3);
+  color: var(--hub-ink);
+  border-radius: .9rem;
+}
+.view--chat .system-error-message a { color: var(--accent); font-weight: 500; }
+
+/* the /-picker's hover and keyboard highlight: the bridge maps
+   --bs-secondary-bg to --side-bg, which is almost the panel's own colour in
+   dark mode — the hover overlay keeps both states visible */
+body[data-hub] .skill-picker-item:hover,
+body[data-hub] .skill-picker-item.skill-picker-active { background-color: var(--hover); }
+
+/* chat.css hardcodes #6c757d for message times; on the dark bubbles that is
+   nearly invisible, and in light mode it is just off-palette. The shell's muted
+   tone reads in both. */
+body[data-hub] .view--chat .message-time { color: var(--hub-muted); }
+
+/* selects in the list column follow the shell's compact controls */
+.view--chat .input-container .form-select {
+  padding: .42rem .75rem; font-size: .875rem; min-height: 2.2rem;
+  border-color: var(--line-c); border-radius: 8px; background-color: var(--bg); color: var(--hub-ink);
+}
+
+/* session list in the drawer (the list lives in .side, NOT inside .view--chat):
+   full-width quiet rows — name on the left, actions on the right, no
+   background until hovered. Scenario rows and session rows share the layout;
+   session names sit two characters deeper. */
+.sidepane[data-side="chat"] #chat_records_container { display: block; }
+.sidepane[data-side="chat"] #chat_records { display: flex; flex-wrap: wrap; gap: 2px; }
+.sidepane[data-side="chat"] #chat_records .chat-records-head {
+  flex-basis: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-height: 2rem; margin: 8px 0 0; padding: 0 .35rem 0 2px;
+  border-radius: 8px; font-size: .75rem; font-weight: 500; line-height: 1.4;
+  color: var(--hub-muted); text-align: left;
+}
+.sidepane[data-side="chat"] #chat_records .chat-records-head:first-child { margin-top: 0; }
+.sidepane[data-side="chat"] #chat_records .chat-records-head:hover { background: var(--hover); }
+.sidepane[data-side="chat"] .chat-session-row {
+  flex-basis: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-height: 2rem; padding: 0 .35rem 0 1.6rem;
+  border-radius: 8px; background: none; color: var(--hub-muted); font-size: .8rem;
+}
+.sidepane[data-side="chat"] .chat-session-row:hover { background: var(--hover); color: var(--hub-ink); }
+.sidepane[data-side="chat"] .chat-session-row.active { color: var(--accent); font-weight: 500; }
+.sidepane[data-side="chat"] .chat-session-label {
+  flex: 1 1 auto; min-width: 0;
+  color: inherit; text-decoration: none; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sidepane[data-side="chat"] .chat-session-label:hover { text-decoration: none; }
+/* message count of one session: a quiet pill, right of the name */
+.sidepane[data-side="chat"] .chat-session-count {
+  flex: none; min-width: 1.15rem; padding: 0 .3rem;
+  border-radius: 999px; background: rgba(var(--hub-ink-rgb), .09);
+  color: var(--hub-muted); font-size: .68rem; line-height: 1.45;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.sidepane[data-side="chat"] .chat-session-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.55rem; height: 1.55rem; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: var(--hub-ink); cursor: pointer; opacity: .55;
+}
+.sidepane[data-side="chat"] .chat-session-icon:hover { opacity: 1; background: var(--hover); color: var(--hub-ink); }
+.sidepane[data-side="chat"] .chat-session-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* dark surfaces swallow the muted icons — lift them closer to full ink */
+[data-bs-theme="dark"] .sidepane[data-side="chat"] .chat-session-icon { opacity: .85; }
+[data-bs-theme="dark"] .sidepane[data-side="chat"] .chat-session-icon:hover { opacity: 1; }
+.sidepane[data-side="chat"] .chat-session-icon.chat-session-icon-trash:hover { color: var(--danger); }
+/* these symbols are filled paths: without this they fall back to black, which
+   is invisible on the dark drawer (colour alone does not reach the paths) */
+.sidepane[data-side="chat"] .chat-session-icon svg { width: .8rem; height: .8rem; margin: 0; fill: currentColor; }
+.sidepane[data-side="chat"] .session-rename-input {
+  flex: 1 1 auto; min-width: 0; min-height: 1.7rem; padding: 0 .5rem; font-size: .8rem;
+  border: 1px solid rgba(var(--accent-rgb), .75); border-radius: 6px;
+  background: var(--bg); color: var(--hub-ink); outline: none;
+}
+
+/* ---------------------------------------------------------------- provider cards
+   The add button sits on its own row, right-aligned, icon-only (the tooltip
+   carries the label). On narrow sidebars the card hides its decorative info
+   in steps, so a 360px sidebar still reads cleanly. */
+.view--settings .api-add-row { display: flex; justify-content: flex-end; margin: 0 0 .8rem; }
+/* icon-only: md square keeps it modest next to the section title */
+.view--settings .api-add-btn { width: var(--btn-h-md); height: var(--btn-h-md); min-height: var(--btn-h-md); padding: 0; }
+.view--settings .api-add-btn .api-icon { width: 1.1em; height: 1.1em; }
+body[data-hub] #b_fetch_models { padding-inline: .6rem; }
+
+@media (max-width: 639px) {
+  .view--settings .api-provider-endpoint { display: none; } /* the URL lives in the edit form */
+}
+@media (max-width: 479px) {
+  .view--settings .api-cap { display: none; }
+  .view--settings .api-provider-item { padding: .45rem .55rem; gap: .5rem; }
+  .view--settings .api-provider-actions .btn { width: 1.7rem; height: 1.7rem; }
+}
+@media (max-width: 399px) {
+  .view--settings .api-type-badge, .view--settings .api-provider-sep { display: none; }
+}
+
+/* ---------------------------------------------------------------- insight toolbar + pane back
+   The insight view opens with its recipe chips (results render right below);
+   the bar is sticky, so another recipe is always one tap away. The chips are
+   smaller than the sm button tier — users can add many recipes. */
+.view--insight .insight-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: none;
+  /* matches the result column (#summaryList is capped at 46rem) so the first
+     chip sits exactly above the first card; at panel widths max() keeps the
+     plain 10px padding */
+  padding: 8px max(10px, 0.8rem);
+  border-bottom: 1px solid var(--line-c);
+  background: var(--bg);
+  position: sticky; top: 0; z-index: 1;
+}
+.view--insight .insight-actions .insight-tag { width: 1.2em; height: 1.2em; color: var(--hub-muted); }
+/* the chips read as one segmented group: no gaps between them */
+.view--insight .insight-actions .btn-group.side-wrap { gap: 0; }
+.view--insight .insight-actions .btn-group .btn,
+.view--insight .insight-actions .btn {
+  min-height: 1.7rem; padding: .1rem .55rem; font-size: .72rem;
+}
+
+/* the chat and insight views own their pages (2026-12): scenarios / skills /
+   MCP / run history here, recipes / anchors / parameters there. They used to
+   live in the settings card, which meant opening one switched views — and the
+   rail's shortcut group with it. Same pane shape as the settings panes: own
+   scroll, back button + title on top; the content styling comes from
+   .hub-pages (see above). */
+.view--chat > .spane-hub,
+.view--insight > .spane-hub {
+  flex: 1; min-height: 0; height: auto;
+  padding: 6px 12px 20px;
+}
+.view--chat > .spane-hub .container-fluid,
+.view--insight > .spane-hub .container-fluid { padding-inline: 0; }
+
+/* every settings page (tab panes and folded management panes alike) opens with
+   a back button + title, so it is always obvious how to leave it */
+.hub-pages .pane-head--pane { display: flex; align-items: center; gap: .55rem; margin-bottom: 1rem; }
+.hub-pages .pane-head--pane h6 { margin: 0; }
+/* a head description moves under the title row so the back button stays on one
+   centred line with the title (it used to be a second line inside .pane-head) */
+.view--settings .pane-sub { margin: -.55rem 0 1.1rem; line-height: 1.45; max-width: 34rem; }
+.pane-back {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 8px;
+  background: none; color: var(--hub-muted); cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+.pane-back:hover { background: var(--hover); color: var(--hub-ink); }
+.pane-back:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pane-back svg { width: 1em; height: 1em; }
+
+/* ---------------------------------------------------------------- about pane
+   Product name, description, installed version and the two links. The version
+   itself is filled by hub.js from the manifest. */
+.view--settings .about-card { display: flex; gap: 1rem; align-items: flex-start; padding: .1rem 0 1.25rem; }
+.view--settings .about-logo { flex: none; border-radius: 14px; }
+.view--settings .about-name { margin: 0 0 .35rem; font-size: 1.1rem; font-weight: 700; }
+.view--settings .about-desc { margin: 0 0 .45rem; max-width: 36rem; line-height: 1.55; }
+.view--settings .about-version { margin: 0; font-size: .8rem; color: var(--hub-muted); }
+.view--settings .about-links { padding-top: .9rem; border-top: 1px solid var(--line-c); }
+.view--settings .about-links__head { margin: 0 0 .45rem; font-size: .78rem; font-weight: 600; color: var(--hub-muted); }
+.view--settings .about-links li + li { margin-top: .4rem; }
+.view--settings .about-links a {
+  display: inline-flex; align-items: center; gap: .45rem;
+  font-size: .86rem; color: var(--accent); text-decoration: none;
+}
+.view--settings .about-links a:hover { color: var(--accent-strong); text-decoration: underline; }
+.view--settings .about-link-icon {
+  width: 15px; height: 15px; flex: none;
+  fill: currentColor; opacity: .85;
+}
+
+/* a second back button at the bottom of the long list panes (recipes, anchors) */
+.hub-pages .pane-back-row {
+  display: flex; justify-content: center;
+  margin: 1.25rem 0 .25rem;
+}
+.hub-pages .pane-back-row .btn svg { width: 1em; height: 1em; }

@@ -52,6 +52,9 @@ button.btn-primary:hover {
     margin-left: 10px;
 }
 
+/* The theme toggle is icon-only: no leading margin inside its own button. */
+#bd-theme .bi { margin-left: 0; }
+
 .opane{
     padding: 15px;
 }

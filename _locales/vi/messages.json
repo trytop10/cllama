@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} mục"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "Thông tin chi tiết"
+    },
+    "modelListError": {
+        "message": "Không thể tải danh sách mô hình"
+    },
+    "navBasicSettings": {
+        "message": "Cài đặt cơ bản"
+    },
+    "paneBack": {
+        "message": "Quay lại"
+    },
+    "selectAll": {
+        "message": "Chọn tất cả"
     },
     "urlCssSelector": {
         "message": "Neo nội dung"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Danh sách Skill"
     },
     "skillListEmpty": {
         "message": "Chưa có Skill nào được cấu hình. Nhấp Thêm Skill."
@@ -64,16 +79,16 @@
         "message": "Lời nhắc"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "Công cụ (cách nhau bằng dấu phẩy)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "Mỗi công cụ một dòng: chọn công cụ (mô tả hiện ra tự động), điền tham số mặc định dạng JSON nếu cần rồi lưu. Công cụ của máy chủ MCP bắt đầu bằng mcp_."
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill là năng lực dùng lại được. Chọn trong cuộc trò chuyện bằng «/» (hoặc để chế độ tự động chọn). Skill thêm chỉ dẫn riêng của nó và có thể dùng các công cụ bạn gắn bên dưới. Công cụ MCP chỉ chạy khi có Skill cho phép."
     },
     "skillPickerEmpty": {
         "message": "Không có kỹ năng nào khả dụng. Thêm trong Cài đặt."
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "Đối thoại thông minh"
+    },
+    "chatSessions": {
+        "message": "Lịch sử trò chuyện"
     },
     "scenario": {
         "message": "Kịch bản"
@@ -209,6 +227,14 @@
     },
     "confirmDeleteChat": {
         "message": "Xóa cuộc trò chuyện này? Không thể hoàn tác."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "Xoá TẤT CẢ cuộc trò chuyện trong kịch bản này? Thao tác này không thể hoàn tác.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "Xoá cuộc trò chuyện này? Thao tác này không thể hoàn tác.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "insightifyPageError1": {
         "message": "Tiêu đề và nội dung trống, không thể tạo thông tin liên quan đến trang."
@@ -428,7 +454,7 @@
         "message": "Thêm máy chủ"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Máy chủ MCP (Model Context Protocol) qua Streamable HTTP. Công cụ của chúng được đăng ký là mcp_*, nhưng mô hình chỉ gọi được khi có Skill cho phép: sửa một Skill và thêm các công cụ mcp_* cần dùng (chế độ tự động cũng chỉ dùng công cụ được cho phép). Máy chủ chỉ nói stdio cần một gateway như supergateway."
     },
     "mcpServersEmpty": {
         "message": "Chưa cấu hình máy chủ MCP nào."
@@ -566,121 +592,121 @@
         "message": "Hiển thị danh sách lựa chọn có thể bấm trong chat để người dùng chọn bằng cách bấm thay vì gõ số; chưa chọn gì cho đến khi xác nhận."
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "thất bại"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "chưa xác nhận, bỏ qua"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "Chạy «{tool}»?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "Do Skill yêu cầu: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "Chạy một lần"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "Luôn cho phép trong cuộc này"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "Từ chối"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "Công cụ này ghi vào dữ liệu của bạn."
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "Công cụ này gọi một dịch vụ bên ngoài."
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "Mô hình (tùy chọn)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "Chạy Skill này trên một nguồn dữ liệu cụ thể thay cho mô hình hiện tại."
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "Dùng mô hình hiện tại"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "Lịch sử chạy"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "Chưa có lần chạy nào được ghi."
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "Xóa lịch sử"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Không có Skill"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "Không có công cụ nào được gọi."
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "Nhập (ghi đè)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "Không nhập được"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "Thẻ này không còn hiệu lực: bản nháp đã được xử lý hoặc thay thế."
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "Mô hình không trả về văn bản."
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "Điểm cuối này trả về câu trả lời rỗng. Thử lại hoặc đổi mô hình."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "Nó trả lời bằng một lần gọi công cụ ({tools}) không thực hiện được. Thử lại hoặc đổi mô hình."
     },
     "skillRunManual": {
-        "message": "Manual"
+        "message": "Thủ công"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "Trang"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "thẻ cũ"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "đọc được {count} bản nháp từ câu trả lời"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "Tất cả"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "Công cụ của mô hình"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "Thao tác của tôi"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "Sự kiện trang"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "Thành công"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "Thất bại"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "Mọi Skill"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "Tìm công cụ, Skill hoặc lỗi…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "Đặt lại"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "Không có bản ghi nào khớp bộ lọc."
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "Dung lượng lưu trữ cục bộ đã dùng: {size}"
     },
     "exportChat": {
         "message": "Xuất hội thoại"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "Mô hình tạo video"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "Điểm cuối API ảnh"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "Tách khỏi điểm cuối trò chuyện. OpenRouter dùng https://openrouter.ai/api/v1/images."
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "Mặc định cho ảnh"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "Kích thước"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "Tỷ lệ khung"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "Chất lượng"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "Số ảnh mỗi yêu cầu"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "Seed (tùy chọn)"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "Định dạng"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "Nền"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "Tự động"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "Tạo video có như một loại mô hình nhưng chưa được triển khai. Việc gửi bị chặn."
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "Đang tạo ảnh…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "Tạo ảnh thất bại."
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "Nhà cung cấp không trả về ảnh nào."
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "Nhà cung cấp trả về ít ảnh hơn yêu cầu."
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "Đã hủy tạo ảnh."
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "{count} ảnh"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "Mở ảnh"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "Ảnh đã tạo"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "Mô tả ảnh bạn muốn tạo…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "Mô hình ảnh chỉ nhận tệp đính kèm là ảnh (dùng làm ảnh tham chiếu)."
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "Loại mô hình này không có Skill và không có suy ngẫm."
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "Tạo video chưa được triển khai."
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "Tạo video chưa dùng được."
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "API key bị từ chối. Kiểm tra cấu hình nhà cung cấp."
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "Nhà cung cấp báo lỗi thanh toán hoặc hạn mức."
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "Đã chạm giới hạn tần suất. Thử lại sau."
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "Prompt bị chính sách nội dung từ chối."
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "Mô hình này không hỗ trợ một trong các tùy chọn ảnh đã yêu cầu."
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "Nhà cung cấp này chưa có giao thức ảnh nào được triển khai."
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "Tạo ảnh quá thời gian."
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "Lỗi mạng khi tạo ảnh."
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "Nhà cung cấp không tạo được ảnh. Thử lại."
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "Ảnh tạo ra vượt giới hạn kích thước."
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "Thông tin chi tiết cần mô hình văn bản. Chọn trong cài đặt API."
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "Dùng ảnh này làm đầu vào cho lượt sau"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "Skill này khai báo công cụ; tạo ảnh không chạy được công cụ nên chỉ dùng prompt của nó."
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "Skill này yêu cầu trang hiện tại, nhưng không đọc được nội dung từ tab đang hoạt động."
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "Đọc trang hiện tại"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "Lấy nội dung tab đang hoạt động và đưa vào prompt (trò chuyện văn bản và tạo ảnh)."
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "Mô hình gọi công cụ ({tools}) suốt {count} lượt mà không đưa ra câu trả lời cuối. Thử lại, bớt công cụ đang bật, hoặc đổi mô hình."
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "Gọi công cụ ({tools}) thất bại, sau đó mô hình không trả lời. Kiểm tra cấu hình công cụ hoặc thử mô hình khác."
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "Công cụ ({tools}) đã chạy nhưng mô hình không đưa ra câu trả lời cuối. Thử lại hoặc đổi mô hình."
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "Sao chép tất cả"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "Gọi công cụ"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "Số vòng công cụ tối đa mỗi câu trả lời"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "vòng"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "Nếu mô hình vẫn gọi công cụ vượt số lượt này mà không có câu trả lời cuối, lượt đó kết thúc bằng một thông báo. Mặc định 6, phạm vi 1–20; giá trị cao hơn tốn thêm yêu cầu và tiền khi mô hình lặp. Thay đổi áp dụng từ tin nhắn tiếp theo."
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "Nhập nội dung từ website"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "Nguồn"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "Đã có mục cùng tên này"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "Ghi đè mục đã có"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "Tên"
     },
     "shareImportPrompt": {
         "message": "Prompt"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "Ví dụ mở đầu"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "Hủy"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "Nhập"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "Nhập thất bại"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "Nhập nội dung"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "Đã nhập"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "Đã hủy nhập"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "Mở phần quản lý"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "Không có mục chờ nhập"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "Loại"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "Mô tả"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "Đã nhập"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "Chia sẻ lên website"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "Nhập Skill từ website"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "Nhập MCP từ website"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "Chia sẻ lên website"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "Chia sẻ lên website"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Xuất bản Skill, kịch bản, công thức và máy chủ MCP thẳng lên thư viện nội dung."
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "Mã truy cập"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "Chưa cấu hình token chia sẻ."
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "Đã cấu hình:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "Kiểm tra kết nối"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "Xóa token"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "Tạo token ở trang tài khoản trên website, dán vào đây rồi lưu."
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "Mở tài khoản website"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "Hãy dán token chia sẻ trước."
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "Token hợp lệ."
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "Token không hợp lệ hoặc đã bị thu hồi."
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "Không liên lạc được với website."
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "Xóa token chia sẻ đã lưu?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "Cần token chia sẻ"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "Tạo token ở trang tài khoản trên website rồi dán vào cài đặt cllama."
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "Mở cài đặt"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "Mở tài khoản website"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "Token chia sẻ không hợp lệ"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "Token có thể đã bị thu hồi trên website. Tạo token mới và cập nhật cài đặt cllama."
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "Đã chia sẻ"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "Đã xuất bản lên thư viện nội dung."
     },
     "shareItemTitle": {
-        "message": "Item"
+        "message": "Mục"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "Xem chi tiết"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "Không thể chia sẻ nội dung"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "Sửa các trường bên dưới rồi chia sẻ lại."
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "Nội dung đã tồn tại"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "Đã có mục cùng slug."
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "Chia sẻ thất bại"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "Không liên lạc được với website. Kiểm tra kết nối rồi thử lại."
     },
     "nameLimitError": {
         "message": "Tên quá dài: tối đa 10 ký tự tiếng Trung/Nhật hoặc 50 chữ cái."
     },
     "retry": {
-        "message": "Retry"
+        "message": "Thử lại"
     },
     "siteShareSite": {
         "message": "Website"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "Sao lưu đám mây"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "Sao lưu tài khoản"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "Đồng bộ dữ liệu giữa các thiết bị (thủ công)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "Tạo token chia sẻ ở trang tài khoản trên website rồi dán vào tab «Chia sẻ lên website»."
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "Mã hóa"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "Cụm mật khẩu (mã hóa đầu-cuối; website không giải mã được)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "Theo tài khoản của tôi (không cụm mật khẩu; website có thể giúp khôi phục)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "Dùng khóa entropy cao do máy chủ tạo. Ai có token chia sẻ của bạn đều giải mã được."
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "Cụm mật khẩu của bản sao lưu"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "Xác nhận cụm mật khẩu"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "Gợi ý cụm mật khẩu (tùy chọn, lưu dạng văn bản thường)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "Phần sẽ sao lưu"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "Cụm mật khẩu không bao giờ được tải lên. Nếu quên, bản sao lưu dùng cụm mật khẩu không thể khôi phục. Hãy giữ thêm một bản sao lưu cục bộ."
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "Sao lưu ngay"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "Khôi phục từ đám mây"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "Xóa bản sao lưu trên đám mây"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "Hãy cấu hình token chia sẻ trước (tab «Chia sẻ lên website»)."
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "Nhập cụm mật khẩu của bản sao lưu."
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "Hai cụm mật khẩu không khớp."
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "Đã tải bản sao lưu lên."
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "Đã khôi phục từ bản sao lưu trên đám mây."
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "Đã xóa bản sao lưu trên đám mây."
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "Trên đám mây có bản sao lưu mới hơn (bản sửa {revision}). Ghi đè?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "Sao lưu thất bại: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "Xóa bản sao lưu trên đám mây? Không thể hoàn tác."
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "Không giải mã được: cụm mật khẩu sai hoặc bản sao lưu hỏng."
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "Chưa có bản sao lưu trên đám mây."
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "Bản sao lưu này có {keys} mục ({sessions} cuộc trò chuyện). Khôi phục sẽ ghi đè dữ liệu cục bộ. Tiếp tục?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "Khóa tài khoản đã sẵn sàng (phiên bản {version})."
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "Website này không có sao lưu theo tài khoản."
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "Xác minh email trên website để dùng sao lưu theo tài khoản."
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "Bản sao lưu không có dữ liệu khôi phục được."
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "Bản sao lưu quá lớn cho đám mây. Dùng bản sao lưu cục bộ."
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "Ghi chú đã học"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "Sao lưu"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "Khôi phục"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "Kết nối tài khoản"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "Hoàn tác lần khôi phục gần nhất"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "Quay về ảnh chụp trước lần khôi phục gần nhất? Thay đổi hiện tại sẽ bị ghi đè."
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "Đã khôi phục ảnh chụp trước lần khôi phục gần nhất."
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "Không tìm thấy ảnh chụp để khôi phục."
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "Xuất ra tệp"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "Khôi phục từ tệp"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "Tài khoản"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "Sao lưu cục bộ"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "Sao lưu lên đám mây"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "Xem thông tin tài khoản"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "Khôi phục thay thế dữ liệu cục bộ của các mục có trong bản sao lưu; các mục không có giữ nguyên. Trước đó hệ thống tự lưu một ảnh chụp."
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "Mỗi lần khôi phục đều lưu ảnh chụp trước, nên có thể hoàn tác."
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "Hãy chọn tệp .json trước (chỉ hỗ trợ .json)."
     },
     "artifactServiceHint": {
         "message": "Dùng API đã cấu hình này theo mặc định khi mục chạy. Liên kết chỉ được lưu cục bộ và không được đưa vào xuất/nhập."
@@ -1589,7 +1615,7 @@
         "message": "Sao lưu đám mây cần đăng ký đang hoạt động."
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "Chế độ thảo luận"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "Chế độ được cố định khi tạo kịch bản. Tạo bản sao để dùng chế độ khác."
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "Mô hình trọng tài mặc định"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "Chưa cấu hình mô hình quyết định"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "Cấu hình «Default judge model» trước khi dùng kịch bản bàn tròn."
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "Trọng tài mặc định phải là mô hình loại quyết định."
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "Kịch bản bàn tròn cần một «Default judge model»."
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "Nhân vật"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "Mỗi nhân vật có prompt riêng và mô hình tùy chọn. Prompt của kịch bản dùng chung cho tất cả."
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "Thêm nhân vật"
+    },
+    "rename": {
+        "message": "Đổi tên",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "Bỏ"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "Tên"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "Prompt của nhân vật"
     },
     "characterModelLabel": {
-        "message": "Model"
+        "message": "Mô hình"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "Kế thừa mô hình của kịch bản"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "Tạo bản sao"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "Tạo bản sao thành {mode}"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "Bản sao này thừa hưởng nội dung từ kịch bản chính. Sửa prompt hoặc nhân vật ở kịch bản chính."
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "Bản sao"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "Chính"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "Thiếu mô hình trọng tài"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "Mở cài đặt"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "Thêm ít nhất một nhân vật trước khi chọn chế độ nhiều nhân vật."
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "Kịch bản có nhân vật phải dùng mô hình văn bản hoặc loại quyết định."
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "Bản sao này thừa hưởng từ kịch bản chính không còn tồn tại."
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "Trò chuyện nhiều nhân vật chưa được bật; cấu hình vẫn được lưu."
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "Xóa kịch bản chính này và các bản sao?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "Chế độ này đã có trong nhóm kịch bản."
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "Nhân vật không rõ: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "Gọi một nhân vật"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "Kịch bản này không có nhân vật."
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "Không có nhân vật phù hợp."
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "Tạo kịch bản mới để dùng nhân vật; chế độ được cố định khi tạo."
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "Lịch sử nén"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "Dùng chung"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "Chưa nén gì."
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "Không tạo được bản tóm tắt."
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "Đang nén ngữ cảnh…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "Xem bản tóm tắt nén"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "Nhân vật"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "Xóa tất cả"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "Xóa tất cả bản tóm tắt nén?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "Ngữ cảnh đã dài (khoảng {tokens} token). Nén trước khi gửi?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "Nén ngữ cảnh"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "Nén và gửi"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "Gửi mà không nén"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "Số người nói mỗi lượt"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "Số nhân vật được trả lời trong một lượt bàn tròn (1–8). Trọng tài có thể dừng sớm; lượt @ cũng tính vào mức này."
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "Hiện mô hình cạnh tên nhân vật"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "Tắt: chỉ tên nhân vật. Bật: hiện «Tên · mô hình» trong câu trả lời của nhân vật."
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "Trọng tài không quyết định được ({error}); đang chờ bạn nhập."
+    },
+    "edit": {
+        "message": "Sửa"
+    },
+    "scenarioListEmpty": {
+        "message": "Chưa có kịch bản trò chuyện nào. Hãy thêm mới hoặc nhập từ thư viện nội dung."
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} nhân vật"
+    },
+    "insightEmpty": {
+        "message": "Chưa có kết quả phân tích. Chọn một công thức để phân tích trang hiện tại."
+    },
+    "insightOpenPage": {
+        "message": "Mở trang nguồn"
+    },
+    "recipeListEmpty": {
+        "message": "Chưa có công thức phân tích. Thêm một công thức — nó sẽ thành nút ở thanh bên và mục menu chuột phải."
+    },
+    "anchorListEmpty": {
+        "message": "Chưa có neo nội dung. Thêm tiền tố URL và bộ chọn CSS."
+    },
+    "navGroupAiService": {
+        "message": "Dịch vụ AI"
+    },
+    "navGroupChat": {
+        "message": "Trò chuyện"
+    },
+    "navGroupInsight": {
+        "message": "Phân tích"
+    },
+    "navGroupData": {
+        "message": "Dữ liệu"
+    },
+    "navGroupApp": {
+        "message": "Ứng dụng"
+    },
+    "navGenerationParams": {
+        "message": "Tham số tạo"
+    },
+    "navScenarios": {
+        "message": "Kịch bản"
+    },
+    "navRuns": {
+        "message": "Lịch sử chạy"
+    },
+    "insightParamsTitle": {
+        "message": "Tham số phân tích"
+    },
+    "aboutVersion": {
+        "message": "Phiên bản"
+    },
+    "aboutLinks": {
+        "message": "Liên kết"
+    },
+    "cloudBusyBackup": {
+        "message": "Đang sao lưu lên đám mây…"
+    },
+    "cloudBusyRestore": {
+        "message": "Đang khôi phục từ đám mây…"
+    },
+    "cloudBusyDelete": {
+        "message": "Đang xóa bản sao lưu trên đám mây…"
+    },
+    "cloudBusyStepData": {
+        "message": "Đang chuẩn bị dữ liệu"
+    },
+    "cloudBusyStepKey": {
+        "message": "Đang lấy khóa mã hóa"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "Đang mã hóa bản sao lưu"
+    },
+    "cloudBusyStepUpload": {
+        "message": "Đang tải bản sao lưu lên"
+    },
+    "cloudBusyStepDownload": {
+        "message": "Đang tải bản sao lưu xuống"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "Đang giải mã bản sao lưu"
+    },
+    "cloudBusyStepApply": {
+        "message": "Đang khôi phục dữ liệu"
+    },
+    "cloudBusyStepDone": {
+        "message": "Xong"
+    },
+    "cloudBusyStepDelete": {
+        "message": "Đang xóa"
+    },
+    "cloudBusyHint": {
+        "message": "Vui lòng giữ cửa sổ này mở cho đến khi hoàn tất."
+    },
+    "connectCanceled": {
+        "message": "Đã hủy ủy quyền."
+    },
+    "connectAuthLoadFailed": {
+        "message": "Trang ủy quyền của trang web không quay lại tiện ích này (ID: {id}). Trang web có thể chỉ cho phép bản từ cửa hàng (bản tải cục bộ có ID khác), hoặc mạng/proxy đã chặn cửa sổ ủy quyền. Bạn cũng có thể dán mã truy cập ở trang Tài khoản."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "Lần tải lên này khoảng {size}. Bỏ chọn các mục lớn (lịch sử trò chuyện, dữ liệu phân tích) rồi thử lại, hoặc tăng giới hạn tải lên của trang web."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "Trình duyệt này không hỗ trợ đăng nhập tự động (Firefox cho Android không có API identity). Hãy dán mã truy cập được tạo ở trang Tài khoản của trang web vào bên dưới; sao lưu và khôi phục đám mây vẫn hoạt động."
+    },
+    "navGroupOther": {
+        "message": "Khác"
+    },
+    "railSideLabel": {
+        "message": "Vị trí thanh điều hướng"
+    },
+    "railSideLeft": {
+        "message": "Bên trái"
+    },
+    "railSideRight": {
+        "message": "Bên phải"
+    },
+    "railShowLabels": {
+        "message": "Hiện tên dưới biểu tượng"
+    },
+    "railSideHint": {
+        "message": "Áp dụng cho thanh điều hướng của giao diện hợp nhất khi cửa sổ rộng."
+    },
+    "help": {
+        "message": "Trợ giúp"
+    },
+    "connectDone": {
+        "message": "Đã kết nối."
+    },
+    "connectFailed": {
+        "message": "Không thể kết nối."
+    },
+    "connectUnsupported": {
+        "message": "Trình duyệt này không hỗ trợ đăng nhập tự động. Hãy dán token thay thế."
+    },
+    "reportActions": {
+        "message": "Hành động"
+    },
+    "reportBase": {
+        "message": "Cấu hình cơ bản"
+    },
+    "reportBookmarks": {
+        "message": "Đã đánh dấu"
+    },
+    "reportChat": {
+        "message": "Lịch sử trò chuyện"
+    },
+    "reportInsights": {
+        "message": "Thông tin chi tiết"
+    },
+    "reportLearn": {
+        "message": "Ghi chú đã học"
+    },
+    "reportMcp": {
+        "message": "Máy chủ MCP"
+    },
+    "reportProviders": {
+        "message": "Nhà cung cấp API"
+    },
+    "reportScenarios": {
+        "message": "Kịch bản"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "Neo nội dung"
+    },
+    "restorePreviewTitle": {
+        "message": "Xem trước khôi phục"
+    },
+    "restoreReplaceHint": {
+        "message": "Các mục trên thay thế dữ liệu cục bộ; các mục khác giữ nguyên."
+    },
+    "restoreSnapshotHint": {
+        "message": "Ảnh chụp cục bộ được lưu tự động trước khi khôi phục."
+    },
+    "helpUnavailable": {
+        "message": "Không tải được nội dung trợ giúp."
+    },
+    "themeSwitchToDark": {
+        "message": "Chuyển sang giao diện tối"
+    },
+    "themeSwitchToLight": {
+        "message": "Chuyển sang giao diện sáng"
     }
 }

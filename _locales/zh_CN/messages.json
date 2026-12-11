@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "约 {count} 条"
+    },
     "extensionName": {
         "message": "cllama — AI 聊天侧边栏与网页助手"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "深度洞察"
+    },
+    "modelListError": {
+        "message": "获取模型列表失败"
+    },
+    "navBasicSettings": {
+        "message": "基础设置"
+    },
+    "paneBack": {
+        "message": "返回"
+    },
+    "selectAll": {
+        "message": "全选"
     },
     "urlCssSelector": {
         "message": "内容锚点"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "技能列表"
     },
     "skillListEmpty": {
         "message": "尚未配置 Skill。点击“新增 Skill”创建。"
@@ -64,7 +79,7 @@
         "message": "提示词"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "工具（逗号分隔）"
     },
     "skillToolsHint": {
         "message": "一个工具一行：选择工具（说明会自动显示），可选填写 JSON 默认参数，然后保存。MCP 服务器提供的工具名以 mcp_ 开头。"
@@ -82,7 +97,7 @@
         "message": "暂无工具，点击“添加工具”添加。"
     },
     "expSkills": {
-        "message": "Skills"
+        "message": "技能"
     },
     "skillHelp": {
         "message": "技能是可复用的能力。在聊天里输入“/”选择（或交给自动选择）。技能会把自己的指令加到对话中，并可调用你在下方绑定的工具。MCP 工具只有被技能允许后才会执行。"
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "智能对话"
+    },
+    "chatSessions": {
+        "message": "会话历史"
     },
     "scenario": {
         "message": "场景"
@@ -209,6 +227,14 @@
     },
     "confirmDeleteChat": {
         "message": "删除本对话？此操作无法撤销。"
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "删除该场景下的全部聊天记录？此操作无法撤销。",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "删除这条聊天记录？此操作无法撤销。",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "insightifyPageError1": {
         "message": "标题和内容为空，不能生成页面相关信息。"
@@ -1331,7 +1357,7 @@
         "message": "网站地址"
     },
     "siteShareTokenLabel": {
-        "message": "分享令牌"
+        "message": "访问令牌"
     },
     "siteShareNotConfigured": {
         "message": "尚未配置分享令牌。"
@@ -1610,7 +1636,7 @@
         "message": "云端备份"
     },
     "viewCloudBackup": {
-        "message": "查看云端备份"
+        "message": "查看账户信息"
     },
     "restoreWarning": {
         "message": "恢复会替换备份中包含的本地类别；未包含的类别保持不变。恢复前会自动保存快照。"
@@ -1686,6 +1712,10 @@
     },
     "addCharacter": {
         "message": "添加角色"
+    },
+    "rename": {
+        "message": "重命名",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
         "message": "移除"
@@ -1809,5 +1839,140 @@
     },
     "judgeDecisionFailed": {
         "message": "裁判无法给出决定（{error}），等待你发言。"
+    },
+    "edit": {
+        "message": "编辑"
+    },
+    "scenarioListEmpty": {
+        "message": "还没有聊天场景。新增一个，或从内容库导入。"
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} 个角色"
+    },
+    "insightEmpty": {
+        "message": "还没有洞察结果。选一个配方来分析当前网页。"
+    },
+    "insightOpenPage": {
+        "message": "打开原网页"
+    },
+    "recipeListEmpty": {
+        "message": "还没有洞察配方。新增后它会变成侧栏按钮和右键菜单项。"
+    },
+    "anchorListEmpty": {
+        "message": "还没有内容锚点。新增一条网址前缀和 CSS 选择器来精确定位内容。"
+    },
+    "navGroupAiService": {
+        "message": "AI 服务"
+    },
+    "navGroupChat": {
+        "message": "对话"
+    },
+    "navGroupInsight": {
+        "message": "洞察"
+    },
+    "navGroupData": {
+        "message": "数据"
+    },
+    "navGroupApp": {
+        "message": "应用"
+    },
+    "navGenerationParams": {
+        "message": "生成参数"
+    },
+    "navScenarios": {
+        "message": "场景"
+    },
+    "navRuns": {
+        "message": "运行记录"
+    },
+    "insightParamsTitle": {
+        "message": "洞察参数"
+    },
+    "aboutVersion": {
+        "message": "版本"
+    },
+    "aboutLinks": {
+        "message": "链接"
+    },
+    "cloudBusyBackup": {
+        "message": "正在备份到云端…"
+    },
+    "cloudBusyRestore": {
+        "message": "正在从云端恢复…"
+    },
+    "cloudBusyDelete": {
+        "message": "正在删除云端备份…"
+    },
+    "cloudBusyStepData": {
+        "message": "准备数据"
+    },
+    "cloudBusyStepKey": {
+        "message": "获取加密密钥"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "加密备份"
+    },
+    "cloudBusyStepUpload": {
+        "message": "上传备份"
+    },
+    "cloudBusyStepDownload": {
+        "message": "下载备份"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "解密备份"
+    },
+    "cloudBusyStepApply": {
+        "message": "恢复数据"
+    },
+    "cloudBusyStepDone": {
+        "message": "完成"
+    },
+    "cloudBusyStepDelete": {
+        "message": "删除中"
+    },
+    "cloudBusyHint": {
+        "message": "请保持此窗口打开，直到操作完成。"
+    },
+    "connectCanceled": {
+        "message": "授权已取消。"
+    },
+    "connectAuthLoadFailed": {
+        "message": "网站授权页没能回到本扩展（扩展 ID：{id}）。可能是网站只允许商店版的扩展 ID，而当前加载的是本地开发版（ID 随路径变化）；也可能是授权窗口被网络/代理拦截。可以改用「账号」页手动粘贴访问令牌。"
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "本次上传约 {size}。请取消勾选体积较大的类别（聊天记录、深度洞察数据）后重试，或让网站调大上传限制。"
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "当前环境不支持自动登录（Android 版 Firefox 没有 identity 接口）。请在下方粘贴网站账号页创建的访问令牌；云端备份与恢复仍然可用。"
+    },
+    "navGroupOther": {
+        "message": "其他"
+    },
+    "railSideLabel": {
+        "message": "导航条位置"
+    },
+    "railSideLeft": {
+        "message": "左侧"
+    },
+    "railSideRight": {
+        "message": "右侧"
+    },
+    "railShowLabels": {
+        "message": "显示图标下方的文字"
+    },
+    "railSideHint": {
+        "message": "仅作用于统一界面在宽窗口下的导航条。"
+    },
+    "help": {
+        "message": "帮助"
+    },
+    "helpUnavailable": {
+        "message": "帮助内容加载失败。"
+    },
+    "themeSwitchToDark": {
+        "message": "切换到暗色主题"
+    },
+    "themeSwitchToLight": {
+        "message": "切换到亮色主题"
     }
 }

@@ -56,36 +56,10 @@
         <div class="row">
           <div class="col"><h3 style="margin-bottom: 0px;padding-top: 3px;">cllama-<span class="i18n" i18n="text">settings</span></h3></div>
           <div class="col-auto ms-auto">
-            <div class="nav-item dropdown">
-              <button class="btn btn-link nav-link px-0 dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown"
-                data-bs-display="static" aria-label="Toggle theme (auto)">
-                <svg class="bi me-2 theme-icon-active"><use href="#circle-half"></use></svg>
-                <span class="d-none ms-2" id="bd-theme-text">Toggle theme</span>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="bd-theme-text">
-                <li>
-                  <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
-                    <svg class="bi me-2 opacity-50 theme-icon"><use href="#sun-fill"></use></svg>
-                    Light
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
-                    <svg class="bi me-2 opacity-50 theme-icon"><use href="#moon-stars-fill"></use></svg>
-                    Dark
-                  </button>
-                </li>
-                <li>
-                  <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true">
-                    <svg class="bi me-2 opacity-50 theme-icon" width="1em" height="1em">
-                      <use href="#circle-half"></use></svg>
-                    Auto
-                    <svg class="bi ms-auto d-none" width="1em" height="1em">
-                      <use href="#check2"></use></svg>
-                  </button>
-                </li>
-              </ul>
-            </div>
+            <button class="btn btn-link nav-link px-0 d-flex align-items-center" id="bd-theme" type="button"
+              data-theme-toggle aria-label="Toggle theme">
+              <svg class="bi theme-icon-active"><use href="#moon-stars-fill"></use></svg>
+            </button>
           </div>
         </div>
     </div>
@@ -165,6 +139,7 @@
           <div class="text-center mb-3">
             <div class="small text-muted"><span class="i18n">siteShareSite</span>: <code id="siteShareBase"></code></div>
           </div>
+          <div id="cloudAutoSignInHint" class="alert alert-warning small mb-3 i18n" hidden>cloudAutoSignInUnsupportedHint</div>
           <div class="mb-3">
             <label class="form-label small mb-1 i18n" for="siteShareToken">siteShareTokenLabel</label>
             <input type="password" class="form-control" id="siteShareToken" autocomplete="off" spellcheck="false"
@@ -428,6 +403,23 @@
 
     </div>
   </div>
+
+  <!-- Cloud backup / restore / delete run behind this overlay: a real round-trip
+       must show its progress, and the overlay also blocks a second click. -->
+  <div id="cloudBusy" class="cloud-busy" hidden aria-live="polite">
+    <div class="cloud-busy__card" role="status">
+      <div class="cloud-busy__title" id="cloudBusyTitle"></div>
+      <div class="cloud-busy__bar" id="cloudBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="cloud-busy__fill" id="cloudBusyFill"></div>
+      </div>
+      <div class="cloud-busy__meta">
+        <span id="cloudBusyStep"></span>
+        <span id="cloudBusyPercent"></span>
+      </div>
+      <p class="cloud-busy__hint i18n">cloudBusyHint</p>
+    </div>
+  </div>
+
   <script src="options.js" type="module"></script>
 </body>
 </html>

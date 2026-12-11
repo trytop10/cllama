@@ -11,11 +11,13 @@ DIST_DIR="dist"
 EXCLUDES=(
     "--exclude=$TEMP_DIR"
     "--exclude=$DIST_DIR"
-    "--exclude=cllama.sh"
     "--exclude=.git*"
     "--exclude=doc/"
     # Local self-check scripts (node tools/*.test.mjs) — never shipped.
     "--exclude=tools/"
+    # Developer/collaboration files, not extension code.
+    "--exclude=AGENTS.md"
+    "--exclude=build.sh"
 )
 
 # Modes
@@ -85,6 +87,9 @@ if $android_mode; then
 elif $chrome_mode; then
     echo "Chrome mode: using default manifest.json"
     rm -f manifest.firefox.json manifest.android.json
+    # The desktop packages run their own platform files; the Android sources
+    # have no business shipping in them.
+    rm -f background.android.js content_script.android.js option/options.android.css
 else
     echo "Firefox mode: applying Firefox manifest"
     if [ -f manifest.firefox.json ]; then
@@ -94,6 +99,7 @@ else
         echo "Warning: manifest.firefox.json not found"
     fi
     rm -f manifest.android.json
+    rm -f background.android.js content_script.android.js option/options.android.css
 fi
 
 # --- 2. Minification ---
@@ -141,7 +147,7 @@ else
         fi
         
         # Minify CSS in other directories
-        for dir in chat insightify option popup viewer; do
+        for dir in chat hub insightify option viewer; do
             if [ -d "$dir" ]; then
                 find "$dir" -type f -name "*.css" -not -name "*.min.css" -print0 | while IFS= read -r -d '' file; do
                     echo "Minifying $file..."
@@ -153,7 +159,7 @@ else
     
     # Minify JS in other directories
     if command -v uglifyjs &> /dev/null; then
-        for dir in chat insightify option popup viewer; do
+        for dir in chat hub insightify option viewer; do
             if [ -d "$dir" ]; then
                 find "$dir" -type f -name "*.js" -not -name "*.min.js" -print0 | while IFS= read -r -d '' file; do
                     echo "Minifying $file..."

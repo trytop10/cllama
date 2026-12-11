@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} зап."
+    },
     "extensionName": {
         "message": "cllama — ИИ-чат в боковой панели"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "Глубокий анализ"
+    },
+    "modelListError": {
+        "message": "Не удалось получить список моделей"
+    },
+    "navBasicSettings": {
+        "message": "Основные настройки"
+    },
+    "paneBack": {
+        "message": "Назад"
+    },
+    "selectAll": {
+        "message": "Выбрать всё"
     },
     "urlCssSelector": {
         "message": "Якорь контента"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Список Skills"
     },
     "skillListEmpty": {
         "message": "Skill не настроен. Нажмите Добавить Skill."
@@ -64,16 +79,16 @@
         "message": "Подсказка"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "Инструменты (через запятую)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "Одна строка на инструмент: выберите его (описание появится само), при необходимости впишите аргументы по умолчанию в JSON и сохраните. Инструменты серверов MCP начинаются с mcp_."
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill — это повторно используемая возможность. Выберите его в чате через «/» (или доверьте автовыбору). Skill добавляет свои инструкции и может пользоваться инструментами, которые вы привязали ниже. Инструменты MCP выполняются только тогда, когда Skill их разрешает."
     },
     "skillPickerEmpty": {
         "message": "Нет доступных навыков. Добавьте их в Настройки."
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "Умный чат"
+    },
+    "chatSessions": {
+        "message": "История чатов"
     },
     "scenario": {
         "message": "Сценарий"
@@ -248,6 +266,14 @@
     },
     "confirmDeleteChat": {
         "message": "Удалить этот диалог? Это действие нельзя отменить."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "Удалить ВСЕ разговоры в этом сценарии? Это действие нельзя отменить.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "Удалить этот разговор? Это действие нельзя отменить.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "apiSettingsCreativityLabel": {
         "message": "Креативность (0-2)"
@@ -428,7 +454,7 @@
         "message": "Добавить сервер"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Серверы MCP (Model Context Protocol) по Streamable HTTP. Их инструменты регистрируются как mcp_*, но модель может вызвать инструмент, только если Skill это разрешает: откройте Skill и добавьте нужные ему инструменты mcp_* (автовыбор тоже использует лишь разрешённые). Серверам, которые понимают только stdio, нужен шлюз вроде supergateway."
     },
     "mcpServersEmpty": {
         "message": "Серверы MCP не настроены."
@@ -566,121 +592,121 @@
         "message": "Показывает в чате список кликабельных вариантов, чтобы пользователь выбирал щелчком, а не вводом номера; до подтверждения ничего не выбрано."
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "сбой"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "не подтверждено, пропущено"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "Выполнить «{tool}»?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "Запрошено Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "Выполнить один раз"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "Всегда разрешать в этом чате"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "Отклонить"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "Этот инструмент записывает ваши данные."
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "Этот инструмент обращается к внешнему сервису."
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "Модель (необязательно)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "Выполнить этот Skill на указанном источнике данных вместо текущей модели."
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "Использовать текущую модель"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "История выполнения"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "Записей о выполнении пока нет."
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "Очистить историю"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Без Skill"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "Ни один инструмент не вызывался."
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "Импорт (перезаписать)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "Не удалось импортировать"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "Эта карточка больше не действует: черновики уже обработаны или заменены."
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "Модель не вернула текст."
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "Этот эндпоинт прислал пустой ответ. Повторите попытку или смените модель."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "Он ответил вызовом инструмента ({tools}), который не удалось выполнить. Повторите попытку или смените модель."
     },
     "skillRunManual": {
-        "message": "Manual"
+        "message": "Вручную"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "Страница"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "устаревшая карточка"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "из ответа прочитано черновиков: {count}"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "Все"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "Инструменты модели"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "Мои действия"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "События страницы"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "Успешно"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "Сбой"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "Все Skills"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "Найти инструмент, Skill или ошибку…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "Сбросить"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "Ни одна запись не подходит под фильтр."
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "Занято локального хранилища: {size}"
     },
     "exportChat": {
         "message": "Экспорт чата"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "Модель генерации видео"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "Эндпоинт API изображений"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "Это отдельно от эндпоинта чата. OpenRouter использует https://openrouter.ai/api/v1/images."
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "Параметры изображений по умолчанию"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "Размер"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "Соотношение сторон"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "Качество"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "Изображений на запрос"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "Seed (необязательно)"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "Формат"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "Фон"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "Авто"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "Генерация видео есть как тип модели, но ещё не реализована. Отправка блокируется."
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "Создаём изображение…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "Не удалось создать изображение."
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "Сервис не вернул ни одного изображения."
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "Сервис вернул меньше изображений, чем запрошено."
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "Создание изображения отменено."
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "изображений: {count}"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "Открыть изображение"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "Созданное изображение"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "Опишите изображение, которое хотите получить…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "Модели изображений принимают только вложения-картинки (они используются как образцы)."
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "Для этого типа модели нет ни Skills, ни рефлексии."
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "Генерация видео пока не реализована."
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "Генерация видео пока недоступна."
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "API-ключ отклонён. Проверьте настройки поставщика."
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "Поставщик сообщает о проблеме с оплатой или квотой."
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "Достигнут лимит запросов. Повторите позже."
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "Промпт отклонён правилами содержимого."
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "Эта модель не поддерживает одну из запрошенных опций изображения."
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "Для этого поставщика протокол изображений пока не реализован."
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "Истекло время создания изображения."
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "Сетевая ошибка при создании изображения."
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "Поставщик не смог создать изображение. Повторите попытку."
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "Созданное изображение превышает предел размера."
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "Для глубокого анализа нужна текстовая модель. Выберите её в настройках API."
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "Использовать это изображение как вход следующего круга"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "Этот Skill объявляет инструменты, но генерация изображений не умеет их вызывать, поэтому использован только его промпт."
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "Этот Skill запрашивает текущую страницу, но из активной вкладки не удалось прочитать содержимое."
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "Читать текущую страницу"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "Взять содержимое активной вкладки и включить его в промпт (текстовый чат и генерация изображений)."
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "Модель вызывала инструменты ({tools}) {count} кругов и так и не дала итоговый ответ. Повторите попытку, отключите часть инструментов или смените модель."
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "Вызовы инструментов ({tools}) не удались, после чего модель ничего не ответила. Проверьте настройки инструментов или попробуйте другую модель."
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "Инструменты ({tools}) отработали, но итогового ответа модель не дала. Повторите попытку или смените модель."
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "Копировать всё"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "Вызовы инструментов"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "Максимум кругов инструментов на ответ"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "кругов"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "Если модель продолжает вызывать инструменты сверх этого числа кругов и не даёт итоговый ответ, ход заканчивается уведомлением. По умолчанию 6, диапазон 1–20; большие значения стоят больше запросов и денег, когда модель зацикливается. Изменения применяются со следующего сообщения."
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "Импорт содержимого с сайта"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "Источник"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "Запись с таким именем уже есть"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "Перезаписать существующую запись"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "Имя"
     },
     "shareImportPrompt": {
-        "message": "Prompt"
+        "message": "Промпт"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "Пример открытия"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "Отмена"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "Импорт"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "Импорт не удался"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "Импорт содержимого"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "Импортировано"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "Импорт отменён"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "Открыть управление"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "Нет ожидающего импорта"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "Тип"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "Описание"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "Импортировано"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "Поделиться на сайте"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "Импортировать Skill с сайта"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "Импортировать MCP с сайта"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "Публикация на сайте"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "Публикация на сайте"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Публикуйте Skills, сценарии, рецепты и серверы MCP прямо в библиотеку контента."
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "Токен доступа"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "Токен доступа не настроен."
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "Настроено:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "Проверить соединение"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "Удалить токен"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "Создайте токен на странице аккаунта на сайте, вставьте его здесь и сохраните."
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "Открыть аккаунт на сайте"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "Сначала вставьте токен доступа."
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "Токен действителен."
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "Токен недействителен или отозван."
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "Сайт недоступен."
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "Удалить сохранённый токен доступа?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "Нужен токен доступа"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "Создайте токен на странице аккаунта на сайте и вставьте его в настройки cllama."
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "Открыть настройки"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "Открыть аккаунт на сайте"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "Токен доступа недействителен"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "Возможно, токен отозван на сайте. Создайте новый и обновите настройки cllama."
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "Опубликовано"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "Опубликовано в библиотеке контента."
     },
     "shareItemTitle": {
-        "message": "Item"
+        "message": "Запись"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "Посмотреть подробности"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "Содержимое нельзя опубликовать"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "Исправьте поля ниже и опубликуйте ещё раз."
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "Такое содержимое уже есть"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "Запись с таким же slug уже есть."
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "Не удалось опубликовать"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "Сайт недоступен. Проверьте соединение и повторите."
     },
     "nameLimitError": {
         "message": "Имя слишком длинное: не более 10 китайских/японских символов или 50 букв."
     },
     "retry": {
-        "message": "Retry"
+        "message": "Повторить"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "Сайт"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "Облачная копия"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "Копия аккаунта"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "Синхронизация данных между устройствами (вручную)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "Создайте токен доступа на странице аккаунта на сайте и вставьте его на вкладке «Публикация на сайте»."
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "Шифрование"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "Кодовая фраза (сквозное шифрование; сайт не может расшифровать)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "Как в аккаунте (без кодовой фразы; сайт может помочь восстановить)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "Используется ключ с высокой энтропией, выведенный сервером. Любой, у кого есть ваш токен доступа, сможет расшифровать."
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "Кодовая фраза копии"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "Подтвердите кодовую фразу"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "Подсказка к кодовой фразе (необязательно, хранится открыто)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "Что копировать"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "Кодовая фраза никогда не загружается. Если её забыть, резервную копию с кодовой фразой не восстановить. Держите и локальную копию."
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "Скопировать сейчас"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "Восстановить из облака"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "Удалить облачную копию"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "Сначала настройте токен доступа (вкладка «Публикация на сайте»)."
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "Введите кодовую фразу копии."
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "Кодовые фразы не совпадают."
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "Копия загружена."
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "Восстановлено из облачной копии."
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "Облачная копия удалена."
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "В облаке более новая копия (ревизия {revision}). Перезаписать?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "Копирование не удалось: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "Удалить облачную копию? Отменить это нельзя."
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "Не удаётся расшифровать: неверная кодовая фраза или повреждённая копия."
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "Облачной копии пока нет."
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "В копии {keys} элементов ({sessions} чатов). Восстановление перезапишет локальные данные. Продолжить?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "Ключ аккаунта готов (версия {version})."
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "На этом сайте нет резервных копий по аккаунту."
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "Подтвердите e-mail на сайте, чтобы использовать копии по аккаунту."
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "В копии нет данных для восстановления."
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "Копия слишком велика для облака. Используйте локальную копию."
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "Выученные заметки"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "Резервная копия"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "Восстановление"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "Подключить аккаунт"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "Отменить последнее восстановление"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "Вернуться к снимку до последнего восстановления? Текущие изменения будут перезаписаны."
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "Восстановлен снимок до последнего восстановления."
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "Снимок для восстановления не найден."
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "Экспорт в файл"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "Восстановить из файла"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "Аккаунт"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "Скопировать локально"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "Скопировать в облако"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "Сведения об аккаунте"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "Восстановление заменяет локальные данные категорий, которые есть в копии; остальные категории не меняются. Перед этим автоматически сохраняется снимок."
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "Перед каждым восстановлением сохраняется снимок, поэтому его можно отменить."
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "Сначала выберите файл .json (поддерживается только .json)."
     },
     "artifactServiceHint": {
         "message": "По умолчанию использовать этот настроенный API при запуске элемента. Привязка хранится только локально и не входит в экспорт или импорт."
@@ -1589,7 +1615,7 @@
         "message": "Для облачной резервной копии требуется активная подписка."
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "Режим обсуждения"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "Режим задаётся при создании сценария. Для другого режима создайте копию."
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "Модель-судья по умолчанию"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "Модель решений не настроена"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "Настройте «Default judge model», прежде чем использовать сценарии круглого стола."
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "Модель-судья должна быть моделью решений."
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "Сценариям круглого стола нужна «Default judge model»."
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "Персонажи"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "У каждого персонажа свой промпт и необязательная модель. Промпт сценария общий для всех."
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "Добавить персонажа"
+    },
+    "rename": {
+        "message": "Переименовать",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "Убрать"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "Имя"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "Промпт персонажа"
     },
     "characterModelLabel": {
-        "message": "Model"
+        "message": "Модель"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "Наследовать модель сценария"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "Дублировать"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "Дублировать как {mode}"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "Эта копия наследует содержимое основного сценария. Меняйте промпты и персонажей в основном."
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "Копия"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "Основной"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "Нет модели-судьи"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "Открыть настройки"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "Добавьте хотя бы одного персонажа, прежде чем выбирать режим с несколькими персонажами."
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "Сценарий с персонажами должен использовать текстовую модель или модель решений."
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "Эта копия наследует основной сценарий, которого больше нет."
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "Чат с несколькими персонажами пока не включён; настройки сохраняются."
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "Удалить этот основной сценарий и его копии?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "Такой режим в этом семействе сценариев уже есть."
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "Неизвестный персонаж: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "Обратиться к персонажу"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "В этом сценарии нет персонажей."
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "Подходящих персонажей нет."
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "Для персонажей создайте новый сценарий; режим задаётся при создании."
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "История сжатий"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "Общий"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "Пока ничего не сжато."
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "Не удалось создать сводку."
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "Сжимаем контекст…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "Посмотреть сводки сжатия"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "Персонаж"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "Удалить всё"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "Удалить все сводки сжатия?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "Контекст длинный (около {tokens} токенов). Сжать его перед отправкой?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "Сжать контекст"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "Сжать и отправить"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "Отправить без сжатия"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "Спикеров за круг"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "Сколько персонажей может ответить за один круг круглого стола (1–8). Судья может остановиться раньше; упоминания через @ тоже идут в этот предел."
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "Показывать модель рядом с именем персонажа"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "Выкл.: только имя персонажа. Вкл.: «Имя · модель» в его ответах."
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "Судья не смог решить ({error}); ждём вашего ввода."
+    },
+    "edit": {
+        "message": "Изменить"
+    },
+    "scenarioListEmpty": {
+        "message": "Сценариев чата пока нет. Добавьте новый или импортируйте из библиотеки."
+    },
+    "scenarioCharacterCount": {
+        "message": "Персонажей: {count}"
+    },
+    "insightEmpty": {
+        "message": "Анализов пока нет. Выберите рецепт, чтобы проанализировать текущую страницу."
+    },
+    "insightOpenPage": {
+        "message": "Открыть исходную страницу"
+    },
+    "recipeListEmpty": {
+        "message": "Рецептов анализа пока нет. Добавьте — он станет кнопкой боковой панели и действием контекстного меню."
+    },
+    "anchorListEmpty": {
+        "message": "Якорей содержимого пока нет. Добавьте префикс URL и CSS-селектор."
+    },
+    "navGroupAiService": {
+        "message": "Сервисы ИИ"
+    },
+    "navGroupChat": {
+        "message": "Чат"
+    },
+    "navGroupInsight": {
+        "message": "Анализ"
+    },
+    "navGroupData": {
+        "message": "Данные"
+    },
+    "navGroupApp": {
+        "message": "Приложение"
+    },
+    "navGenerationParams": {
+        "message": "Параметры генерации"
+    },
+    "navScenarios": {
+        "message": "Сценарии"
+    },
+    "navRuns": {
+        "message": "История выполнения"
+    },
+    "insightParamsTitle": {
+        "message": "Параметры анализа"
+    },
+    "aboutVersion": {
+        "message": "Версия"
+    },
+    "aboutLinks": {
+        "message": "Ссылки"
+    },
+    "cloudBusyBackup": {
+        "message": "Идёт резервное копирование в облако…"
+    },
+    "cloudBusyRestore": {
+        "message": "Идёт восстановление из облака…"
+    },
+    "cloudBusyDelete": {
+        "message": "Удаление облачной резервной копии…"
+    },
+    "cloudBusyStepData": {
+        "message": "Подготовка данных"
+    },
+    "cloudBusyStepKey": {
+        "message": "Получение ключа шифрования"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "Шифрование резервной копии"
+    },
+    "cloudBusyStepUpload": {
+        "message": "Отправка резервной копии"
+    },
+    "cloudBusyStepDownload": {
+        "message": "Загрузка резервной копии"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "Расшифровка резервной копии"
+    },
+    "cloudBusyStepApply": {
+        "message": "Восстановление данных"
+    },
+    "cloudBusyStepDone": {
+        "message": "Готово"
+    },
+    "cloudBusyStepDelete": {
+        "message": "Удаление"
+    },
+    "cloudBusyHint": {
+        "message": "Не закрывайте это окно до завершения."
+    },
+    "connectCanceled": {
+        "message": "Авторизация отменена."
+    },
+    "connectAuthLoadFailed": {
+        "message": "Страница авторизации сайта не вернулась к этому расширению (ID: {id}). Возможно, сайт разрешает только версию из магазина (у локально загруженной версии другой ID) или сеть/прокси заблокировали окно авторизации. Можно вставить токен доступа на странице «Аккаунт»."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "Этот запрос — около {size}. Снимите отметки с крупных категорий (история чата, данные анализа) и повторите, либо увеличьте лимит загрузки на сайте."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "Автоматический вход недоступен в этом браузере (в Firefox для Android нет API identity). Вставьте ниже токен доступа, созданный на странице аккаунта сайта; облачное резервное копирование и восстановление по-прежнему работают."
+    },
+    "navGroupOther": {
+        "message": "Другое"
+    },
+    "railSideLabel": {
+        "message": "Положение панели навигации"
+    },
+    "railSideLeft": {
+        "message": "Слева"
+    },
+    "railSideRight": {
+        "message": "Справа"
+    },
+    "railShowLabels": {
+        "message": "Показывать названия под значками"
+    },
+    "railSideHint": {
+        "message": "Действует для панели навигации единого интерфейса в широком окне."
+    },
+    "help": {
+        "message": "Справка"
+    },
+    "connectDone": {
+        "message": "Подключено."
+    },
+    "connectFailed": {
+        "message": "Не удалось подключиться."
+    },
+    "connectUnsupported": {
+        "message": "Этот браузер не поддерживает автоматический вход. Вставьте токен вручную."
+    },
+    "reportActions": {
+        "message": "Действия"
+    },
+    "reportBase": {
+        "message": "Основные настройки"
+    },
+    "reportBookmarks": {
+        "message": "Закладки"
+    },
+    "reportChat": {
+        "message": "История чатов"
+    },
+    "reportInsights": {
+        "message": "Глубокий анализ"
+    },
+    "reportLearn": {
+        "message": "Выученные заметки"
+    },
+    "reportMcp": {
+        "message": "Серверы MCP"
+    },
+    "reportProviders": {
+        "message": "Поставщики API"
+    },
+    "reportScenarios": {
+        "message": "Сценарии"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "Якоря контента"
+    },
+    "restorePreviewTitle": {
+        "message": "Предпросмотр восстановления"
+    },
+    "restoreReplaceHint": {
+        "message": "Категории выше заменяют локальные данные; остальные категории остаются без изменений."
+    },
+    "restoreSnapshotHint": {
+        "message": "Перед восстановлением автоматически сохраняется локальный снимок."
+    },
+    "helpUnavailable": {
+        "message": "Не удалось загрузить справку."
+    },
+    "themeSwitchToDark": {
+        "message": "Переключить на тёмную тему"
+    },
+    "themeSwitchToLight": {
+        "message": "Переключить на светлую тему"
     }
 }

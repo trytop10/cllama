@@ -23,7 +23,8 @@
       <h5 class="i18n mb-0">skillList</h5>
       <div class="d-flex gap-2">
         <button id="b_import_skill" class="btn btn-sm btn-outline-primary icon-btn share-btn i18n" type="button"
-                i18n="title" title="importSkillFromWebsite">⤵
+                i18n="title" title="importSkillFromWebsite">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v7.5M4.8 6.3 8 9.5l3.2-3.2M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="visually-hidden i18n">importSkillFromWebsite</span>
         </button>
         <button id="b_add_skill" class="btn btn-sm btn-outline-primary icon-btn i18n" type="button"
@@ -39,7 +40,7 @@
 
     <!-- Global tool-loop ceiling. Separate from the individual Skills: it is the
          safety valve for a model that keeps calling tools instead of answering. -->
-    <div class="tool-loop-settings mb-4">
+    <div class="tool-loop-settings skills-settings-block mb-4">
       <h6 class="i18n mb-2">toolLoopSettings</h6>
       <label for="toolMaxIterations" class="form-label small mb-1 i18n">toolMaxIterationsLabel</label>
       <div class="d-flex align-items-center gap-2">
@@ -54,7 +55,9 @@
       <h5 class="i18n mb-0">mcpServers</h5>
       <div class="d-flex gap-2">
         <button id="b_import_mcp" class="btn btn-sm btn-compact btn-outline-primary icon-btn share-btn i18n" type="button"
-                i18n="title" title="importMcpFromWebsite">⤵<span class="visually-hidden i18n">importMcpFromWebsite</span>
+                i18n="title" title="importMcpFromWebsite">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v7.5M4.8 6.3 8 9.5l3.2-3.2M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="visually-hidden i18n">importMcpFromWebsite</span>
         </button>
         <button id="b_add_mcp" class="btn btn-sm btn-compact btn-outline-primary icon-btn i18n" type="button"
                 i18n="title" title="addMcpServer">
@@ -67,7 +70,8 @@
     </div>
     <div id="mcpServersContainer" class="mb-2"></div>
     <div class="text-muted small mt-1 i18n">mcpServersHint</div>
-    <div class="form-check mt-3">
+    <div class="skills-settings-block">
+    <div class="form-check">
       <input class="form-check-input" type="checkbox" id="mcpAppAutoRender">
       <label class="form-check-label i18n" for="mcpAppAutoRender">mcpAppAutoRender</label>
     </div>
@@ -78,6 +82,7 @@
     </div>
     <div class="text-muted small i18n">mcpAppDebugHint</div>
     <button type="button" id="b_open_app_debug" class="btn btn-sm btn-compact btn-outline-secondary mt-2 i18n">mcpAppDebugPage</button>
+    </div>
   </div>
 
   <!-- MCP server editor modal -->

@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} items"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "Deep Insight"
+    },
+    "modelListError": {
+        "message": "Failed to fetch the model list"
+    },
+    "navBasicSettings": {
+        "message": "Basic settings"
+    },
+    "paneBack": {
+        "message": "Back"
+    },
+    "selectAll": {
+        "message": "Select all"
     },
     "urlCssSelector": {
         "message": "Content Anchor"
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "Smart Chat"
+    },
+    "chatSessions": {
+        "message": "Chat sessions"
     },
     "scenario": {
         "message": "Scenario"
@@ -248,6 +266,14 @@
     },
     "confirmDeleteChat": {
         "message": "Delete this conversation? This cannot be undone."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "Delete ALL conversations in this scenario? This cannot be undone.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "Delete this conversation? This cannot be undone.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "apiSettingsCreativityLabel": {
         "message": "Creativity (0-2)"
@@ -1331,7 +1357,7 @@
         "message": "Website"
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "Access token"
     },
     "siteShareNotConfigured": {
         "message": "No share token configured."
@@ -1610,7 +1636,7 @@
         "message": "Back up to cloud"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "View account info"
     },
     "restoreWarning": {
         "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
@@ -1686,6 +1712,10 @@
     },
     "addCharacter": {
         "message": "Add character"
+    },
+    "rename": {
+        "message": "Rename",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
         "message": "Remove"
@@ -1809,5 +1839,140 @@
     },
     "judgeDecisionFailed": {
         "message": "The judge could not decide ({error}); waiting for your input."
+    },
+    "edit": {
+        "message": "Edit"
+    },
+    "scenarioListEmpty": {
+        "message": "No chat scenarios yet. Add one, or import from the content library."
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} characters"
+    },
+    "insightEmpty": {
+        "message": "No insights yet. Pick a recipe to analyse the current page."
+    },
+    "insightOpenPage": {
+        "message": "Open source page"
+    },
+    "recipeListEmpty": {
+        "message": "No insight recipes yet. Add one — it becomes a sidebar button and a right-click action."
+    },
+    "anchorListEmpty": {
+        "message": "No content anchors yet. Add a URL prefix and a CSS selector to target one."
+    },
+    "navGroupAiService": {
+        "message": "AI services"
+    },
+    "navGroupChat": {
+        "message": "Chat"
+    },
+    "navGroupInsight": {
+        "message": "Insight"
+    },
+    "navGroupData": {
+        "message": "Data"
+    },
+    "navGroupApp": {
+        "message": "App"
+    },
+    "navGenerationParams": {
+        "message": "Generation parameters"
+    },
+    "navScenarios": {
+        "message": "Scenarios"
+    },
+    "navRuns": {
+        "message": "Run history"
+    },
+    "insightParamsTitle": {
+        "message": "Insight parameters"
+    },
+    "aboutVersion": {
+        "message": "Version"
+    },
+    "aboutLinks": {
+        "message": "Links"
+    },
+    "cloudBusyBackup": {
+        "message": "Backing up to the cloud…"
+    },
+    "cloudBusyRestore": {
+        "message": "Restoring from the cloud…"
+    },
+    "cloudBusyDelete": {
+        "message": "Deleting the cloud backup…"
+    },
+    "cloudBusyStepData": {
+        "message": "Preparing data"
+    },
+    "cloudBusyStepKey": {
+        "message": "Fetching the encryption key"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "Encrypting the backup"
+    },
+    "cloudBusyStepUpload": {
+        "message": "Uploading the backup"
+    },
+    "cloudBusyStepDownload": {
+        "message": "Downloading the backup"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "Decrypting the backup"
+    },
+    "cloudBusyStepApply": {
+        "message": "Restoring data"
+    },
+    "cloudBusyStepDone": {
+        "message": "Done"
+    },
+    "cloudBusyStepDelete": {
+        "message": "Deleting"
+    },
+    "cloudBusyHint": {
+        "message": "Keep this window open until it finishes."
+    },
+    "connectCanceled": {
+        "message": "Authorization was canceled."
+    },
+    "connectAuthLoadFailed": {
+        "message": "The website's authorization page did not return to this extension (ID: {id}). The site may only allow the store build — a locally loaded build has a different ID — or a network/proxy blocked the authorization window. You can paste an access token on the Account page instead."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "This upload is about {size}. Deselect the bulky categories (chat records, insight data) and try again, or raise the upload limit on the website."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "Automatic sign-in is not available in this browser (Firefox for Android has no identity API). Paste an access token created on the website's account page below; cloud backup and restore still work."
+    },
+    "navGroupOther": {
+        "message": "Other"
+    },
+    "railSideLabel": {
+        "message": "Navigation rail position"
+    },
+    "railSideLeft": {
+        "message": "Left"
+    },
+    "railSideRight": {
+        "message": "Right"
+    },
+    "railShowLabels": {
+        "message": "Show the names under the icons"
+    },
+    "railSideHint": {
+        "message": "Applies to the hub navigation rail in a wide window."
+    },
+    "help": {
+        "message": "Help"
+    },
+    "helpUnavailable": {
+        "message": "Help content could not be loaded."
+    },
+    "themeSwitchToDark": {
+        "message": "Switch to dark theme"
+    },
+    "themeSwitchToLight": {
+        "message": "Switch to light theme"
     }
 }

@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count}개"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "심층 통찰"
+    },
+    "modelListError": {
+        "message": "모델 목록을 가져오지 못했습니다"
+    },
+    "navBasicSettings": {
+        "message": "기본 설정"
+    },
+    "paneBack": {
+        "message": "뒤로"
+    },
+    "selectAll": {
+        "message": "모두 선택"
     },
     "urlCssSelector": {
         "message": "콘텐츠 앵커"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Skill 목록"
     },
     "skillListEmpty": {
         "message": "구성된 Skill이 없습니다. Skill 추가를 클릭하세요."
@@ -64,16 +79,16 @@
         "message": "프롬프트"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "도구(쉼표로 구분)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "도구마다 한 줄입니다. 도구를 고르면 설명이 자동으로 나오고, 필요하면 기본 인자를 JSON으로 넣은 뒤 저장하세요. MCP 서버의 도구는 mcp_ 로 시작합니다."
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill은 재사용할 수 있는 능력입니다. 대화에서 「/」로 고르거나 자동 선택에 맡기세요. Skill은 자기 지시를 대화에 더하고, 아래에서 연결한 도구를 쓸 수 있습니다. MCP 도구는 Skill이 허용할 때만 실행됩니다."
     },
     "skillPickerEmpty": {
         "message": "사용 가능한 스킬이 없습니다. 설정에서 추가하세요."
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "스마트 대화"
+    },
+    "chatSessions": {
+        "message": "대화 기록"
     },
     "scenario": {
         "message": "시나리오"
@@ -209,6 +227,14 @@
     },
     "confirmDeleteChat": {
         "message": "이 대화를 삭제할까요? 되돌릴 수 없습니다."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "이 시나리오의 모든 대화를 삭제할까요? 되돌릴 수 없습니다.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "이 대화를 삭제할까요? 되돌릴 수 없습니다.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "insightifyPageError1": {
         "message": "제목과 내용이 비어 있어 페이지 관련 정보를 생성할 수 없습니다."
@@ -428,7 +454,7 @@
         "message": "서버 추가"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Streamable HTTP로 연결하는 MCP(Model Context Protocol) 서버입니다. 도구는 mcp_* 로 등록되지만, Skill이 허용해야 모델이 부를 수 있습니다. 필요한 mcp_* 도구를 Skill에 추가하세요(자동 선택도 Skill이 허용한 도구만 씁니다). stdio만 지원하는 서버는 supergateway 같은 게이트웨이가 필요합니다."
     },
     "mcpServersEmpty": {
         "message": "구성된 MCP 서버가 없습니다."
@@ -566,121 +592,121 @@
         "message": "채팅에 클릭 가능한 선택지 목록을 표시해 번호를 입력하지 않고 클릭으로 고를 수 있게 합니다. 확인하기 전에는 아무것도 선택되지 않습니다."
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "실패"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "확인하지 않아 건너뜀"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "「{tool}」을 실행할까요?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "요청한 Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "한 번 실행"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "이 대화에서 항상 허용"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "거부"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "이 도구는 사용자 데이터를 씁니다."
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "이 도구는 외부 서비스를 호출합니다."
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "모델(선택)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "이 Skill을 지금의 모델 대신 지정한 데이터 소스에서 실행합니다."
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "현재 모델 사용"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "실행 기록"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "아직 실행 기록이 없습니다."
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "기록 지우기"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Skill 없음"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "호출된 도구가 없습니다."
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "가져오기(덮어쓰기)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "가져오지 못했습니다"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "이 카드는 더 이상 유효하지 않습니다. 초안이 이미 처리되었거나 다른 것으로 바뀌었습니다."
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "모델이 텍스트를 보내지 않았습니다."
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "이 엔드포인트가 빈 답변을 보냈습니다. 다시 시도하거나 다른 모델로 바꾸세요."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "도구 호출({tools})로 답했지만 실행할 수 없었습니다. 다시 시도하거나 다른 모델로 바꾸세요."
     },
     "skillRunManual": {
-        "message": "Manual"
+        "message": "수동"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "페이지"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "오래된 카드"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "답변에서 초안 {count}건을 읽었습니다"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "전체"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "모델 도구"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "내 작업"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "페이지 이벤트"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "성공"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "실패"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "모든 Skill"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "도구·Skill·오류 검색…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "초기화"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "조건에 맞는 기록이 없습니다."
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "로컬 저장소 사용량: {size}"
     },
     "exportChat": {
         "message": "챗 내보내기"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "동영상 생성 모델"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "이미지 API 엔드포인트"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "대화용 엔드포인트와 따로입니다. OpenRouter는 https://openrouter.ai/api/v1/images 를 씁니다."
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "이미지 기본값"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "크기"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "화면비"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "품질"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "요청당 이미지 수"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "시드(선택)"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "형식"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "배경"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "자동"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "동영상 생성은 모델 유형으로 선언할 수 있지만 아직 구현되지 않았습니다. 전송은 막힙니다."
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "이미지를 만드는 중…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "이미지 생성에 실패했습니다."
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "제공자가 이미지를 보내지 않았습니다."
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "제공자가 요청보다 적은 수의 이미지를 보냈습니다."
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "이미지 생성을 취소했습니다."
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "이미지 {count}장"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "이미지 열기"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "생성된 이미지"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "만들고 싶은 이미지를 설명하세요…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "이미지 모델이 받는 첨부는 이미지뿐입니다(참조 이미지로 쓰입니다)."
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "이 모델 유형에서는 Skill과 되돌아보기를 쓸 수 없습니다."
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "동영상 생성은 아직 구현되지 않았습니다."
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "동영상 생성은 아직 쓸 수 없습니다."
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "API 키가 거부되었습니다. 제공자 설정을 확인하세요."
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "제공자가 결제나 할당량 문제를 보고했습니다."
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "요청 한도에 닿았습니다. 잠시 뒤에 다시 시도하세요."
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "프롬프트가 콘텐츠 정책에 걸려 거부되었습니다."
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "이 모델은 요청한 이미지 옵션 중 일부를 지원하지 않습니다."
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "이 제공자에는 아직 구현된 이미지 프로토콜이 없습니다."
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "이미지 생성 시간이 초과되었습니다."
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "이미지를 생성하는 동안 네트워크 오류가 났습니다."
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "제공자 쪽에서 이미지 생성에 실패했습니다. 다시 시도하세요."
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "만들어진 이미지가 크기 한도를 넘었습니다."
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "통찰에는 텍스트 모델이 필요합니다. API 설정에서 고르세요."
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "이 이미지를 다음 턴의 입력으로 사용"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "이 Skill은 도구를 선언했지만 이미지 생성에서는 도구를 실행할 수 없어 프롬프트만 썼습니다."
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "이 Skill은 현재 페이지를 요구하지만, 활성 탭에서 본문을 읽지 못했습니다."
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "현재 페이지 읽기"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "활성 탭 내용을 가져와 프롬프트에 넣습니다(텍스트 대화와 이미지 생성)."
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "모델이 {count}번의 라운드 동안 도구({tools})를 계속 불렀지만 최종 답변을 내지 않았습니다. 다시 시도하거나, 켜 둔 도구를 줄이거나, 다른 모델로 바꾸세요."
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "도구 호출({tools})이 실패했고 그 뒤 모델이 답변을 보내지 않았습니다. 도구 설정을 확인하거나 다른 모델로 다시 시도하세요."
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "도구({tools})는 돌았지만 모델이 최종 답변을 보내지 않았습니다. 다시 시도하거나 다른 모델로 바꾸세요."
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "모두 복사"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "도구 호출"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "답변당 최대 도구 호출 횟수"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "회"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "모델이 이 횟수를 넘겨 도구를 계속 부르면서 최종 답변을 내지 않으면 그 턴은 알림과 함께 끝납니다. 기본 6, 범위 1–20. 값을 올리면 모델이 반복할 때 요청과 비용이 늘어납니다. 변경은 다음 메시지부터 적용됩니다."
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "사이트에서 콘텐츠 가져오기"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "출처"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "같은 이름의 항목이 이미 있습니다"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "기존 항목 덮어쓰기"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "이름"
     },
     "shareImportPrompt": {
-        "message": "Prompt"
+        "message": "프롬프트"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "시작 메시지 예시"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "취소"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "가져오기"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "가져오기 실패"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "콘텐츠 가져오기"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "가져왔습니다"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "가져오기를 취소했습니다"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "관리 화면 열기"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "대기 중인 가져오기가 없습니다"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "유형"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "설명"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "가져왔습니다"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "사이트에 공유"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "사이트에서 Skill 가져오기"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "사이트에서 MCP 가져오기"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "사이트 공유"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "사이트 공유"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Skill, 시나리오, 레시피, MCP 서버를 콘텐츠 라이브러리에 바로 공개합니다."
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "액세스 토큰"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "공유 토큰이 설정되지 않았습니다."
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "설정됨:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "연결 테스트"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "토큰 지우기"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "사이트 계정 페이지에서 토큰을 만들고 여기에 붙여 넣은 뒤 저장하세요."
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "사이트 계정 열기"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "먼저 공유 토큰을 붙여 넣으세요."
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "토큰이 유효합니다."
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "토큰이 유효하지 않거나 취소되었습니다."
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "사이트에 닿지 않았습니다."
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "저장된 공유 토큰을 삭제할까요?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "공유 토큰이 필요합니다"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "사이트 계정 페이지에서 토큰을 만들고 cllama 설정에 붙여 넣으세요."
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "설정 열기"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "사이트 계정 열기"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "공유 토큰이 유효하지 않습니다"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "사이트에서 토큰이 취소되었을 수 있습니다. 새로 만들어 cllama 설정을 갱신하세요."
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "공유했습니다"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "콘텐츠 라이브러리에 공개했습니다."
     },
     "shareItemTitle": {
-        "message": "Item"
+        "message": "항목"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "자세히 보기"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "콘텐츠를 공유할 수 없습니다"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "아래 항목을 고친 뒤 다시 공유하세요."
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "같은 콘텐츠가 이미 있습니다"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "같은 slug의 항목이 이미 있습니다."
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "공유에 실패했습니다"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "사이트에 닿지 않았습니다. 연결을 확인하고 다시 시도하세요."
     },
     "nameLimitError": {
         "message": "이름이 너무 깁니다. 중국어/일본어는 10자, 영문은 50자까지 가능합니다."
     },
     "retry": {
-        "message": "Retry"
+        "message": "다시 시도"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "사이트"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "클라우드 백업"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "계정 백업"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "여러 기기 사이 데이터 동기화(수동)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "사이트 계정 페이지에서 공유 토큰을 만들고 \"사이트 공유\" 탭에 붙여 넣으세요."
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "암호화"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "암호 구문(기기 사이 종단 암호화, 사이트는 풀 수 없음)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "내 계정 따르기(암호 구문 없음, 사이트가 복구를 도울 수 있음)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "서버가 만든 고엔트로피 키를 씁니다. 공유 토큰을 가진 사람은 누구나 풀 수 있습니다."
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "백업 암호 구문"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "암호 구문 확인"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "암호 구문 힌트(선택, 평문으로 저장)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "백업할 범위"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "암호 구문은 업로드되지 않습니다. 잊으면 암호 구문 백업은 복구할 수 없으니 로컬 백업도 남겨 두세요."
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "지금 백업"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "클라우드에서 복원"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "클라우드 백업 삭제"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "먼저 공유 토큰을 설정하세요(\"사이트 공유\" 탭)."
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "백업 암호 구문을 입력하세요."
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "두 암호 구문이 일치하지 않습니다."
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "백업을 올렸습니다."
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "클라우드 백업에서 복원했습니다."
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "클라우드 백업을 삭제했습니다."
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "클라우드에 더 새로운 백업이 있습니다(리비전 {revision}). 덮어쓸까요?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "백업 실패: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "클라우드 백업을 삭제할까요? 되돌릴 수 없습니다."
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "풀 수 없습니다. 암호 구문이 다르거나 백업이 손상되었습니다."
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "아직 클라우드 백업이 없습니다."
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "이 백업에는 {keys}개 항목(대화 {sessions}개)이 들어 있습니다. 복원하면 로컬 데이터를 덮어씁니다. 계속할까요?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "계정 키가 준비되었습니다(버전 {version})."
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "이 사이트에서는 계정 백업을 쓸 수 없습니다."
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "계정 백업을 쓰려면 사이트에서 이메일을 인증하세요."
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "이 백업에는 복원할 데이터가 없습니다."
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "백업이 클라우드에 올리기에는 너무 큽니다. 로컬 백업을 쓰세요."
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "학습한 메모"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "백업"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "복원"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "계정 연결"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "지난 복원 되돌리기"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "지난 복원 직전의 스냅숏으로 돌아갈까요? 지금 변경은 덮어써집니다."
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "지난 복원 직전 상태로 돌아갔습니다."
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "복원용 스냅숏이 없습니다."
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "파일로 내보내기"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "파일에서 복원"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "계정"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "로컬에 백업"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "클라우드에 백업"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "계정 정보 보기"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "복원은 백업에 포함된 범주의 로컬 데이터를 대체합니다. 포함되지 않은 범주는 그대로 둡니다. 복원 전에 스냅숏이 자동으로 저장됩니다."
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "복원할 때마다 스냅숏을 저장하므로 되돌릴 수 있습니다."
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "먼저 .json 파일을 고르세요(.json만 지원합니다)."
     },
     "artifactServiceHint": {
         "message": "실행 시 이 구성된 API를 기본으로 사용합니다. 바인딩은 로컬에만 저장되며 내보내기/가져오기에 포함되지 않습니다."
@@ -1589,7 +1615,7 @@
         "message": "클라우드 백업에는 활성 구독이 필요합니다."
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "토론 모드"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "모드는 시나리오를 만들 때 정해집니다. 다른 모드를 쓰려면 복사본을 만드세요."
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "기본 심판 모델"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "판단 유형 모델이 없습니다"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "원탁식 시나리오를 쓰기 전에 기본 심판 모델을 설정하세요."
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "기본 심판은 판단 유형 모델이어야 합니다."
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "원탁식 시나리오에는 기본 심판 모델이 필요합니다."
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "캐릭터"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "캐릭터마다 자기 프롬프트와 선택 모델이 있습니다. 시나리오 프롬프트는 모두가 공유합니다."
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "캐릭터 추가"
+    },
+    "rename": {
+        "message": "이름 바꾸기",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "삭제"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "이름"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "캐릭터 프롬프트"
     },
     "characterModelLabel": {
-        "message": "Model"
+        "message": "모델"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "시나리오 모델 상속"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "복제"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "{mode}(으)로 복제"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "이 복사본은 내용을 메인 시나리오에서 물려받습니다. 프롬프트나 캐릭터를 바꾸려면 메인을 고치세요."
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "복사본"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "메인"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "심판 모델이 없습니다"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "설정 열기"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "여러 캐릭터 모드를 고르기 전에 캐릭터를 하나 이상 추가하세요."
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "캐릭터가 있는 시나리오는 텍스트나 판단 유형 모델을 써야 합니다."
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "이 복사본의 원본 메인 시나리오가 더 이상 없습니다."
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "여러 캐릭터 대화는 아직 켜지지 않았습니다. 설정만 저장됩니다."
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "이 메인 시나리오와 복사본을 삭제할까요?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "이 모드는 이미 같은 시나리오 묶음에 있습니다."
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "알 수 없는 캐릭터: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "캐릭터 지목"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "이 시나리오에는 캐릭터가 없습니다."
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "해당하는 캐릭터가 없습니다."
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "캐릭터를 쓰려면 새 시나리오를 만드세요. 모드는 만들 때 정해집니다."
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "압축 기록"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "공유됨"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "아직 압축한 것이 없습니다."
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "요약을 만들지 못했습니다."
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "문맥을 압축하는 중…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "압축 요약 보기"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "캐릭터"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "모두 삭제"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "압축 요약을 모두 삭제할까요?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "문맥이 깁니다(약 {tokens} 토큰). 보내기 전에 압축할까요?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "문맥 압축"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "압축하고 보내기"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "압축 없이 보내기"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "라운드당 발언자 수"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "원탁식에서 한 라운드에 몇 명까지 답할 수 있는지(1-8). 심판이 더 일찍 끝낼 수 있고, @ 지목도 이 한도에 들어갑니다."
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "캐릭터 이름에 모델 표시"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "끔: 캐릭터 이름만. 켬: 캐릭터 답변에 「이름 · 모델」을 표시."
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "심판이 정하지 못했습니다({error}). 입력을 기다립니다."
+    },
+    "edit": {
+        "message": "편집"
+    },
+    "scenarioListEmpty": {
+        "message": "아직 채팅 시나리오가 없습니다. 새로 추가하거나 콘텐츠 라이브러리에서 가져오세요."
+    },
+    "scenarioCharacterCount": {
+        "message": "캐릭터 {count}개"
+    },
+    "insightEmpty": {
+        "message": "아직 분석 결과가 없습니다. 레시피를 선택해 현재 페이지를 분석하세요."
+    },
+    "insightOpenPage": {
+        "message": "원본 페이지 열기"
+    },
+    "recipeListEmpty": {
+        "message": "아직 분석 레시피가 없습니다. 레시피를 추가하면 사이드바 버튼과 우클릭 메뉴 항목이 됩니다."
+    },
+    "anchorListEmpty": {
+        "message": "아직 콘텐츠 앵커가 없습니다. URL 접두사와 CSS 선택자를 추가하세요."
+    },
+    "navGroupAiService": {
+        "message": "AI 서비스"
+    },
+    "navGroupChat": {
+        "message": "채팅"
+    },
+    "navGroupInsight": {
+        "message": "인사이트"
+    },
+    "navGroupData": {
+        "message": "데이터"
+    },
+    "navGroupApp": {
+        "message": "앱"
+    },
+    "navGenerationParams": {
+        "message": "생성 매개변수"
+    },
+    "navScenarios": {
+        "message": "시나리오"
+    },
+    "navRuns": {
+        "message": "실행 기록"
+    },
+    "insightParamsTitle": {
+        "message": "인사이트 매개변수"
+    },
+    "aboutVersion": {
+        "message": "버전"
+    },
+    "aboutLinks": {
+        "message": "링크"
+    },
+    "cloudBusyBackup": {
+        "message": "클라우드로 백업 중…"
+    },
+    "cloudBusyRestore": {
+        "message": "클라우드에서 복원 중…"
+    },
+    "cloudBusyDelete": {
+        "message": "클라우드 백업 삭제 중…"
+    },
+    "cloudBusyStepData": {
+        "message": "데이터 준비 중"
+    },
+    "cloudBusyStepKey": {
+        "message": "암호화 키 가져오는 중"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "백업 암호화 중"
+    },
+    "cloudBusyStepUpload": {
+        "message": "백업 업로드 중"
+    },
+    "cloudBusyStepDownload": {
+        "message": "백업 다운로드 중"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "백업 복호화 중"
+    },
+    "cloudBusyStepApply": {
+        "message": "데이터 복원 중"
+    },
+    "cloudBusyStepDone": {
+        "message": "완료"
+    },
+    "cloudBusyStepDelete": {
+        "message": "삭제 중"
+    },
+    "cloudBusyHint": {
+        "message": "완료될 때까지 이 창을 닫지 마세요."
+    },
+    "connectCanceled": {
+        "message": "인증이 취소되었습니다."
+    },
+    "connectAuthLoadFailed": {
+        "message": "사이트의 인증 페이지가 이 확장 프로그램으로 돌아오지 않았습니다(ID: {id}). 사이트가 스토어 버전의 확장 ID만 허용하거나(로컬에서 불러온 버전은 ID가 다릅니다), 네트워크/프록시가 인증 창을 차단했을 수 있습니다. '계정' 페이지에서 액세스 토큰을 붙여넣을 수도 있습니다."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "이번 업로드는 약 {size}입니다. 용량이 큰 항목(채팅 기록, 인사이트 데이터)을 선택 해제한 뒤 다시 시도하거나, 사이트의 업로드 한도를 늘리세요."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "이 브라우저에서는 자동 로그인을 사용할 수 없습니다(Firefox for Android에는 identity API가 없습니다). 사이트 계정 페이지에서 만든 액세스 토큰을 아래에 붙여넣으세요. 클라우드 백업과 복원은 계속 사용할 수 있습니다."
+    },
+    "navGroupOther": {
+        "message": "기타"
+    },
+    "railSideLabel": {
+        "message": "탐색 막대 위치"
+    },
+    "railSideLeft": {
+        "message": "왼쪽"
+    },
+    "railSideRight": {
+        "message": "오른쪽"
+    },
+    "railShowLabels": {
+        "message": "아이콘 아래 이름 표시"
+    },
+    "railSideHint": {
+        "message": "넓은 창에서 통합 인터페이스의 탐색 막대에 적용됩니다."
+    },
+    "help": {
+        "message": "도움말"
+    },
+    "connectDone": {
+        "message": "연결되었습니다."
+    },
+    "connectFailed": {
+        "message": "연결하지 못했습니다."
+    },
+    "connectUnsupported": {
+        "message": "이 브라우저는 자동 로그인을 지원하지 않습니다. 대신 토큰을 붙여넣으세요."
+    },
+    "reportActions": {
+        "message": "작업"
+    },
+    "reportBase": {
+        "message": "기본 구성"
+    },
+    "reportBookmarks": {
+        "message": "북마크"
+    },
+    "reportChat": {
+        "message": "채팅 기록"
+    },
+    "reportInsights": {
+        "message": "심층 통찰"
+    },
+    "reportLearn": {
+        "message": "학습한 메모"
+    },
+    "reportMcp": {
+        "message": "MCP 서버"
+    },
+    "reportProviders": {
+        "message": "API 제공자"
+    },
+    "reportScenarios": {
+        "message": "시나리오"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "콘텐츠 앵커"
+    },
+    "restorePreviewTitle": {
+        "message": "복원 미리보기"
+    },
+    "restoreReplaceHint": {
+        "message": "위 카테고리는 로컬 데이터를 대체합니다. 나머지 카테고리는 그대로 유지됩니다."
+    },
+    "restoreSnapshotHint": {
+        "message": "복원 전에 로컬 스냅샷이 자동으로 저장됩니다."
+    },
+    "helpUnavailable": {
+        "message": "도움말 내용을 불러오지 못했습니다."
+    },
+    "themeSwitchToDark": {
+        "message": "어두운 테마로 전환"
+    },
+    "themeSwitchToLight": {
+        "message": "밝은 테마로 전환"
     }
 }

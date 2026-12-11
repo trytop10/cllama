@@ -1,0 +1,1580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>cllama</title>
+  <link rel="stylesheet" type="text/css" href="/css/bootstrap.css">
+  <link rel="stylesheet" type="text/css" href="/css/github-markdown-light.css">
+  <link rel="stylesheet" type="text/css" href="/css/katex.css">
+  <link rel="stylesheet" type="text/css" href="/css/cllama.css">
+  <link rel="stylesheet" type="text/css" href="/chat/chat.css">
+  <link rel="stylesheet" type="text/css" href="/insightify/insightify.css">
+  <link rel="stylesheet" type="text/css" href="/option/options.css">
+  <link rel="stylesheet" type="text/css" href="/chat/skills.css">
+  <link rel="stylesheet" type="text/css" href="/chat/aidirector.css">
+  <!-- The shell loads last: it adapts the embedded pages to the one-window layout. -->
+  <link rel="stylesheet" type="text/css" href="hub.css">
+  <script src="/js/bootstrap.min.js"></script>
+</head>
+<body data-hub="1" data-rail-side="right">
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <!-- hub rail icons -->
+    <symbol id="i-insight" viewBox="0 0 24 24"><path d="M10.5 3.5 12.3 8.7 17.5 10.5 12.3 12.3 10.5 17.5 8.7 12.3 3.5 10.5 8.7 8.7z"/><path d="m18.2 14.6.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 8 8 8 8 0 0 1-8 8H8l-4.5 2.5L4.6 18A8 8 0 0 1 12 4z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4.5v5M15 14.5v5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.3 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.3-3.9-8.5s1.3-6.1 3.9-8.5z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+    <!-- "session history": a list with leading dots (the drawer's session rows) -->
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h11.5M8.5 12h11.5M8.5 17.5h11.5M4 6.5h.01M4 12h.01M4 17.5h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <!-- settings nav icons (grouped entries) -->
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.5"/><path d="M7 7.2h.01M7 16.8h.01"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M6 4.5v15M12 4.5v15M18 4.5v15M3.5 9.5h5M9.5 14.5h5M15.5 7.5h5"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="M5 19 15.5 8.5M15 4l.7 1.8 1.8.7-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19.5 11l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5zM8.5 3.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5v5M15 3.5v5M7 8.5h10v3a5 5 0 0 1-10 0v-3zM12 16.5v4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5A1.5 1.5 0 0 1 6 3.5h5.5v15H6A1.5 1.5 0 0 0 4.5 20zM19.5 5A1.5 1.5 0 0 0 18 3.5h-5.5v15H18a1.5 1.5 0 0 1 1.5 1.5z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.5M4.5 4.5v4h4M12 8v4.5l3 2"/></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.5"/><path d="M12 8v12M5 13a7 7 0 0 0 14 0M4 13h3M17 13h3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14.5" r="3.6"/><path d="m10.6 11.9 8-8M16 6.5 18.5 9M14 8.5l2 2"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-cloud-down" viewBox="0 0 24 24"><path d="M7 15a4.5 4.5 0 0 1-.5-9 5.5 5.5 0 0 1 10.7 1.3A4 4 0 0 1 17 15M12 11v9m-4-4 4 4 4-4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 8h.01"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5v15"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.4"/><path d="M12 16.7h.01"/></symbol>
+    <!-- chat page symbols (chat/chat.html) -->
+    <symbol id="send" viewBox="0 0 512 512">
+      <path d="M16.1 260.2c-22.6 12.9-20.5 47.3 3.6 57.3L160 376l0 103.3c0 18.1 14.6 32.7 32.7 32.7c9.7 0 18.9-4.3 25.1-11.8l62-74.3 123.9 51.6c18.9 7.9 40.8-4.5 43.9-24.7l64-416c1.9-12.1-3.4-24.3-13.5-31.2s-23.3-7.5-34-1.4l-448 256zm52.1 25.5L409.7 90.6 190.1 336l1.2 1L68.2 285.7zM403.3 425.4L236.7 355.9 450.8 116.6 403.3 425.4z"/>
+    </symbol>
+    <symbol id="image" viewBox="0 0 512 512">
+      <path d="M448 80c8.8 0 16 7.2 16 16l0 319.8-5-6.5-136-176c-4.5-5.9-11.6-9.3-19-9.3s-14.4 3.4-19 9.3L202 340.7l-30.5-42.7C167 291.7 159.8 288 152 288s-15 3.7-19.5 10.1l-80 112L48 416.3l0-.3L48 96c0-8.8 7.2-16 16-16l384 0zM64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zm80 192a48 48 0 1 0 0-96 48 48 0 1 0 0 96z"  fill="gray" />
+    </symbol>
+    <symbol id="stop" viewBox="0 0 512 512">
+      <path d="M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zm224-72l0 144c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-144c0-13.3 10.7-24 24-24s24 10.7 24 24zm112 0l0 144c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-144c0-13.3 10.7-24 24-24s24 10.7 24 24z"/>
+    </symbol>
+    <symbol id="svg_copy" viewBox="0 0 448 512">
+      <path d="M208 0L332.1 0c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9L448 336c0 26.5-21.5 48-48 48l-192 0c-26.5 0-48-21.5-48-48l0-288c0-26.5 21.5-48 48-48zM48 128l80 0 0 64-64 0 0 256 192 0 0-32 64 0 0 48c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 176c0-26.5 21.5-48 48-48z"/>
+    </symbol>
+    <symbol id="svg_download" viewBox="0 0 512 512">
+      <path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM216 232l0 102.1 31-31c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-72 72c-9.4 9.4-24.6 9.4-33.9 0l-72-72c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l31 31L168 232c0-13.3 10.7-24 24-24s24 10.7 24 24z"/>
+    </symbol>
+    <symbol id="svg_run" viewBox="0 0 512 512">
+      <path d="M464 256A208 208 0 1 0 48 256a208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256zM188.3 147.1c7.6-4.2 16.8-4.1 24.3 .5l144 88c7.1 4.4 11.5 12.1 11.5 20.5s-4.4 16.1-11.5 20.5l-144 88c-7.4 4.5-16.7 4.7-24.3 .5s-12.3-12.2-12.3-20.9l0-176c0-8.7 4.7-16.7 12.3-20.9z"/>
+    </symbol>
+    <symbol id="svg_check" viewBox="0 0 16 16">
+      <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z" />
+    </symbol>
+    <symbol id="svg_search" viewBox="0 0 512 512">
+      <path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/>
+    </symbol>
+    <symbol id="svg_star" viewBox="0 0 576 512">
+      <path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/>
+    </symbol>
+    <symbol id="svg_info" viewBox="0 0 16 16">
+      <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+      <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+    </symbol>
+    <symbol id="svg_home" viewBox="0 0 576 512">
+      <path d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416 392c-22.1 0-40-17.9-40-40V448 384c0-17.7-14.3-32-32-32H256c-17.7 0-32 14.3-32 32v64 24c0 22.1-17.9 40-40 40H160 128.1c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9 .1-2.8V287.6H32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"/>
+    </symbol>
+    <symbol id="svg_github" viewBox="0 0 16 16">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+    </symbol>
+    <symbol id="svg_trash" viewBox="0 0 448 512">
+      <path d="M170.5 51.6L151.5 80l145 0-19-28.4c-1.5-2.2-4-3.6-6.7-3.6l-93.7 0c-2.7 0-5.2 1.3-6.7 3.6zm147-26.6L354.2 80 368 80l48 0 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-8 0 0 304c0 44.2-35.8 80-80 80l-224 0c-44.2 0-80-35.8-80-80l0-304-8 0c-13.3 0-24-10.7-24-24S10.7 80 24 80l8 0 48 0 13.8 0 36.7-55.1C140.9 9.4 158.4 0 177.1 0l93.7 0c18.7 0 36.2 9.4 46.6 24.9zM80 128l0 304c0 17.7 14.3 32 32 32l224 0c17.7 0 32-14.3 32-32l0-304L80 128zm80 64l0 208c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-208c0-8.8 7.2-16 16-16s16 7.2 16 16zm80 0l0 208c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-208c0-8.8 7.2-16 16-16s16 7.2 16 16zm80 0l0 208c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-208c0-8.8 7.2-16 16-16s16 7.2 16 16z"/>
+    </symbol>
+    <symbol id="svg_new" viewBox="0 0 448 512">
+      <path d="M320 464c8.8 0 16-7.2 16-16l0-288-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16l256 0zM0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 448c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 64z"/>
+    </symbol>
+    <symbol id="svg_settings" viewBox="0 0 512 512">
+      <path d="M0 416c0 17.7 14.3 32 32 32l54.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 448c17.7 0 32-14.3 32-32s-14.3-32-32-32l-246.7 0c-12.3-28.3-40.5-48-73.3-48s-61 19.7-73.3 48L32 384c-17.7 0-32 14.3-32 32zm128 0a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zM320 256a32 32 0 1 1 64 0 32 32 0 1 1 -64 0zm32-80c-32.8 0-61 19.7-73.3 48L32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l246.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48l54.7 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-54.7 0c-12.3-28.3-40.5-48-73.3-48zM192 128a32 32 0 1 1 0-64 32 32 0 1 1 0 64zm73.3-64C253 35.7 224.8 16 192 16s-61 19.7-73.3 48L32 64C14.3 64 0 78.3 0 96s14.3 32 32 32l86.7 0c12.3 28.3 40.5 48 73.3 48s61-19.7 73.3-48L480 128c17.7 0 32-14.3 32-32s-14.3-32-32-32L265.3 64z"/>
+    </symbol>
+    <symbol id="svg_gear" viewBox="0 0 16 16">
+      <path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/>
+    </symbol>
+    <symbol id="svg_fish" viewBox="0 0 576 512">
+      <path d="M180.5 141.5C219.7 108.5 272.6 80 336 80s116.3 28.5 155.5 61.5c39.1 33 66.9 72.4 81 99.8c4.7 9.2 4.7 20.1 0 29.3c-14.1 27.4-41.9 66.8-81 99.8C452.3 403.5 399.4 432 336 432s-116.3-28.5-155.5-61.5c-16.2-13.7-30.5-28.5-42.7-43.1L48.1 379.6c-12.5 7.3-28.4 5.3-38.7-4.9S-3 348.7 4.2 336.1L50 256 4.2 175.9c-7.2-12.6-5-28.4 5.3-38.6s26.1-12.2 38.7-4.9l89.7 52.3c12.2-14.6 26.5-29.4 42.7-43.1zM448 256a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/>
+    </symbol>
+    <symbol id="svg_atta" viewBox="0 0 576 512">
+      <path d="M364.2 83.8c-24.4-24.4-64-24.4-88.4 0l-184 184c-42.1 42.1-42.1 110.3 0 152.4s110.3 42.1 152.4 0l152-152c10.9-10.9 28.7-10.9 39.6 0s10.9 28.7 0 39.6l-152 152c-64 64-167.6 64-231.6 0s-64-167.6 0-231.6l184-184c46.3-46.3 121.3-46.3 167.6 0s46.3 121.3 0 167.6l-176 176c-28.6 28.6-75 28.6-103.6 0s-28.6-75 0-103.6l144-144c10.9-10.9 28.7-10.9 39.6 0s10.9 28.7 0 39.6l-144 144c-6.7 6.7-6.7 17.7 0 24.4s17.7 6.7 24.4 0l176-176c24.4-24.4 24.4-64 0-88.4z"/>
+    </symbol>
+    <symbol id="svg_collapse" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 0 1h-13A.5.5 0 0 1 1 8zm7-8a.5.5 0 0 1 .5.5v3.793l1.146-1.147a.5.5 0 0 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 1 1 .708-.708L7.5 4.293V.5A.5.5 0 0 1 8 0zm-.5 11.707-1.146 1.147a.5.5 0 0 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 11.707V15.5a.5.5 0 0 1-1 0v-3.793z"/>
+    </symbol>
+    <!-- Compression badge: speech bubble with arrows converging on a centre line.
+         Stroked (not filled) on purpose, and a separate symbol from
+         #svg_collapse because searchNext/b_collapseAll share that one. -->
+    <symbol id="svg_compress" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3.5" width="20" height="16" rx="4" stroke-width="1.5"/>
+        <path d="M6 19.5 L5 23.5 L10 19.5" stroke-width="1.5"/>
+        <path d="M7.5 11.5 H16.5" stroke-width="1.5"/>
+        <path d="M12 6.8 V9.5 M10.6 8.2 L12 9.5 L13.4 8.2" stroke-width="1.3"/>
+        <path d="M12 16.2 V13.5 M10.6 14.8 L12 13.5 L13.4 14.8" stroke-width="1.3"/>
+      </g>
+    </symbol>
+    <symbol id="svg_expand" viewBox="0 0 32 32">
+      <path d="M16,28.59A2,2,0,0,1,14.59,28L9.3,22.71l1.41-1.41L16,26.59l5.3-5.29,1.41,1.41L17.42,28A2,2,0,0,1,16,28.59Z"/><path d="M10.71,10.7,9.3,9.29,14.59,4a2,2,0,0,1,2.83,0l5.29,5.29L21.3,10.7,16,5.41Z"/><rect x="15" y="4.41" width="2" height="23.18"/>
+    </symbol>
+    <symbol id="svg_app" viewBox="0 0 16 16">
+      <path d="M1.5 1A1.5 1.5 0 0 0 0 2.5v11A1.5 1.5 0 0 0 1.5 15h13a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 14.5 1h-13zM1 4h14v9.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V4zm3.5 2.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7zm0 3a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1h-4z"/>
+    </symbol>
+    <symbol id="svg_maximize" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M2 1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zm0 1v12h12V2H2z"/>
+    </symbol>
+    <symbol id="svg_restore" viewBox="0 0 16 16">
+      <path d="M4 0h9a3 3 0 0 1 3 3v9h-1V3a2 2 0 0 0-2-2H4V0z"/>
+      <path fill-rule="evenodd" d="M2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm0 1v9h9V4H2z"/>
+    </symbol>
+    <symbol id="svg_log" viewBox="0 0 16 16">
+      <path d="M2 3.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5z"/>
+    </symbol>
+    <!-- options page symbols (option/options.html) -->
+    <symbol id="circle-half" viewBox="0 0 16 16">
+      <path d="M8 15A7 7 0 1 0 8 1v14zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16z" />
+    </symbol>
+    <symbol id="moon-stars-fill" viewBox="0 0 16 16">
+      <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z" />
+      <path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.734 1.734 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.734 1.734 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.734 1.734 0 0 0 1.097-1.097l.387-1.162zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.156 1.156 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.156 1.156 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732L13.863.1z" />
+    </symbol>
+    <symbol id="sun-fill" viewBox="0 0 16 16">
+      <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z" />
+    </symbol>
+    <symbol id="upload" viewBox="0 0 512 512">
+      <path d="M288 109.3L288 352c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-242.7-73.4 73.4c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l128-128c12.5-12.5 32.8-12.5 45.3 0l128 128c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L288 109.3zM64 352l128 0c0 35.3 28.7 64 64 64s64-28.7 64-64l128 0c35.3 0 64 28.7 64 64l0 32c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64l0-32c0-35.3 28.7-64 64-64zM432 456a24 24 0 1 0 0-48 24 24 0 1 0 0 48z"/>
+    </symbol>
+    <symbol id="import" viewBox="0 0 512 512">
+      <path d="M128 64c0-35.3 28.7-64 64-64L352 0l0 128c0 17.7 14.3 32 32 32l128 0 0 288c0 35.3-28.7 64-64 64l-256 0c-35.3 0-64-28.7-64-64l0-112 174.1 0-39 39c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l80-80c9.4-9.4 9.4-24.6 0-33.9l-80-80c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l39 39L128 288l0-224zm0 224l0 48L24 336c-13.3 0-24-10.7-24-24s10.7-24 24-24l104 0zM512 128l-128 0L384 0 512 128z"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 576 512">
+      <path d="M288 80c-65.2 0-118.8 29.6-159.9 67.7C89.6 183.5 63 226 49.4 256c13.6 30 40.2 72.5 78.6 108.3C169.2 402.4 222.8 432 288 432s118.8-29.6 159.9-67.7C486.4 328.5 513 286 526.6 256c-13.6-30-40.2-72.5-78.6-108.3C406.8 109.6 353.2 80 288 80zM95.4 112.6C142.5 68.8 207.2 32 288 32s145.5 36.8 192.6 80.6c46.8 43.5 78.1 95.4 93 131.1c3.3 7.9 3.3 16.7 0 24.6c-14.9 35.7-46.2 87.7-93 131.1C433.5 443.2 368.8 480 288 480s-145.5-36.8-192.6-80.6C48.6 356 17.3 304 2.5 268.3c-3.3-7.9-3.3-16.7 0-24.6C17.3 208 48.6 156 95.4 112.6zM288 336c44.2 0 80-35.8 80-80s-35.8-80-80-80c-.7 0-1.3 0-2 0c1.3 5.1 2 10.5 2 16c0 35.3-28.7 64-64 64c-5.5 0-10.9-.7-16-2c0 .7 0 1.3 0 2c0 44.2 35.8 80 80 80zm0-208a128 128 0 1 1 0 256 128 128 0 1 1 0-256z"/>
+    </symbol>
+    <symbol id="eye-slash" viewBox="0 0 640 512">
+      <path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zm151 118.3C226 97.7 269.5 80 320 80c65.2 0 118.8 29.6 159.9 67.7C518.4 183.5 545 226 558.6 256c-12.6 28-36.6 66.8-70.9 100.9l-53.8-42.2c9.1-17.6 14.2-37.5 14.2-58.7c0-70.7-57.3-128-128-128c-32.2 0-61.7 11.9-84.2 31.5l-46.1-36.1zM394.9 284.2l-81.5-63.9c4.2-8.5 6.6-18.2 6.6-28.3c0-5.5-.7-10.9-2-16c.7 0 1.3 0 2 0c44.2 0 80 35.8 80 80c0 9.9-1.8 19.4-5.1 28.2zm9.4 130.3C378.8 425.4 350.7 432 320 432c-65.2 0-118.8-29.6-159.9-67.7C121.6 328.5 95 286 81.4 256c8.3-18.4 21.5-41.5 39.4-64.8L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5l-41.9-33zM192 256c0 70.7 57.3 128 128 128c13.3 0 26.1-2 38.2-5.8L302 334c-23.5-5.4-43.1-21.2-53.7-42.3l-56.1-44.2c-.2 2.8-.3 5.6-.3 8.5z"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 16 16">
+      <path d="M8 1a.5.5 0 0 1 .5.5V7.5H14a.5.5 0 0 1 0 1H8.5V14a.5.5 0 0 1-1 0V8.5H2a.5.5 0 0 1 0-1h5.5V1.5A.5.5 0 0 1 8 1z"/>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 16 16">
+      <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+    </symbol>
+    <symbol id="trash" viewBox="0 0 16 16">
+      <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+      <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1 1h2a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 16 16">
+      <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.565.565 0 0 0-.163-.505L1.71 6.745l4.052-.576a.525.525 0 0 0 .393-.288L8 2.223l1.847 3.658a.525.525 0 0 0 .393.288l4.052.575-2.906 2.77a.565.565 0 0 0-.163.506l.694 3.957-3.686-1.894z"/>
+    </symbol>
+    <symbol id="chevron-down" viewBox="0 0 16 16">
+      <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z"/>
+    </symbol>
+    <symbol id="arrow-repeat" viewBox="0 0 16 16">
+      <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+      <path d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <nav class="rail" aria-label="cllama">
+      <img class="rail__logo" src="/logo/96.png" alt="cllama" width="34" height="34">
+      <!-- The three views are icons only: the label stays in the DOM (hidden but
+           exposed to screen readers) and doubles as the tooltip text, so the
+           rail stays quiet until the pointer rests on an icon. -->
+      <button class="rail__item i18n" type="button" data-view="insight" i18n="title" title="Insightify">
+        <svg aria-hidden="true"><use href="#i-insight"/></svg>
+        <span class="rail__label i18n" i18n="text">Insightify</span>
+      </button>
+      <button class="rail__item i18n" type="button" data-view="chat" aria-current="page" i18n="title" title="chat">
+        <svg aria-hidden="true"><use href="#i-chat"/></svg>
+        <span class="rail__label i18n" i18n="text">chat</span>
+      </button>
+      <button class="rail__item i18n" type="button" data-view="settings" i18n="title" title="settings">
+        <svg aria-hidden="true"><use href="#i-settings"/></svg>
+        <span class="rail__label i18n" i18n="text">settings</span>
+      </button>
+
+      <!-- The current view's pages, kept under the three view buttons so the
+           icons above never move when the set changes. hub.js shows exactly one
+           group at a time; the divider separates "views" from "pages of this
+           view". Narrow sidebars hide all three groups and keep the drawer. -->
+      <div class="rail__subs" data-rail-view="insight" role="group" hidden>
+        <button class="rail__sub i18n" type="button" data-open-insight="recipes" i18n="title" title="InsightRecipes">
+          <svg aria-hidden="true"><use href="#i-insight"/></svg>
+          <span class="rail__label i18n" i18n="text">InsightRecipes</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-insight="anchors" i18n="title" title="urlCssSelector">
+          <svg aria-hidden="true"><use href="#i-anchor"/></svg>
+          <span class="rail__label i18n" i18n="text">urlCssSelector</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-insight="params" i18n="title" title="insightParamsTitle">
+          <svg aria-hidden="true"><use href="#i-sliders"/></svg>
+          <span class="rail__label i18n" i18n="text">insightParamsTitle</span>
+        </button>
+      </div>
+
+      <div class="rail__subs" data-rail-view="chat" role="group">
+        <button class="rail__sub rail__sub--sessions i18n" type="button" data-open-sessions i18n="title" title="chatSessions">
+          <svg aria-hidden="true"><use href="#i-list"/></svg>
+          <span class="rail__label i18n" i18n="text">chatSessions</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-chat="scenarios" i18n="title" title="navScenarios">
+          <svg aria-hidden="true"><use href="#i-book"/></svg>
+          <span class="rail__label i18n" i18n="text">navScenarios</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-chat="skills" i18n="title" title="expSkills">
+          <svg aria-hidden="true"><use href="#i-wand"/></svg>
+          <span class="rail__label i18n" i18n="text">expSkills</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-chat="mcp" i18n="title" title="mcpServers">
+          <svg aria-hidden="true"><use href="#i-plug"/></svg>
+          <span class="rail__label i18n" i18n="text">mcpServers</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-chat="runs" i18n="title" title="navRuns">
+          <svg aria-hidden="true"><use href="#i-history"/></svg>
+          <span class="rail__label i18n" i18n="text">navRuns</span>
+        </button>
+      </div>
+
+      <div class="rail__subs" data-rail-view="settings" role="group" hidden>
+        <button class="rail__sub i18n" type="button" data-open-tabpane="aiserver-tab" i18n="title" title="apiProvidersTitle">
+          <svg aria-hidden="true"><use href="#i-server"/></svg>
+          <span class="rail__label i18n" i18n="text">apiProvidersTitle</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-tabpane="share-tab" i18n="title" title="accountTab">
+          <svg aria-hidden="true"><use href="#i-key"/></svg>
+          <span class="rail__label i18n" i18n="text">accountTab</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-tabpane="export-tab" i18n="title" title="localBackupTab">
+          <svg aria-hidden="true"><use href="#i-upload"/></svg>
+          <span class="rail__label i18n" i18n="text">localBackupTab</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-tabpane="import-tab" i18n="title" title="localRestoreTab">
+          <svg aria-hidden="true"><use href="#i-cloud-down"/></svg>
+          <span class="rail__label i18n" i18n="text">localRestoreTab</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-pane="other" i18n="title" title="navGroupOther">
+          <svg aria-hidden="true"><use href="#i-layout"/></svg>
+          <span class="rail__label i18n" i18n="text">navGroupOther</span>
+        </button>
+        <button class="rail__sub i18n" type="button" data-open-pane="about" i18n="title" title="aboutTitle">
+          <svg aria-hidden="true"><use href="#i-info"/></svg>
+          <span class="rail__label i18n" i18n="text">aboutTitle</span>
+        </button>
+      </div>
+    </nav>
+
+    <button class="scrim" data-close-side tabindex="-1" aria-label="Close" hidden></button>
+
+    <!-- The list column: one pane per view. Its rows are live elements moved out of
+         the embedded pages, so chat.js / insightify.js render into them as before. -->
+    <aside class="side" id="hubSide" aria-label="cllama">
+      <section class="sidepane" data-side="chat">
+        <div class="side__headrow">
+          <div class="set-nav__head i18n" i18n="text">chat</div>
+          <button class="hub-icon-btn" type="button" data-close-side aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div id="chat_records_container" class="d-flex align-items-center">
+          <div id="chat_records" class="btn-group" role="group">
+          </div>
+          <div id="more_records_dropdown" class="dropup" style="display: none;">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle mb-1" type="button" id="moreRecordsBtn" data-bs-toggle="dropdown" aria-expanded="false">
+              ...
+            </button>
+            <ul id="more_records_list" class="dropdown-menu dropdown-menu-end scrollable flex-wrap: nowrap;" aria-labelledby="moreRecordsBtn">
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="sidepane" data-side="insight" hidden>
+        <div class="side__headrow">
+          <div class="set-nav__head i18n" i18n="text">Insightify</div>
+          <button class="hub-icon-btn" type="button" data-close-side aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <a href="#" id="action_config" class="set-nav__item i18n" data-open-insight="recipes">
+          <svg class="set-nav__icon" aria-hidden="true"><use href="#i-insight"/></svg>
+          <span class="i18n" i18n="text">InsightRecipes</span>
+        </a>
+        <a href="#" id="uc_config" class="set-nav__item i18n" data-open-insight="anchors">
+          <svg class="set-nav__icon" aria-hidden="true"><use href="#i-anchor"/></svg>
+          <span class="i18n" i18n="text">urlCssSelector</span>
+        </a>
+        <a href="#" id="ip_config" class="set-nav__item i18n" data-open-insight="params">
+          <svg class="set-nav__icon" aria-hidden="true"><use href="#i-sliders"/></svg>
+          <span class="i18n" i18n="text">insightParamsTitle</span>
+        </a>
+      </section>
+
+      <nav class="sidepane sidepane--nav" data-side="settings" hidden aria-label="Settings">
+        <div class="side__headrow">
+          <div class="set-nav__head i18n" i18n="text">settings</div>
+          <button class="hub-icon-btn" type="button" data-close-side aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="set-nav">
+          <div class="set-nav__head i18n" i18n="text">navGroupAiService</div>
+          <button class="set-nav__item" type="button" data-tab="aiserver-tab" aria-current="page">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-server"/></svg>
+            <span class="i18n" i18n="text">apiProvidersTitle</span>
+          </button>
+        </div>
+        <div class="set-nav set-nav--pane">
+          <div class="set-nav__head i18n" i18n="text">navGroupData</div>
+          <button class="set-nav__item" type="button" data-tab="share-tab">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-key"/></svg>
+            <span class="i18n" i18n="text">accountTab</span>
+          </button>
+          <button class="set-nav__item" type="button" data-tab="export-tab">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-upload"/></svg>
+            <span class="i18n" i18n="text">localBackupTab</span>
+          </button>
+          <button class="set-nav__item" type="button" data-tab="import-tab">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-cloud-down"/></svg>
+            <span class="i18n" i18n="text">localRestoreTab</span>
+          </button>
+        </div>
+        <div class="set-nav set-nav--pane">
+          <div class="set-nav__head i18n" i18n="text">navGroupOther</div>
+          <button class="set-nav__item" type="button" data-pane="other">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-layout"/></svg>
+            <span class="i18n" i18n="text">navGroupOther</span>
+          </button>
+        </div>
+        <div class="set-nav set-nav--pane">
+          <div class="set-nav__head i18n" i18n="text">navGroupChat</div>
+          <button class="set-nav__item" type="button" data-open-chat="skills">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-wand"/></svg>
+            <span class="i18n" i18n="text">expSkills</span>
+          </button>
+          <button class="set-nav__item" type="button" data-open-chat="mcp">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-plug"/></svg>
+            <span class="i18n" i18n="text">mcpServers</span>
+          </button>
+          <button class="set-nav__item" type="button" data-open-chat="scenarios">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-book"/></svg>
+            <span class="i18n" i18n="text">navScenarios</span>
+          </button>
+          <button class="set-nav__item" type="button" data-open-chat="runs">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-history"/></svg>
+            <span class="i18n" i18n="text">navRuns</span>
+          </button>
+        </div>
+        <div class="set-nav set-nav--pane">
+          <div class="set-nav__head i18n" i18n="text">navGroupInsight</div>
+          <button class="set-nav__item" type="button" data-open-insight="recipes">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-insight"/></svg>
+            <span class="i18n" i18n="text">InsightRecipes</span>
+          </button>
+          <button class="set-nav__item" type="button" data-open-insight="anchors">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-anchor"/></svg>
+            <span class="i18n" i18n="text">urlCssSelector</span>
+          </button>
+        </div>
+        <div class="set-nav set-nav--pane">
+          <div class="set-nav__head i18n" i18n="text">navGroupApp</div>
+          <button class="set-nav__item" type="button" data-pane="about">
+            <svg class="set-nav__icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <span class="i18n" i18n="text">aboutTitle</span>
+          </button>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="main-col">
+      <!-- Narrow sidebar only: opens the list drawer and names the open view. -->
+      <div class="hub-bar">
+        <button class="hub-icon-btn" type="button" data-open-side aria-expanded="false" aria-controls="hubSide" aria-label="List">
+          <svg aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="hub-bar__title">cllama</span>
+        <div class="nav-item dropdown hub-bar__scenario" id="hubScenario" hidden>
+          <button class="btn btn-link nav-link hub-scenario-btn" id="hubScenarioBtn" type="button" aria-expanded="false" data-bs-toggle="dropdown" data-bs-display="static">
+            <span class="hub-scenario-name" id="hubScenarioName">cllama</span>
+            <svg class="bi hub-scenario-caret" aria-hidden="true"><use href="#chevron-down"/></svg>
+          </button>
+          <ul class="dropdown-menu shadow" id="hubScenarioMenu" aria-labelledby="hubScenarioBtn"></ul>
+        </div>
+        <div class="hub-bar__tools">
+          <!-- Help: one entry point for the whole shell (insight + chat share
+               this bar). Opens the in-place help sheet (#helpSheet below), so a
+               streaming answer keeps running and nothing navigates away. -->
+          <button class="hub-icon-btn hub-bar__help" type="button" id="b_help"
+                  title="help" i18n="title" aria-label="help">
+            <svg aria-hidden="true"><use href="#i-help"/></svg>
+          </button>
+        <button class="hub-bar__theme" type="button" id="bd-theme-bar" data-theme-toggle
+                aria-label="Toggle theme">
+          <svg aria-hidden="true"><use href="#moon-stars-fill"/></svg>
+        </button>
+      </div>
+      </div>
+
+      <main class="main">
+        <!-- ============================== chat ============================== -->
+        <section class="view view--chat" data-view="chat">
+          <div class="chat-root">
+            <div id="scenarioRuntimeNotice" class="alert alert-warning mx-3 mt-2 mb-0 d-none" role="alert"></div>
+            <div class="container-fluid" style="--bs-gutter-x: 0rem;">
+              <div class="chat-area">
+                <div class="chat-container" id="messages"></div>
+                <button type="button" id="compressBadge" class="compress-badge" hidden>
+                  <svg class="bi"><use href="#svg_compress"></use></svg>
+                  <span id="compressBadgeCount">0</span>
+                </button>
+                <div id="compressStatus" class="compress-status" hidden>
+                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  <span class="i18n">compressInProgress</span>
+                </div>
+              </div>
+
+              <div id="chatSearch" class="chat-search-bar" style="display: none;">
+                <svg class="chat-search-icon" aria-hidden="true"><use href="#svg_search"></use></svg>
+                <input type="search" id="searchInput" class="form-control form-control-sm chat-search-input i18n" i18n="placeholder" placeholder="chatSearchPlaceholder">
+                <select id="searchScope" class="form-select form-select-sm chat-search-scope">
+                  <option value="session" class="i18n">chatSearchScopeSession</option>
+                  <option value="scenario" class="i18n">chatSearchScopeScenario</option>
+                  <option value="all" class="i18n">chatSearchScopeAll</option>
+                </select>
+                <span id="searchCount" class="chat-search-count"></span>
+                <button type="button" id="searchPrev" class="btn btn-sm btn-outline-secondary chat-search-nav" title="Previous match">
+                  <svg class="bi"><use href="#svg_expand"></use></svg>
+                </button>
+                <button type="button" id="searchNext" class="btn btn-sm btn-outline-secondary chat-search-nav" title="Next match">
+                  <svg class="bi"><use href="#svg_collapse"></use></svg>
+                </button>
+                <button type="button" id="searchClose" class="btn btn-sm btn-outline-secondary chat-search-nav" title="Close search">×</button>
+              </div>
+              <div id="chatSearchResults" class="chat-search-results" style="display: none;"></div>
+              <div id="bookmarkPanel" class="bookmark-panel" style="display: none;"></div>
+
+              <div class="input-container">
+                <div id="msgResizeHandle" class="msg-resize-handle" aria-hidden="true"><span class="msg-resize-grip"></span></div>
+                <div style="display: flex;justify-content:space-between; margin-bottom: 2px;">
+                  <div class="function-icons" role="group">
+                    <div class="icon-cluster" role="group">
+                      <a id="b_new" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="newChat" href="#">
+                        <svg class="bi"><use href="#svg_new"></use></svg>
+                      </a>
+                      <a id="b_clear" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="deleteChat" href="#">
+                        <svg class="bi"><use href="#svg_trash"></use></svg>
+                      </a>
+                    </div>
+                    <div class="icon-cluster" role="group">
+                      <a id="b_search" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="chatSearch" href="#">
+                        <svg class="bi"><use href="#svg_search"></use></svg>
+                      </a>
+                      <a id="b_bookmarks" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="bookmarkList" href="#">
+                        <svg class="bi"><use href="#svg_star"></use></svg>
+                      </a>
+                      <a id="b_export" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="exportChat" href="#">
+                        <svg class="bi"><use href="#svg_download"></use></svg>
+                      </a>
+                    </div>
+                    <div id="scenarioCluster" class="icon-cluster" style="display: none;" role="group">
+                      <a id="b_reflect" class="btn btn-sm btn-outline-secondary" href="#">
+                        <svg class="bi"><use href="#svg_run"></use></svg>
+                      </a>
+                      <a id="b_lessons" class="btn btn-sm btn-outline-secondary" href="#">
+                        <svg class="bi"><use href="#svg_check"></use></svg>
+                      </a>
+                    </div>
+                    <div class="icon-cluster" role="group">
+                      <a id="b_image" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="uploadFile" href="#">
+                        <svg class="bi"><use href="#svg_atta"></use></svg>
+                      </a>
+                      <input type="file" id="imageUpload" accept="image/*, audio/*, video/*, application/pdf" style="display: none;" />
+                      <a id="b_fish" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="fish_title" href="#">
+                        <svg class="bi"><use href="#svg_fish"></use></svg>
+                      </a>
+                      <a id="b_apiSettings" class="btn btn-sm btn-outline-secondary i18n" i18n="aria-label" aria-label="apiSettingsTitle" href="#" data-bs-toggle="popover" data-bs-placement="top" data-bs-html="true">
+                        <svg class="bi"><use href="#svg_settings"></use></svg>
+                      </a>
+                      <a id="b_collapseAll" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="collapseAll" href="#">
+                        <svg class="bi"><use href="#svg_collapse"></use></svg>
+                      </a>
+                      <a id="b_expandAll" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="expandAll" href="#">
+                        <svg class="bi"><use href="#svg_expand"></use></svg>
+                      </a>
+                    </div>
+                    <div class="icon-cluster" role="group">
+                      <div class="dropup">
+                        <a id="b_about" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="aboutTitle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                          <svg class="bi"><use href="#svg_info"></use></svg>
+                        </a>
+                        <ul id="aboutMenu" class="dropdown-menu dropdown-menu-end">
+                          <li>
+                            <a class="dropdown-item i18n" i18n="title" title="aboutHomepage" href="https://fxdq.net/cllama" target="_blank" rel="noopener noreferrer">
+                              <svg class="bi"><use href="#svg_home"></use></svg>
+                            </a>
+                          </li>
+                          <li>
+                            <a class="dropdown-item i18n" i18n="title" title="aboutSource" href="https://github.com/trytop10/cllama" target="_blank" rel="noopener noreferrer">
+                              <svg class="bi"><use href="#svg_github"></use></svg>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="skillPicker" class="skill-picker" style="display: none;"></div>
+                <div id="mentionPicker" class="skill-picker" style="display: none;"></div>
+
+                <div id="skillToolbar" class="d-flex align-items-stretch">
+                  <div id="skillBar" class="skill-bar d-none align-items-center p-1 border border-bottom-0 rounded-top flex-grow-1" style="border-top-right-radius: 0px !important;">
+                    <span class="skill-bar-label">🧩</span>
+                    <span id="skillName" class="skill-bar-name"></span>
+                    <a href="#" id="clearSkill" class="skill-bar-clear" title="Clear skill">×</a>
+                  </div>
+                  <!-- The three management pages that belong to this composer:
+                       skills, MCP servers and the run history. Icons follow the
+                       shell's icon family (see the settings nav). -->
+                  <a id="b_skillSettings" class="btn btn-sm i18n" href="#" i18n="title" title="expSkills">
+                    <svg class="skill-toolbar__icon" aria-hidden="true"><use href="#i-wand"></use></svg>
+                  </a>
+                  <a id="b_mcpSettings" class="btn btn-sm i18n" href="#" i18n="title" title="mcpServers">
+                    <svg class="skill-toolbar__icon" aria-hidden="true"><use href="#i-plug"></use></svg>
+                  </a>
+                  <a id="b_skillRuns" class="btn btn-sm i18n" href="#" i18n="title" title="skillRuns">
+                    <svg class="skill-toolbar__icon" aria-hidden="true"><use href="#i-history"></use></svg>
+                  </a>
+                </div>
+
+                <div class="input-group">
+                  <textarea id="msgInput" class="form-control i18n"  i18n="placeholder" placeholder="inputMessage" rows="3"></textarea>
+                </div>
+
+                <div id="lessonPanel" class="lesson-panel" style="display: none;"></div>
+
+                <div class="function-bar d-flex align-items-center p-2 border border-top-0 rounded-bottom">
+                  <div class="d-flex align-items-center flex-grow-1">
+                    <div id="serviceSelectDiv" class="dropup-center dropup" style="display: none;">
+                      <button class="btn btn-link p-1 dropdown-toggle" type="button" id="serviceDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration:none;max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        ollama
+                      </button>
+                      <ul id="serviceList" class="dropdown-menu scrollable" aria-labelledby="serviceDropdown">
+                      </ul>
+                    </div>
+                    <div id="modelSelectDiv" class="dropup-center dropup" style="display: none;">
+                      <span class="p-1">:</span>
+                      <button class="btn btn-link p-1 dropdown-toggle" type="button" id="modelDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration:none;max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        GPT-4
+                      </button>
+                      <ul id="modelList" class="dropdown-menu scrollable" aria-labelledby="modelDropdown">
+                      </ul>
+                    </div>
+                  </div>
+                  <button id="sendBtn" class="btn btn-sm btn-primary px-4">
+                    <svg class="bi"><use href="#send" id="send_img"></use></svg>
+                  </button>
+                  <button id="cancelBtn" class="btn btn-sm btn-primary px-4" hidden>
+                    <svg class="bi"><use href="#stop" id="send_img"></use></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal fade" id="compressModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title i18n">compressHistory</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <div id="compressList" class="compress-list"></div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" id="compressClearAll" class="btn btn-outline-danger i18n">compressClearAll</button>
+                  <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+<div class="spane-hub hub-pages" data-pane="skills" data-view="chat" hidden>
+                  <div class="opane">
+                    <div class="pane-head pane-head--pane">
+        <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h6 class="i18n">expSkills</h6>
+      </div>
+                    <div class="alert alert-info small mb-3 i18n">skillHelp</div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h5 class="i18n mb-0">skillList</h5>
+                      <div class="d-flex gap-2">
+                        <button id="b_import_skill" class="btn btn-sm btn-outline-primary icon-btn share-btn i18n" type="button"
+                                i18n="title" title="importSkillFromWebsite">
+                          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v7.5M4.8 6.3 8 9.5l3.2-3.2M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          <span class="visually-hidden i18n">importSkillFromWebsite</span>
+                        </button>
+                        <button id="b_add_skill" class="btn btn-sm btn-outline-primary icon-btn i18n" type="button"
+                                i18n="title" title="addSkill">
+                          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                            <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                          </svg>
+                          <span class="visually-hidden i18n">addSkill</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div id="skillListContainer" class="mb-4"></div>
+
+                    <div class="tool-loop-settings skills-settings-block mb-4">
+                      <h6 class="i18n mb-2">toolLoopSettings</h6>
+                      <label for="toolMaxIterations" class="form-label small mb-1 i18n">toolMaxIterationsLabel</label>
+                      <div class="d-flex align-items-center gap-2">
+                        <input type="number" id="toolMaxIterations" class="form-control form-control-sm tool-loop-limit" min="1" max="20" step="1" value="6">
+                        <span class="text-muted small i18n">toolMaxIterationsUnit</span>
+                        <span id="toolMaxIterationsStatus" class="text-success small"></span>
+                      </div>
+                      <div class="text-muted small mt-1 i18n">toolMaxIterationsHint</div>
+                    </div>
+
+                  </div>
+
+                  <div class="modal fade" id="skillModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title i18n" id="skillModalTitle">addSkill</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                          <input type="hidden" id="skillId" value="">
+                          <div class="mb-3">
+                            <label for="skillNameInput" class="form-label i18n">skillName</label>
+                            <input type="text" class="form-control" id="skillNameInput" maxlength="50">
+                          </div>
+                          <div class="mb-3">
+                            <label for="skillDescInput" class="form-label i18n">skillDescription</label>
+                            <input type="text" class="form-control" id="skillDescInput" maxlength="200">
+                          </div>
+                          <div class="mb-3">
+                            <label for="skillPromptInput" class="form-label i18n">skillPrompt</label>
+                            <textarea class="form-control" id="skillPromptInput" rows="4" maxlength="2000"></textarea>
+                          </div>
+                          <div class="mb-3">
+                            <label for="skillStarterInput" class="form-label i18n">skillStarter</label>
+                            <input type="text" class="form-control" id="skillStarterInput" maxlength="500">
+                            <div class="text-muted small i18n">skillStarterHint</div>
+                          </div>
+                          <div class="mb-3">
+                            <label for="skillServiceInput" class="form-label i18n">skillService</label>
+                            <select class="form-select" id="skillServiceInput"></select>
+                            <div class="text-muted small i18n">skillServiceHint</div>
+                          </div>
+                          <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="skillManualOnlyInput">
+                            <label class="form-check-label" for="skillManualOnlyInput">
+                              <span class="i18n">skillManualOnly</span>
+                              <div class="text-muted small i18n">skillManualOnlyHint</div>
+                            </label>
+                          </div>
+                          <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="skillUsePageInput">
+                            <label class="form-check-label" for="skillUsePageInput">
+                              <span class="i18n">skillUsePage</span>
+                              <div class="text-muted small i18n">skillUsePageHint</div>
+                            </label>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label i18n">skillTools</label>
+                            <div class="d-flex justify-content-end mb-1">
+                              <button type="button" id="b_add_tool" class="btn btn-sm btn-compact btn-outline-secondary i18n">addTool</button>
+                            </div>
+                            <div id="toolRows"></div>
+                            <div class="text-muted small mt-1 i18n">skillToolsHint</div>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                          <button type="button" class="btn btn-primary i18n" id="b_save_skill">save</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- MCP servers get their own pane: their tools are only usable
+                     when a Skill allows them, and the App toggles are not about
+                     one particular Skill. -->
+                <div class="spane-hub hub-pages" data-pane="mcp" data-view="chat" hidden>
+                  <div class="opane">
+                    <div class="pane-head pane-head--pane">
+                      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <h6 class="i18n">mcpServers</h6>
+                    </div>
+                    <div class="alert alert-info small mb-3 i18n">mcpServersHint</div>
+                    <div class="cfg-toolbar">
+                      <button id="b_add_mcp" class="btn btn-primary i18n" type="button">addMcpServer</button>
+                      <button id="b_import_mcp" class="btn btn-outline-secondary i18n" type="button">importMcpFromWebsite</button>
+                    </div>
+                    <div id="mcpServersContainer" class="mb-2"></div>
+                    <div class="skills-settings-block">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="mcpAppAutoRender">
+                        <label class="form-check-label i18n" for="mcpAppAutoRender">mcpAppAutoRender</label>
+                      </div>
+                      <div class="text-muted small i18n">mcpAppAutoRenderHint</div>
+                      <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="mcpAppDebug">
+                        <label class="form-check-label i18n" for="mcpAppDebug">mcpAppDebug</label>
+                      </div>
+                      <div class="text-muted small i18n">mcpAppDebugHint</div>
+                      <button type="button" id="b_open_app_debug" class="btn btn-sm btn-compact btn-outline-secondary mt-2 i18n">mcpAppDebugPage</button>
+                    </div>
+                  </div>
+
+                  <div class="modal fade" id="mcpModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title i18n" id="mcpModalTitle">addMcpServer</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                          <input type="hidden" id="mcpServerId" value="">
+                          <div class="mb-3">
+                            <label for="mcpNameInput" class="form-label i18n">mcpServerName</label>
+                            <input type="text" class="form-control" id="mcpNameInput" maxlength="50" placeholder="my-server">
+                          </div>
+                          <div class="mb-3">
+                            <label for="mcpUrlInput" class="form-label i18n">mcpServerUrl</label>
+                            <input type="url" class="form-control" id="mcpUrlInput" placeholder="http://127.0.0.1:8000/mcp">
+                          </div>
+                          <div class="mb-3">
+                            <label for="mcpHeadersInput" class="form-label i18n">mcpServerHeaders</label>
+                            <textarea class="form-control font-monospace" id="mcpHeadersInput" rows="3" placeholder='{"Authorization": "Bearer ..."}'></textarea>
+                          </div>
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="mcpEnabledInput" checked>
+                            <label class="form-check-label i18n" for="mcpEnabledInput">mcpEnabled</label>
+                          </div>
+                          <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="mcpAutoSkillInput">
+                            <label class="form-check-label i18n" for="mcpAutoSkillInput">mcpAutoSkill</label>
+                          </div>
+                          <div class="text-muted small i18n">mcpAutoSkillHint</div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-outline-secondary me-auto i18n" id="b_test_mcp">mcpTestBtn</button>
+                          <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                          <button type="button" class="btn btn-primary i18n" id="b_save_mcp">save</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="modal fade" id="mcpToolsModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="mcpToolsModalTitle"></h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                          <div id="mcpToolsSummary" class="small mb-2"></div>
+                          <div id="mcpToolsPreview"></div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-sm btn-compact btn-outline-secondary me-auto i18n" id="b_copy_mcp_tools">copy</button>
+                          <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+
+                </div>
+
+<div class="spane-hub hub-pages" data-pane="runs" data-view="chat" hidden>
+  <div class="opane">
+    <div class="pane-head pane-head--pane">
+      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      <h6 class="i18n">skillRuns</h6>
+      <div class="ms-auto d-flex gap-2">
+        <button id="b_copy_runs" class="btn btn-sm btn-compact btn-outline-secondary i18n">skillRunCopyAll</button>
+        <button id="b_clear_runs" class="btn btn-sm btn-compact btn-outline-danger i18n">clearRuns</button>
+      </div>
+    </div>
+    <!-- Filters: source / status / skill / free text. Kept in view (not hidden
+         behind an "advanced" toggle) because "why did that fail?" is the most
+         common question about this list. -->
+    <div id="skillRunFilters" class="skill-run-filters mb-2">
+      <select class="form-select form-select-sm w-auto" id="runFilterOrigin">
+        <option value="all" class="i18n">skillRunFilterAll</option>
+        <option value="model" class="i18n">skillRunFilterModel</option>
+        <option value="user" class="i18n">skillRunFilterUser</option>
+        <option value="page" class="i18n">skillRunFilterPage</option>
+        <option value="app" class="i18n">skillRunFilterApp</option>
+      </select>
+      <select class="form-select form-select-sm w-auto" id="runFilterStatus">
+        <option value="all" class="i18n">skillRunFilterAll</option>
+        <option value="ok" class="i18n">skillRunFilterOk</option>
+        <option value="failed" class="i18n">skillRunFilterFailed</option>
+      </select>
+      <select class="form-select form-select-sm w-auto" id="runFilterSkill"></select>
+      <input type="search" class="form-control form-control-sm skill-run-search i18n" id="runFilterSearch" i18n="placeholder" placeholder="skillRunFilterSearch">
+      <span class="text-muted small ms-auto" id="runFilterCount"></span>
+    </div>
+    <div id="skillRunsContainer" class="mt-4 mb-4"></div>
+  </div>
+                </div>
+
+                <div class="spane-hub hub-pages" data-pane="scenarios" data-view="chat" hidden>
+  <div class="pane-head pane-head--pane">
+        <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h6 class="i18n">ScenarioManage</h6>
+      </div>
+  <div class="cfg-toolbar">
+        <button id="sc-add-config-btn" class="btn btn-primary i18n" type="button">add</button>
+        <a id="sc-b-import" href="#" class="btn btn-outline-secondary i18n">import</a>
+      </div>
+
+  <div id="sc-config-list" class="cfg-list"></div>
+
+  <div class="pane-back-row">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-pane-back>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="i18n">paneBack</span>
+        </button>
+      </div>
+
+  <div class="modal fade" id="sc-addConfigModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title i18n">add</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="sc-add-config-form">
+                        <input type="hidden" id="aidId" value=""/>
+                        <div class="mb-3">
+                            <label class="form-label i18n">name</label>
+                            <input type="text" class="form-control is-must" id="sc-name" maxlength="50" required>
+                            <div class="character-counter text-end mt-1"></div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label i18n">Prompt</label>
+                            <textarea class="form-control" id="sc-prompt" rows="16" maxlength="20000" required></textarea>
+                            <div class="character-counter text-end mt-1"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label i18n">inputSample</label>
+                            <textarea class="form-control" id="sample" rows="2" maxlength="300"></textarea>
+                            <div class="character-counter text-end mt-1"></div>
+                        </div>                        
+                        <div class="mb-3">
+                            <label for="scenarioReplyMode" class="form-label i18n">replyModeLabel</label>
+                            <select class="form-select" id="scenarioReplyMode"></select>
+                            <div class="form-text i18n">replyModeImmutableHint</div>
+                        </div>
+
+                        <div class="alert alert-warning d-none" id="judgeRequirement">
+                            <span class="i18n">judgeRequiredForRoundtable</span>
+                        </div>
+
+                        <div class="mb-3 d-none" id="roundtableMaxSpeakersSection">
+                            <label for="roundtableMaxSpeakers" class="form-label i18n">roundtableMaxSpeakersLabel</label>
+                            <input type="number" class="form-control" id="roundtableMaxSpeakers" min="1" max="8" step="1" value="3">
+                            <div class="form-text i18n">roundtableMaxSpeakersHint</div>
+                        </div>
+
+                        <div class="mb-3" id="charactersSection">
+                            <label class="form-label i18n">scenarioCharactersLabel</label>
+                            <div class="form-text mb-2 i18n">scenarioCharactersHint</div>
+                            <div id="characterList"></div>
+                            <button type="button" id="addCharacterBtn" class="btn btn-sm btn-outline-secondary i18n">addCharacter</button>
+                        </div>
+
+
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-5">
+                                <label for="scenarioModelType" class="form-label i18n">apiModelTypeLabel</label>
+                                <select class="form-select" id="scenarioModelType"></select>
+                            </div>
+                            <div class="col-sm-7">
+                                <label for="scenarioService" class="form-label i18n">skillService</label>
+                                <select class="form-select" id="scenarioService"></select>
+                            </div>
+                        </div>
+                        <div class="text-muted small mb-3 i18n">artifactServiceHint</div>
+                        
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                    <button type="button" class="btn btn-primary i18n" id="sc-save-config-btn">save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+                </div>
+
+        </section>
+
+        <!-- ============================== insight ============================== -->
+        <section class="view view--insight" data-view="insight" hidden>
+          <div class="insight-root">
+            <div class="insight-actions">
+              <div class="btn-group side-wrap" id="actions"></div>
+            </div>
+            <div id="summaryList"></div>
+          </div>
+
+                  <div class="spane-hub hub-pages" data-pane="params" data-view="insight" hidden>
+                    <div class="pane-head pane-head--pane">
+                      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <h6 class="i18n">insightParamsTitle</h6>
+                    </div>
+                    <div class="mb-4">
+                      <label for="insightService" class="form-label i18n">insightServiceLabel</label>
+                      <select id="insightService" class="form-select"></select>
+                      <div id="insightSvcHint" class="text-info small mt-1 i18n d-none">apiConfigGuidance</div>
+                    </div>
+                    <div class="mb-4">
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="form-check form-switch mb-0 wide-switch">
+                          <input class="form-check-input" type="checkbox" id="insightThink">
+                        </div>
+                        <label class="form-check-label i18n" for="insightThink" i18n="text">thinkModeLabel</label>
+                      </div>
+                      <div class="text-muted small mt-1 ms-2 i18n">thinkModeDesc</div>
+                    </div>
+                    <div class="mb-4">
+                      <label for="insightTemperature" class="form-label small mb-1 i18n">apiSettingsCreativityLabel</label>
+                      <div class="d-flex align-items-center gap-2">
+                        <input type="range" class="form-range flex-grow-1" id="insightTemperature" min="0" max="2" step="0.1" value="0.7">
+                        <span class="badge bg-primary rounded-pill flex-shrink-0" style="min-width:2.6em;" id="insightTemperatureValue">0.7</span>
+                      </div>
+                      <div class="text-muted small mt-1 i18n">apiSettingsCreativityDesc</div>
+                    </div>
+                    <div class="mb-4">
+                      <label for="insightTopP" class="form-label small mb-1 i18n">apiSettingsFocusLabel</label>
+                      <div class="d-flex align-items-center gap-2">
+                        <input type="range" class="form-range flex-grow-1" id="insightTopP" min="0" max="1" step="0.1" value="0.9">
+                        <span class="badge bg-primary rounded-pill flex-shrink-0" style="min-width:2.6em;" id="insightTopPValue">0.9</span>
+                      </div>
+                      <div class="text-muted small mt-1 i18n">apiSettingsFocusDesc</div>
+                    </div>
+                    <div class="d-flex justify-content-center mt-5">
+                      <a class="btn btn-primary w-50 i18n" id="b_save_insight">save</a>
+                    </div>
+                  </div>
+
+                <div class="spane-hub hub-pages" data-pane="recipes" data-view="insight" hidden>
+  <div class="pane-head pane-head--pane">
+        <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h6 class="i18n">InsightRecipes</h6>
+      </div>
+  <div class="container-fluid mt-3">
+        <div class="cfg-toolbar">
+            <button id="ra-add-config-btn" class="btn btn-primary i18n" type="button">add</button>
+            <a id="ra-b-import" href="#" class="btn btn-outline-secondary i18n">import</a>
+        </div>
+
+        <div id="ra-config-list" class="cfg-list"></div>
+        <div class="pane-back-row">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-pane-back>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="i18n">paneBack</span>
+          </button>
+        </div>
+    </div>
+
+  <div class="modal fade" id="ra-addConfigModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title i18n">add</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ra-add-config-form">
+                        <input type="hidden" id="acId" name="acId" value="">
+                        <div class="mb-3">
+                            <label class="form-label i18n">name</label>
+                            <input type="text" class="form-control is-must" id="ra-name" maxlength="50" required>
+                            <div class="character-counter text-end mt-1"></div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label i18n">Prompt</label>
+                            <textarea class="form-control is-must" id="ra-prompt" rows="20" maxlength="2000" required></textarea>
+                            <div class="character-counter text-end mt-1"></div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-5">
+                                <label for="recipeModelType" class="form-label i18n">apiModelTypeLabel</label>
+                                <select class="form-select" id="recipeModelType"></select>
+                            </div>
+                            <div class="col-sm-7">
+                                <label for="recipeService" class="form-label i18n">skillService</label>
+                                <select class="form-select" id="recipeService"></select>
+                            </div>
+                        </div>
+                        <div class="text-muted small mb-3 i18n">artifactServiceHint</div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                    <button type="button" class="btn btn-primary i18n" id="ra-save-config-btn">save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+                </div>
+
+                <div class="spane-hub hub-pages" data-pane="anchors" data-view="insight" hidden>
+  <div class="pane-head pane-head--pane">
+        <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h6 class="i18n">urlCssSelector</h6>
+      </div>
+  <div class="container-fluid mt-3">
+        <div class="cfg-toolbar">
+            <button id="ua-add-config-btn" class="btn btn-primary i18n" type="button">add</button>
+        </div>
+
+        <div id="ua-config-list" class="cfg-list"></div>
+        <p class="cfg-hint i18n">urlCssSelectorDesc</p>
+    </div>
+        <div class="pane-back-row">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-pane-back>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="i18n">paneBack</span>
+          </button>
+        </div>
+
+    <!-- Add Configuration Modal -->
+
+  <div class="modal fade" id="ua-addConfigModal" tabindex="-1" aria-labelledby="addConfigModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title i18n" id="addConfigModalLabel">add</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ua-add-config-form">
+                        <div class="mb-3">
+                            <label for="url" class="form-label i18n">urlPrefix</label>
+                            <input type="text" class="form-control is-must" id="url" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="css-selector" class="form-label i18n">cssSelector</label>
+                            <input type="text" class="form-control is-must" id="css-selector" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
+                    <button type="button" class="btn btn-primary i18n" id="ua-save-config-btn">save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+                </div>
+
+        </section>
+
+        <!-- ============================== settings ============================== -->
+        <section class="view view--settings" data-view="settings" hidden>
+          <div class="settings-root">
+            <div class="card">
+              <div class="card-body hub-pages">
+                <nav>
+                  <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                    <a class="nav-link active i18n" id="aiserver-tab" data-bs-toggle="tab" href="#nav-aiserver" role="tab" aria-controls="nav-aiserver" aria-selected="true">api_configuration</a>
+                    <a class="nav-link i18n" id="share-tab" data-bs-toggle="tab" href="#nav-share" role="tab" aria-controls="nav-share" aria-selected="false">accountTab</a>
+                    <a class="nav-link i18n" id="export-tab" data-bs-toggle="tab" href="#nav-export" role="tab" aria-controls="nav-export" aria-selected="false">localBackupTab</a>
+                    <a class="nav-link i18n" id="import-tab" data-bs-toggle="tab" href="#nav-import" role="tab" aria-controls="nav-import" aria-selected="false">localRestoreTab</a>
+                  </div>
+                </nav>
+                <div class="tab-content" id="nav-tabContent">
+                  <div class="tab-pane opane fade show active" id="nav-aiserver" role="tabpanel" aria-labelledby="nav-aiserver-tab">
+                    <div class="pane-head pane-head--pane">
+                      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-view-back aria-label="paneBack">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <h6 class="i18n">apiProvidersTitle</h6>
+                    </div>
+                    <p class="pane-sub text-muted small i18n">apiProvidersDesc</p>
+                    <div class="api-add-row">
+                      <button type="button" class="btn btn-primary api-add-btn flex-shrink-0 i18n" i18n="title" title="apiAddProvider" id="b_add_api">
+                        <svg class="api-icon"><use href="#plus"></use></svg>
+                      </button>
+                    </div>
+
+                    <div id="apiProviderList" class="api-provider-list"></div>
+                    <div id="apiProviderEmpty" class="api-empty i18n d-none">apiEmptyProviders</div>
+
+                    <div class="mt-4">
+                      <label for="judgeService" class="form-label i18n">judgeModelLabel</label>
+                      <select id="judgeService" class="form-select"></select>
+                      <div id="judgeSvcHint" class="text-info small mt-1 i18n d-none">judgeModelNone</div>
+                    </div>
+                  </div>
+
+                  <div class="tab-pane opane fade" id="nav-share" role="tabpanel" aria-labelledby="share-tab">
+                    <div class="pane-head pane-head--pane">
+                      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-view-back aria-label="paneBack">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <h6 class="i18n">accountTab</h6>
+                    </div>
+                    <div id="cloudAutoSignInHint" class="alert alert-warning small mb-3 i18n" hidden>cloudAutoSignInUnsupportedHint</div>
+                    <div class="mb-3">
+                      <label class="form-label small mb-1 i18n" for="siteShareToken">siteShareTokenLabel</label>
+                      <input type="password" class="form-control" id="siteShareToken" autocomplete="off" spellcheck="false"
+                             placeholder="clm_...">
+                    </div>
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                      <button type="button" class="btn btn-sm btn-primary i18n" id="b_save_share_token">save</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary i18n" id="b_test_share_token">siteShareTest</button>
+                      <button type="button" class="btn btn-sm btn-outline-danger i18n" id="b_clear_share_token">siteShareClear</button>
+                    </div>
+                    <div class="share-foot d-flex justify-content-center align-items-center gap-3 flex-wrap">
+                      <span class="small text-muted"><span class="i18n">siteShareSite</span>: <code id="siteShareBase"></code></span>
+                      <a href="#" id="a_view_cloud_backup" class="small i18n">viewCloudBackup</a>
+                    </div>
+                  </div>
+
+                  <div class="tab-pane  opane fade" id="nav-export" role="tabpanel" aria-labelledby="export-tab">
+                    <div class="card-body">
+                      <form id="exportForm">
+                        <div class="pane-head pane-head--pane">
+                          <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-view-back aria-label="paneBack">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <h6 class="i18n">localBackupTab</h6>
+                        </div>
+                        <div class="d-flex justify-content-end mb-2">
+                          <button type="button" class="btn btn-sm btn-outline-secondary i18n" id="b_select_all">selectAll</button>
+                        </div>
+                        <div class="mb-4">
+                          <div class="list-group">
+                            <div class="list-group-item option-item py-2 selected">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="basicSettings" name="backupOptions" checked value="base">
+                                <label class="form-check-label i18n" for="basicSettings">expBaseData</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="basicSettings"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2 selected">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="featureSettings" name="backupOptions" checked value="actionList">
+                                <label class="form-check-label i18n" for="featureSettings">expInsightTasks</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="featureSettings"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2 selected">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="adaptationSettings" name="backupOptions" checked value="urls">
+                                <label class="form-check-label i18n" for="adaptationSettings">expCssSelector</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="adaptationSettings"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2 selected">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="guideSettings" name="backupOptions" checked value="chatTpaList">
+                                <label class="form-check-label i18n" for="guideSettings">expScenarioPresets</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="guideSettings"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="insightData" name="backupOptions" value="insightList">
+                                <label class="form-check-label i18n" for="insightData">expInsightData</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="insightData"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="learnData" name="backupOptions" value="scenarioLearn">
+                                <label class="form-check-label i18n" for="learnData">expLearnedNotes</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="learnData"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chatData" name="backupOptions" value="chatData">
+                                <label class="form-check-label i18n" for="chatData">expChatRecords</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="chatData"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="skillData" name="backupOptions" value="skillList">
+                                <label class="form-check-label i18n" for="skillData">expSkills</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="skillData"></span>
+                            </div>
+                            <div class="list-group-item option-item py-2">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="mcpData" name="backupOptions" value="mcpServers">
+                                <label class="form-check-label i18n" for="mcpData">expMcpServers</label>
+                              </div>
+                              <span class="export-info small text-muted" data-export-info="mcpData"></span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2 mt-4">
+                          <button type="button" class="btn btn-outline-primary" style="min-width: 10rem;" id="a_export">
+                            <span class="btn-icon" style="-webkit-mask-image:url('/images/save.svg');mask-image:url('/images/save.svg');"></span><span class="i18n">backupLocalAction</span>
+                          </button>
+                          <button type="button" class="btn btn-primary" style="min-width: 10rem;" id="b_cloud_backup">
+                            <span class="btn-icon" style="-webkit-mask-image:url('/images/cloud-upload.svg');mask-image:url('/images/cloud-upload.svg');"></span><span class="i18n">backupCloudAction</span>
+                          </button>
+                        </div>
+                        <p class="text-muted small text-center mt-4 mb-0" id="storageUsage"></p>
+                        <p class="text-muted small text-center mt-2 mb-0" id="cloudBackupStatus"></p>
+                      </form>
+                    </div>
+                  </div>
+                  <div class="tab-pane opane fade" id="nav-import" role="tabpanel" aria-labelledby="import-tab">
+                    <div class="container">
+                      <div class="pane-head pane-head--pane">
+                        <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-view-back aria-label="paneBack">
+                          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <h6 class="i18n">localRestoreTab</h6>
+                      </div>
+                      <div class="alert alert-warning small i18n">restoreWarning</div>
+                      <div class="text-center">
+                        <p class="text-muted mb-4 i18n">importPromptMsg1</p>
+                        <div class="mb-4">
+                          <label for="jsonFile" class="file-input-label">
+                            <h5 class="i18n">importPromptMsg2</h5>
+                            <div id="fileName" class="file-name"></div>
+                            <p class="text-muted small i18n">importPromptMsg3</p>
+                          </label>
+                          <input type="file" id="jsonFile" class="file-input" accept=".json">
+                        </div>
+                      <hr class="my-4">
+                      <div class="text-center">
+                        <div class="d-flex justify-content-center gap-2 flex-wrap">
+                          <button type="button" class="btn btn-sm btn-primary" id="b_upload">
+                            <svg class="bi me-1" style="vertical-align:-0.15rem;"><use href="#import"></use></svg><span class="i18n">restoreFromFile</span>
+                          </button>
+                          <button type="button" class="btn btn-sm btn-primary" id="b_cloud_restore">
+                            <span class="btn-icon" style="-webkit-mask-image:url('/images/cloud-download.svg');mask-image:url('/images/cloud-download.svg');"></span><span class="i18n">cloudRestoreNow</span>
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-secondary" id="b_undo_restore">
+                            <span class="btn-icon" style="-webkit-mask-image:url('/images/undo.svg');mask-image:url('/images/undo.svg');"></span><span class="i18n">restoreUndo</span>
+                          </button>
+                        </div>
+                        <p class="text-muted small mt-3 mb-0" id="cloudRestoreStatus"></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                </div>
+
+                <!-- Skill & MCP management (chat/skills.html), folded into the
+                     settings view as its own pane. Elements keep their ids, so
+                     skills.js binds and renders exactly as on the standalone page. -->
+                                <!-- Shell preferences. These govern the hub's own chrome (the
+                     navigation rail), so like About they live in the shell: the
+                     standalone pages have no rail to move or label. Values are
+                     stored under DB_KEY.hubRailSide / hubRailLabels and applied
+                     by hub.js as body[data-rail-side] / body[data-rail-labels]. -->
+                <div class="spane-hub" data-pane="other" hidden>
+                  <div class="opane">
+                    <div class="pane-head pane-head--pane">
+                      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <h6 class="i18n">navGroupOther</h6>
+                    </div>
+                    <div class="skills-settings-block">
+                      <label class="form-label small fw-semibold mb-1 i18n" for="railSide">railSideLabel</label>
+                      <select class="form-select form-select-sm" id="railSide">
+                        <option value="right" class="i18n">railSideRight</option>
+                        <option value="left" class="i18n">railSideLeft</option>
+                      </select>
+                      <div class="text-muted small mt-1 i18n">railSideHint</div>
+                      <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="railLabels">
+                        <label class="form-check-label i18n" for="railLabels">railShowLabels</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Application info. Kept in the shell: the extension's own
+                     version and links, nothing to configure. -->
+                <div class="spane-hub" data-pane="about" hidden>
+                  <div class="opane">
+                    <div class="pane-head pane-head--pane">
+                      <button type="button" class="pane-back i18n" i18n="title" title="paneBack" data-pane-back aria-label="paneBack">
+                        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 6 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                      <h6 class="i18n">aboutTitle</h6>
+                    </div>
+                    <div class="about-card">
+                      <img class="about-logo" src="/logo/96.png" width="64" height="64" alt="cllama">
+                      <div class="about-body">
+                        <h5 class="about-name">cllama</h5>
+                        <p class="i18n about-desc">cllamaDescription</p>
+                        <p class="about-version"><span class="i18n">aboutVersion</span> <span id="aboutVersionValue"></span></p>
+                      </div>
+                    </div>
+                    <div class="about-links">
+                      <div class="about-links__head i18n">aboutLinks</div>
+                      <ul class="list-unstyled mb-0">
+                        <li>
+                          <a href="https://fxdq.net/cllama" target="_blank" rel="noopener noreferrer" data-open-tab>
+                            <svg class="about-link-icon" aria-hidden="true"><use href="#svg_home"/></svg>
+                            <span class="i18n">aboutHomepage</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a href="https://github.com/trytop10/cllama" target="_blank" rel="noopener noreferrer" data-open-tab>
+                            <svg class="about-link-icon" aria-hidden="true"><use href="#svg_github"/></svg>
+                            <span class="i18n">aboutSource</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Add / edit one API provider. -->
+                <div class="modal fade" id="apiProviderModal" tabindex="-1" aria-labelledby="apiProviderModalTitle" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                      <form id="apiProviderForm" novalidate>
+                        <div class="modal-header">
+                          <h5 class="modal-title" id="apiProviderModalTitle"></h5>
+                          <button type="button" class="btn-close i18n" data-bs-dismiss="modal" aria-label="close" i18n="aria-label"></button>
+                        </div>
+                        <div class="modal-body">
+                          <div class="mb-3">
+                            <label for="apiProviderType" class="form-label i18n">apiProviderLabel</label>
+                            <select id="apiProviderType" class="form-select" required></select>
+                          </div>
+                          <div class="mb-3">
+                            <label for="apiUrl" class="form-label i18n">apiEndpointLabel</label>
+                            <input type="text" class="form-control" id="apiUrl" inputmode="url" autocomplete="off" spellcheck="false">
+                          </div>
+                          <div class="mb-3">
+                            <label for="apiKey" class="form-label i18n">apiKeyLabel</label>
+                            <div class="input-group">
+                              <input type="password" class="form-control" id="apiKey" autocomplete="off">
+                              <button class="btn btn-outline-secondary i18n" type="button" id="togglePassword" tabindex="-1"
+                                      i18n="aria-label" aria-label="apiKeyLabel">
+                                <svg class="bi"><use id="eyeOrEyeslash" href="#eye"></use></svg>
+                              </button>
+                            </div>
+                          </div>
+                          <div class="mb-3">
+                            <label for="modelName" class="form-label i18n">apiModelLabel</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control i18n" i18n="placeholder" placeholder="apiModelPlaceholder"
+                                     id="modelName" list="modelNameList" required autocomplete="off" spellcheck="false">
+                              <datalist id="modelNameList"></datalist>
+                              <button class="btn btn-outline-secondary i18n" i18n="title" title="apiFetchModels" type="button" id="b_fetch_models">
+                                <svg class="api-icon"><use href="#arrow-repeat"></use></svg>
+                              </button>
+                            </div>
+                            <div id="modelFetchStatus" class="text-muted small mt-1" role="status"></div>
+                          </div>
+                          <div class="mb-1">
+                            <label for="apiModelType" class="form-label i18n">apiModelTypeLabel</label>
+                            <select id="apiModelType" class="form-select"></select>
+                          </div>
+                          <div class="mt-3 d-none" id="imageApiUrlRow">
+                            <label for="imageApiUrl" class="form-label i18n">imageApiUrlLabel</label>
+                            <input type="text" class="form-control" id="imageApiUrl" inputmode="url" autocomplete="off" spellcheck="false">
+                            <div class="form-text i18n">imageApiUrlHint</div>
+                          </div>
+                          <div class="mt-3 d-none" id="imageDefaultsRow">
+                            <div class="form-label i18n">imageDefaultsLabel</div>
+                            <div class="row g-2">
+                              <div class="col-6">
+                                <label for="imageSize" class="form-label small i18n">imageSizeLabel</label>
+                                <select id="imageSize" class="form-select form-select-sm"></select>
+                              </div>
+                              <div class="col-6">
+                                <label for="imageAspectRatio" class="form-label small i18n">imageAspectRatioLabel</label>
+                                <select id="imageAspectRatio" class="form-select form-select-sm"></select>
+                              </div>
+                              <div class="col-6">
+                                <label for="imageQuality" class="form-label small i18n">imageQualityLabel</label>
+                                <select id="imageQuality" class="form-select form-select-sm"></select>
+                              </div>
+                              <div class="col-6">
+                                <label for="imageCount" class="form-label small i18n">imageCountLabel</label>
+                                <input type="number" class="form-control form-control-sm" id="imageCount" min="1" max="10" step="1">
+                              </div>
+                              <div class="col-6">
+                                <label for="imageOutputFormat" class="form-label small i18n">imageOutputFormatLabel</label>
+                                <select id="imageOutputFormat" class="form-select form-select-sm"></select>
+                              </div>
+                              <div class="col-6">
+                                <label for="imageBackground" class="form-label small i18n">imageBackgroundLabel</label>
+                                <select id="imageBackground" class="form-select form-select-sm"></select>
+                              </div>
+                              <div class="col-6">
+                                <label for="imageSeed" class="form-label small i18n">imageSeedLabel</label>
+                                <input type="number" class="form-control form-control-sm" id="imageSeed" min="0" step="1">
+                              </div>
+                            </div>
+                          </div>
+                          <div class="mt-3 d-none" id="videoUnsupportedHint">
+                            <div class="alert alert-warning py-2 mb-0 small i18n">imageVideoNotSupported</div>
+                          </div>
+                          <div class="mt-3">
+                            <div class="form-label i18n">apiCapabilitiesLabel</div>
+                            <div class="d-flex flex-wrap gap-3">
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="apiMultimodal">
+                                <label class="form-check-label i18n" for="apiMultimodal">apiMultimodal</label>
+                              </div>
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="apiSupportsTools">
+                                <label class="form-check-label i18n" for="apiSupportsTools">apiSupportsTools</label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">cancel</button>
+                          <button type="submit" class="btn btn-primary" id="b_save_api"><span class="i18n">save</span></button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+            </div>
+          </div>
+          </div><!-- /settings-root -->
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Help: one overlay shared by the three views. hub.js imports the copy for
+       the UI language from help/content/<locale>.mjs the first time it opens, the
+       tab labels reuse the existing view keys, and every way out (x, scrim, Esc)
+       closes it — the sidebar never navigates away and a running answer keeps
+       streaming. -->
+  <div class="help-sheet" id="helpSheet" hidden role="dialog" aria-modal="true" aria-labelledby="helpSheetTitle">
+    <div class="help-sheet__scrim" data-help-close></div>
+    <div class="help-sheet__panel" role="document" tabindex="-1">
+      <div class="help-sheet__head">
+        <h2 class="help-sheet__title i18n" id="helpSheetTitle">help</h2>
+        <div class="help-sheet__tabs" role="tablist">
+          <button type="button" class="help-tab i18n" role="tab" data-help-tab="insight" aria-selected="false">Insightify</button>
+          <button type="button" class="help-tab i18n" role="tab" data-help-tab="chat" aria-selected="false">chat</button>
+          <button type="button" class="help-tab i18n" role="tab" data-help-tab="settings" aria-selected="false">settings</button>
+        </div>
+        <button type="button" class="hub-icon-btn help-sheet__close i18n" data-help-close i18n="title" title="close" aria-label="close">
+          <svg aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="help-sheet__body" id="helpSheetBody" role="tabpanel" tabindex="0"></div>
+    </div>
+  </div>
+
+  <!-- Cloud backup / restore / delete run behind this overlay: a real round-trip
+       must show its progress, and the overlay also blocks a second click. -->
+  <div id="cloudBusy" class="cloud-busy" hidden aria-live="polite">
+    <div class="cloud-busy__card" role="status">
+      <div class="cloud-busy__title" id="cloudBusyTitle"></div>
+      <div class="cloud-busy__bar" id="cloudBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="cloud-busy__fill" id="cloudBusyFill"></div>
+      </div>
+      <div class="cloud-busy__meta">
+        <span id="cloudBusyStep"></span>
+        <span id="cloudBusyPercent"></span>
+      </div>
+      <p class="cloud-busy__hint i18n">cloudBusyHint</p>
+    </div>
+  </div>
+
+  <!-- Shared by the three import flows (skills / scenarios / recipes): body
+       level so it opens from any view. -->
+    <div class="modal fade" id="importPreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title i18n">shareImportTitle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">
+                        <span class="i18n">shareImportSource</span>:
+                        <a id="importPreviewSource" href="#" target="_blank" rel="noopener"></a>
+                    </p>
+
+                    <div class="alert alert-warning d-none" id="importPreviewConflict">
+                        <div class="i18n">shareImportConflict</div>
+                        <label class="form-check mt-2 mb-0">
+                            <input class="form-check-input" type="checkbox" id="importPreviewOverwrite">
+                            <span class="form-check-label i18n">shareImportOverwrite</span>
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-label i18n">shareImportName</div>
+                        <div class="form-control-plaintext fw-semibold" id="importPreviewName"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-label i18n">shareImportPrompt</div>
+                        <pre class="import-preview-pre" id="importPreviewPrompt"></pre>
+                    </div>
+
+                    <div class="mb-3" id="importPreviewSampleWrap">
+                        <div class="form-label i18n">shareImportSample</div>
+                        <div class="text-muted import-preview-sample" id="importPreviewSample"></div>
+                    </div>
+
+                    <div class="mb-3 d-none" id="importPreviewCharactersWrap">
+                        <div class="form-label i18n">scenarioCharactersLabel</div>
+                        <div id="importPreviewCharacters"></div>
+                    </div>
+
+
+                    <div class="alert alert-danger d-none mb-0" id="importPreviewError"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary i18n" id="importPreviewCancel">shareImportCancel</button>
+                    <button type="button" class="btn btn-primary i18n" id="importPreviewConfirm">shareImportConfirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <script src="/chat/chat.js" type="module"></script>
+  <script src="/insightify/insightify.js" type="module"></script>
+  <script src="/option/options.js" type="module"></script>
+  <script src="/chat/aidirector.js" type="module"></script>
+  <script src="/chat/skills.js" type="module"></script>
+  <script src="/chat/skill-runs.js" type="module"></script>
+  <script src="/insightify/actions.js" type="module"></script>
+  <script src="/insightify/ucmatch.js" type="module"></script>
+  <script src="hub.js" type="module"></script>
+</body>
+</html>

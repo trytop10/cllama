@@ -73,6 +73,21 @@
 		<symbol id="svg_collapse" viewBox="0 0 16 16">
 		  <path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 0 1h-13A.5.5 0 0 1 1 8zm7-8a.5.5 0 0 1 .5.5v3.793l1.146-1.147a.5.5 0 0 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 1 1 .708-.708L7.5 4.293V.5A.5.5 0 0 1 8 0zm-.5 11.707-1.146 1.147a.5.5 0 0 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 11.707V15.5a.5.5 0 0 1-1 0v-3.793z"/>
 		</symbol>  
+		<!-- Compression badge (older messages collapsed into summaries): a speech
+		     bubble with two arrows converging on a centre line. Unlike the other
+		     symbols this one is stroked, so the group declares fill/stroke itself
+		     (the global `.bi` rule only gives the outer <svg> fill: currentColor).
+		     Kept separate from #svg_collapse, which searchNext and b_collapseAll
+		     also use. -->
+		<symbol id="svg_compress" viewBox="0 0 24 24">
+		  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+		    <rect x="2" y="3.5" width="20" height="16" rx="4" stroke-width="1.5"/>
+		    <path d="M6 19.5 L5 23.5 L10 19.5" stroke-width="1.5"/>
+		    <path d="M7.5 11.5 H16.5" stroke-width="1.5"/>
+		    <path d="M12 6.8 V9.5 M10.6 8.2 L12 9.5 L13.4 8.2" stroke-width="1.3"/>
+		    <path d="M12 16.2 V13.5 M10.6 14.8 L12 13.5 L13.4 14.8" stroke-width="1.3"/>
+		  </g>
+		</symbol>
 		<symbol id="svg_expand" viewBox="0 0 32 32">
 		  <path d="M16,28.59A2,2,0,0,1,14.59,28L9.3,22.71l1.41-1.41L16,26.59l5.3-5.29,1.41,1.41L17.42,28A2,2,0,0,1,16,28.59Z"/><path d="M10.71,10.7,9.3,9.29,14.59,4a2,2,0,0,1,2.83,0l5.29,5.29L21.3,10.7,16,5.41Z"/><rect x="15" y="4.41" width="2" height="23.18"/>
 		</symbol>
@@ -97,6 +112,12 @@
 		<symbol id="svg_log" viewBox="0 0 16 16">
 		  <path d="M2 3.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5z"/>
 		</symbol>
+		<!-- Stroke icons for the composer's management trio (skills / MCP /
+		     run history). Same shapes as the hub's sprite, so both pages read
+		     the same: see hub/hub.html. -->
+		<symbol id="i-wand" viewBox="0 0 24 24"><path d="M5 19 15.5 8.5M15 4l.7 1.8 1.8.7-1.8.7L15 9l-.7-1.8-1.8-.7 1.8-.7zM19.5 11l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5zM8.5 3.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z"/></symbol>
+		<symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5v5M15 3.5v5M7 8.5h10v3a5 5 0 0 1-10 0v-3zM12 16.5v4"/></symbol>
+		<symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 8.5M4.5 4.5v4h4M12 8v4.5l3 2"/></symbol>
   </svg>
 <div class="category-container">
   <div class="row" style="height: 36px;">
@@ -122,7 +143,7 @@
 
       </div>
       <button type="button" id="compressBadge" class="compress-badge" hidden>
-        <svg class="bi theme-icon-active"><use href="#svg_collapse"></use></svg>
+        <svg class="bi"><use href="#svg_compress"></use></svg>
         <span id="compressBadgeCount">0</span>
       </button>
       <div id="compressStatus" class="compress-status" hidden>
@@ -145,10 +166,10 @@
       </select>
       <span id="searchCount" class="chat-search-count"></span>
       <button type="button" id="searchPrev" class="btn btn-sm btn-outline-secondary chat-search-nav" title="Previous match">
-        <svg class="bi theme-icon-active"><use href="#svg_expand"></use></svg>
+        <svg class="bi"><use href="#svg_expand"></use></svg>
       </button>
       <button type="button" id="searchNext" class="btn btn-sm btn-outline-secondary chat-search-nav" title="Next match">
-        <svg class="bi theme-icon-active"><use href="#svg_collapse"></use></svg>
+        <svg class="bi"><use href="#svg_collapse"></use></svg>
       </button>
       <button type="button" id="searchClose" class="btn btn-sm btn-outline-secondary chat-search-nav" title="Close search">×</button>
     </div>
@@ -176,22 +197,22 @@
 
           <div class="icon-cluster" role="group">
             <a id="b_new" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="newChat" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_new"></use></svg>
+              <svg class="bi"><use href="#svg_new"></use></svg>
             </a>
             <a id="b_clear" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="deleteChat" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_trash"></use></svg>
+              <svg class="bi"><use href="#svg_trash"></use></svg>
             </a>
           </div>
 
           <div class="icon-cluster" role="group">
             <a id="b_search" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="chatSearch" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_search"></use></svg>
+              <svg class="bi"><use href="#svg_search"></use></svg>
             </a>
             <a id="b_bookmarks" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="bookmarkList" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_star"></use></svg>
+              <svg class="bi"><use href="#svg_star"></use></svg>
             </a>
             <a id="b_export" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="exportChat" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_download"></use></svg>
+              <svg class="bi"><use href="#svg_download"></use></svg>
             </a>
           </div>
 
@@ -201,31 +222,31 @@
                "Chat only" users never see a feature that does not apply to them. -->
           <div id="scenarioCluster" class="icon-cluster" style="display: none;" role="group">
             <a id="b_reflect" class="btn btn-sm btn-outline-secondary" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_run"></use></svg>
+              <svg class="bi"><use href="#svg_run"></use></svg>
             </a>
             <a id="b_lessons" class="btn btn-sm btn-outline-secondary" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_check"></use></svg>
+              <svg class="bi"><use href="#svg_check"></use></svg>
             </a>
           </div>
 
           <div class="icon-cluster" role="group">
             <a id="b_image" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="uploadFile" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_atta"></use></svg>
+              <svg class="bi"><use href="#svg_atta"></use></svg>
             </a>
             <input type="file" id="imageUpload" accept="image/*, audio/*, video/*, application/pdf" style="display: none;" />
             <a id="b_fish" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="fish_title" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_fish"></use></svg>
+              <svg class="bi"><use href="#svg_fish"></use></svg>
             </a>
             <!-- The gear opens a popover: its label is an aria-label, because
                  Bootstrap turns a `title` attribute into the popover's own header. -->
             <a id="b_apiSettings" class="btn btn-sm btn-outline-secondary i18n" i18n="aria-label" aria-label="apiSettingsTitle" href="#" data-bs-toggle="popover" data-bs-placement="top" data-bs-html="true">
-              <svg class="bi theme-icon-active"><use href="#svg_settings"></use></svg>
+              <svg class="bi"><use href="#svg_settings"></use></svg>
             </a>
             <a id="b_collapseAll" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="collapseAll" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_collapse"></use></svg>
+              <svg class="bi"><use href="#svg_collapse"></use></svg>
             </a>
             <a id="b_expandAll" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="expandAll" href="#">
-              <svg class="bi theme-icon-active"><use href="#svg_expand"></use></svg>
+              <svg class="bi"><use href="#svg_expand"></use></svg>
             </a>                       
           </div>
 
@@ -236,17 +257,17 @@
           <div class="icon-cluster" role="group">
             <div class="dropup">
               <a id="b_about" class="btn btn-sm btn-outline-secondary i18n" i18n="title" title="aboutTitle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                <svg class="bi theme-icon-active"><use href="#svg_info"></use></svg>
+                <svg class="bi"><use href="#svg_info"></use></svg>
               </a>
               <ul id="aboutMenu" class="dropdown-menu dropdown-menu-end">
                 <li>
                   <a class="dropdown-item i18n" i18n="title" title="aboutHomepage" href="https://fxdq.net/cllama" target="_blank" rel="noopener noreferrer">
-                    <svg class="bi theme-icon-active"><use href="#svg_home"></use></svg>
+                    <svg class="bi"><use href="#svg_home"></use></svg>
                   </a>
                 </li>
                 <li>
                   <a class="dropdown-item i18n" i18n="title" title="aboutSource" href="https://github.com/trytop10/cllama" target="_blank" rel="noopener noreferrer">
-                    <svg class="bi theme-icon-active"><use href="#svg_github"></use></svg>
+                    <svg class="bi"><use href="#svg_github"></use></svg>
                   </a>
                 </li>
               </ul>
@@ -274,20 +295,24 @@
       <!-- Character mention picker (shown when typing "@") -->
       <div id="mentionPicker" class="skill-picker" style="display: none;"></div>
 
-      <!-- Skill toolbar: two columns - left: skill picker bar, right: skill settings -->
+      <!-- Skill toolbar: the picker bar plus the three management pages that
+           belong to this composer (skills / MCP servers / run history). -->
       <div id="skillToolbar" class="d-flex align-items-stretch">
         <div id="skillBar" class="skill-bar d-none align-items-center p-1 border border-bottom-0 rounded-top flex-grow-1" style="border-top-right-radius: 0px !important;">
           <span class="skill-bar-label">🧩</span>
           <span id="skillName" class="skill-bar-name"></span>
           <a href="#" id="clearSkill" class="skill-bar-clear" title="Clear skill">×</a>
         </div>
-        <a id="b_skillSettings" class="btn btn-sm" href="#" title="Skills">
-          <svg class="bi theme-icon-active" style="width:1.2em;height:1.2em;vertical-align:-.135em;"><use href="#svg_gear"></use></svg>
+        <a id="b_skillSettings" class="btn btn-sm i18n" href="#" i18n="title" title="expSkills">
+          <svg class="skill-toolbar__icon" aria-hidden="true"><use href="#i-wand"></use></svg>
+        </a>
+        <a id="b_mcpSettings" class="btn btn-sm i18n" href="#" i18n="title" title="mcpServers">
+          <svg class="skill-toolbar__icon" aria-hidden="true"><use href="#i-plug"></use></svg>
         </a>
         <!-- Audit trail of Skill runs, next to the Skill configuration itself:
              a separate page so the configuration page stays about configuration. -->
         <a id="b_skillRuns" class="btn btn-sm i18n" href="#" i18n="title" title="skillRuns">
-          <svg class="bi theme-icon-active" style="width:1.2em;height:1.2em;vertical-align:-.135em;"><use href="#svg_log"></use></svg>
+          <svg class="skill-toolbar__icon" aria-hidden="true"><use href="#i-history"></use></svg>
         </a>
       </div>
 
@@ -306,7 +331,7 @@
       <div class="function-bar d-flex align-items-center p-2 border border-top-0 rounded-bottom">
         <div class="d-flex align-items-center flex-grow-1">
           <div id="serviceSelectDiv" class="dropup-center dropup" style="display: none;">
-            <button class="btn btn-link p-1 dropdown-toggle" type="button" id="serviceDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration:none;max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            <button class="btn btn-link p-1 dropdown-toggle" type="button" id="serviceDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration:none;max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
               ollama
             </button>
             <ul id="serviceList" class="dropdown-menu scrollable" aria-labelledby="serviceDropdown">
@@ -314,7 +339,7 @@
           </div>
           <div id="modelSelectDiv" class="dropup-center dropup" style="display: none;">
             <span class="p-1">:</span>
-            <button class="btn btn-link p-1 dropdown-toggle" type="button" id="modelDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration:none;max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            <button class="btn btn-link p-1 dropdown-toggle" type="button" id="modelDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="text-decoration:none;max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
               GPT-4
             </button>
             <ul id="modelList" class="dropdown-menu scrollable" aria-labelledby="modelDropdown">
@@ -323,10 +348,10 @@
         </div>
 
         <button id="sendBtn" class="btn btn-sm btn-primary px-4">
-          <svg class="bi theme-icon-active"><use href="#send" id="send_img"></use></svg>
+          <svg class="bi"><use href="#send" id="send_img"></use></svg>
         </button>
         <button id="cancelBtn" class="btn btn-sm btn-primary px-4" hidden>
-          <svg class="bi theme-icon-active"><use href="#stop" id="send_img"></use></svg>
+          <svg class="bi"><use href="#stop" id="send_img"></use></svg>
         </button>
       </div>
     </div>

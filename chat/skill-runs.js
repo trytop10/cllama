@@ -25,7 +25,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById(id)?.addEventListener('change', renderRunList);
   });
   document.getElementById('runFilterSearch')?.addEventListener('input', renderRunList);
-  document.getElementById('b_reset_run_filters')?.addEventListener('click', resetRunFilters);
 
   await renderSkillRuns();
   document.title = browser.i18n.getMessage('skillRuns') || 'Skill run history';
@@ -189,21 +188,6 @@ function readRunFilters() {
     skill: document.getElementById('runFilterSkill')?.value || 'all',
     query: document.getElementById('runFilterSearch')?.value || ''
   };
-}
-
-/**
- * Reset the toolbar to "show everything".
- */
-function resetRunFilters() {
-  const origin = document.getElementById('runFilterOrigin');
-  const status = document.getElementById('runFilterStatus');
-  const skill = document.getElementById('runFilterSkill');
-  const search = document.getElementById('runFilterSearch');
-  if (origin) origin.value = 'all';
-  if (status) status.value = 'all';
-  if (skill) skill.value = 'all';
-  if (search) search.value = '';
-  renderRunList();
 }
 
 /**

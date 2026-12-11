@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} item"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "Wawasan Mendalam"
+    },
+    "modelListError": {
+        "message": "Gagal mengambil daftar model"
+    },
+    "navBasicSettings": {
+        "message": "Pengaturan dasar"
+    },
+    "paneBack": {
+        "message": "Kembali"
+    },
+    "selectAll": {
+        "message": "Pilih semua"
     },
     "urlCssSelector": {
         "message": "Jangkar Konten"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Daftar Skill"
     },
     "skillListEmpty": {
         "message": "Belum ada Skill yang dikonfigurasi. Klik Tambah Skill."
@@ -64,16 +79,16 @@
         "message": "Prompt"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "Alat (dipisahkan koma)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "Satu baris per alat: pilih alatnya (deskripsi muncul sendiri), isi argumen bawaan dalam JSON bila perlu, lalu simpan. Alat dari server MCP dimulai dengan mcp_."
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill adalah kemampuan yang bisa dipakai ulang. Pilih satu di obrolan dengan «/» (atau biarkan pilihan otomatis menentukan). Skill menambahkan instruksinya sendiri dan boleh memakai alat yang kamu ikat di bawah. Alat MCP hanya berjalan kalau ada Skill yang mengizinkannya."
     },
     "skillPickerEmpty": {
         "message": "Tidak ada keterampilan tersedia. Tambahkan di Pengaturan."
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "Dialog Cerdas"
+    },
+    "chatSessions": {
+        "message": "Sesi chat"
     },
     "scenario": {
         "message": "Skenario"
@@ -209,6 +227,14 @@
     },
     "confirmDeleteChat": {
         "message": "Hapus percakapan ini? Tidak dapat dibatalkan."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "Hapus SEMUA percakapan di skenario ini? Tindakan ini tidak dapat dibatalkan.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "Hapus percakapan ini? Tindakan ini tidak dapat dibatalkan.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "insightifyPageError1": {
         "message": "Judul dan konten kosong, tidak dapat menghasilkan informasi terkait halaman."
@@ -428,7 +454,7 @@
         "message": "Tambah Server"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Server MCP (Model Context Protocol) lewat Streamable HTTP. Alatnya terdaftar sebagai mcp_*, tetapi model hanya boleh memanggil satu kalau ada Skill yang mengizinkannya: sunting sebuah Skill dan tambahkan alat mcp_* yang dibutuhkannya (mode otomatis juga hanya memakai yang diizinkan). Server yang hanya bisa stdio perlu gateway seperti supergateway."
     },
     "mcpServersEmpty": {
         "message": "Belum ada server MCP yang dikonfigurasi."
@@ -566,121 +592,121 @@
         "message": "Menampilkan daftar opsi yang bisa diklik di chat agar pengguna memilih dengan klik, bukan mengetik; belum ada yang dipilih sampai dikonfirmasi."
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "gagal"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "tidak dikonfirmasi, dilewati"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "Jalankan «{tool}»?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "Diminta oleh Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "Jalankan sekali"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "Selalu izinkan di obrolan ini"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "Tolak"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "Alat ini menulis data Anda."
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "Alat ini memanggil layanan luar."
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "Model (opsional)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "Jalankan Skill ini pada sumber data tertentu alih-alih model saat ini."
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "Pakai model saat ini"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "Riwayat eksekusi"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "Belum ada eksekusi yang tercatat."
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "Kosongkan riwayat"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Tanpa Skill"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "Tidak ada alat yang dipanggil."
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "Impor (timpa)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "Tidak bisa diimpor"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "Kartu ini sudah tidak berlaku: drafnya sudah diproses atau diganti."
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "Model tidak mengirim teks apa pun."
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "Endpoint ini mengirim jawaban kosong. Coba lagi atau ganti model."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "Ia menjawab dengan panggilan alat ({tools}) yang tidak bisa dijalankan. Coba lagi atau ganti model."
     },
     "skillRunManual": {
         "message": "Manual"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "Halaman"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "kartu usang"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "{count} draf dibaca dari jawaban"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "Semua"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "Alat model"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "Tindakan saya"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "Peristiwa halaman"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "Berhasil"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "Gagal"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "Semua Skill"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "Cari alat, Skill, atau galat…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "Atur ulang"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "Tidak ada catatan yang cocok dengan filter."
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "Penyimpanan lokal terpakai: {size}"
     },
     "exportChat": {
         "message": "Ekspor obrolan"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "Model pembuatan video"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "Endpoint API gambar"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "Terpisah dari endpoint obrolan. OpenRouter memakai https://openrouter.ai/api/v1/images."
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "Bawaan gambar"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "Ukuran"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "Rasio aspek"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "Kualitas"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "Gambar per permintaan"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "Seed (opsional)"
     },
     "imageOutputFormatLabel": {
         "message": "Format"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "Latar"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "Otomatis"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "Pembuatan video ada sebagai tipe model tetapi belum diimplementasikan. Pengiriman diblokir."
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "Membuat gambar…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "Pembuatan gambar gagal."
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "Penyedia tidak mengembalikan gambar."
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "Penyedia mengembalikan gambar lebih sedikit daripada permintaan."
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "Pembuatan gambar dibatalkan."
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "{count} gambar"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "Buka gambar"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "Gambar yang dibuat"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "Jelaskan gambar yang ingin dibuat…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "Model gambar hanya menerima lampiran gambar (dipakai sebagai gambar acuan)."
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "Untuk tipe model ini tidak ada Skill maupun renungan."
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "Pembuatan video belum diimplementasikan."
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "Pembuatan video belum tersedia."
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "Kunci API ditolak. Periksa pengaturan penyedia."
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "Penyedia melaporkan masalah tagihan atau kuota."
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "Batas laju tercapai. Coba lagi nanti."
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "Prompt ditolak oleh kebijakan konten."
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "Model ini tidak mendukung salah satu opsi gambar yang diminta."
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "Belum ada protokol gambar yang diimplementasikan untuk penyedia ini."
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "Pembuatan gambar melewati batas waktu."
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "Galat jaringan saat membuat gambar."
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "Penyedia gagal membuat gambar. Coba lagi."
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "Gambar yang dihasilkan melewati batas ukuran."
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "Wawasan membutuhkan model teks. Pilih satu di pengaturan API."
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "Pakai gambar ini sebagai masukan ronde berikutnya"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "Skill ini menyatakan alat; pembuatan gambar tidak bisa menjalankan alat, jadi hanya prompt-nya yang dipakai."
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "Skill ini meminta halaman saat ini, tetapi tidak ada isi yang bisa dibaca dari tab aktif."
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "Baca halaman saat ini"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "Ambil isi tab aktif dan sertakan di prompt (obrolan teks dan pembuatan gambar)."
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "Model terus memanggil alat ({tools}) selama {count} ronde tanpa memberi jawaban akhir. Coba lagi, kurangi alat yang aktif, atau ganti model."
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "Panggilan alat ({tools}) gagal, lalu model tidak menjawab apa pun. Periksa konfigurasi alat atau coba model lain."
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "Alatnya berjalan ({tools}), tetapi model tidak memberi jawaban akhir. Coba lagi atau ganti model."
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "Salin semua"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "Pemanggilan alat"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "Maksimum ronde alat per jawaban"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "ronde"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "Kalau model terus memanggil alat melewati jumlah ronde ini tanpa jawaban akhir, ronde berakhir dengan pemberitahuan. Bawaan 6, rentang 1–20; nilai lebih besar memakan lebih banyak permintaan dan biaya saat model berputar. Perubahan berlaku pada pesan berikutnya."
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "Impor konten dari situs"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "Sumber"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "Item dengan nama ini sudah ada"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "Timpa item yang ada"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "Nama"
     },
     "shareImportPrompt": {
         "message": "Prompt"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "Contoh pembuka"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "Batal"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "Impor"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "Impor gagal"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "Impor konten"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "Diimpor"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "Impor dibatalkan"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "Buka pengelolaan"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "Tidak ada impor tertunda"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "Tipe"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "Deskripsi"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "Diimpor"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "Bagikan ke situs"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "Impor Skill dari situs"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "Impor MCP dari situs"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "Berbagi ke situs"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "Berbagi ke situs"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Terbitkan Skill, skenario, resep, dan server MCP langsung ke pustaka konten."
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "Token akses"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "Token berbagi belum diatur."
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "Terpasang:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "Uji koneksi"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "Hapus token"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "Buat token di halaman akun situs, tempel di sini, lalu simpan."
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "Buka akun situs"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "Tempel token berbagi dulu."
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "Token valid."
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "Token tidak valid atau sudah dicabut."
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "Situs tidak bisa dijangkau."
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "Hapus token berbagi yang tersimpan?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "Token berbagi diperlukan"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "Buat token di halaman akun situs lalu tempel ke pengaturan cllama."
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "Buka pengaturan"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "Buka akun situs"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "Token berbagi tidak valid"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "Token mungkin dicabut di situs. Buat yang baru dan perbarui pengaturan cllama."
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "Berhasil dibagikan"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "Diterbitkan ke pustaka konten."
     },
     "shareItemTitle": {
         "message": "Item"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "Lihat detail"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "Konten tidak bisa dibagikan"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "Perbaiki kolom di bawah lalu bagikan lagi."
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "Konten sudah ada"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "Item dengan slug yang sama sudah ada."
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "Gagal membagikan"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "Situs tidak bisa dijangkau. Periksa koneksi lalu coba lagi."
     },
     "nameLimitError": {
         "message": "Nama terlalu panjang: maksimal 10 karakter Tionghoa/Jepang atau 50 huruf."
     },
     "retry": {
-        "message": "Retry"
+        "message": "Coba lagi"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "Situs"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "Cadangan awan"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "Cadangan akun"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "Sinkronisasi data antar perangkat (manual)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "Buat token berbagi di halaman akun situs lalu tempel di tab «Berbagi ke situs»."
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "Enkripsi"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "Frasa sandi (ujung ke ujung; situs tidak bisa mendekripsi)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "Ikuti akun saya (tanpa frasa sandi; situs bisa membantu memulihkan)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "Memakai kunci entropi tinggi yang diturunkan server. Siapa pun yang punya token berbagi Anda bisa mendekripsi."
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "Frasa sandi cadangan"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "Konfirmasi frasa sandi"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "Petunjuk frasa sandi (opsional, disimpan apa adanya)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "Yang dicadangkan"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "Frasa sandi tidak pernah diunggah. Kalau lupa, cadangan berfrasa sandi tidak bisa dipulihkan. Simpan juga cadangan lokal."
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "Cadangkan sekarang"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "Pulihkan dari awan"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "Hapus cadangan di awan"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "Atur token berbagi dulu (tab «Berbagi ke situs»)."
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "Masukkan frasa sandi cadangan."
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "Kedua frasa sandi tidak sama."
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "Cadangan terunggah."
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "Dipulihkan dari cadangan awan."
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "Cadangan awan dihapus."
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "Di awan ada cadangan yang lebih baru (revisi {revision}). Timpa?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "Cadangan gagal: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "Hapus cadangan di awan? Ini tidak bisa dibatalkan."
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "Tidak bisa didekripsi: frasa sandi salah atau cadangan rusak."
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "Belum ada cadangan di awan."
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "Cadangan ini berisi {keys} item ({sessions} obrolan). Memulihkan akan menimpa data lokal. Lanjut?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "Kunci akun siap (versi {version})."
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "Cadangan per akun tidak tersedia di situs ini."
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "Verifikasi email Anda di situs untuk memakai cadangan per akun."
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "Cadangan tidak berisi data yang bisa dipulihkan."
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "Cadangan terlalu besar untuk awan. Pakai cadangan lokal."
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "Catatan yang dipelajari"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "Cadangan"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "Pemulihan"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "Hubungkan akun"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "Urungkan pemulihan terakhir"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "Kembali ke cuplikan sebelum pemulihan terakhir? Perubahan sekarang akan ditimpa."
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "Cuplikan sebelum pemulihan terakhir dipulihkan."
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "Cuplikan pemulihan tidak ditemukan."
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "Ekspor ke berkas"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "Pulihkan dari berkas"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "Akun"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "Cadangkan ke lokal"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "Cadangkan ke awan"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "Lihat info akun"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "Pemulihan menggantikan data lokal pada kategori yang ada di cadangan; kategori lain tidak berubah. Cuplikan disimpan otomatis sebelum pemulihan."
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "Setiap pemulihan menyimpan cuplikan lebih dulu, jadi bisa dibatalkan."
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "Pilih dulu berkas .json (hanya .json yang didukung)."
     },
     "artifactServiceHint": {
         "message": "Gunakan API yang dikonfigurasi ini secara default saat item dijalankan. Ikatan hanya disimpan secara lokal dan tidak ikut diekspor atau diimpor."
@@ -1589,7 +1615,7 @@
         "message": "Cadangan cloud memerlukan langganan aktif."
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "Mode diskusi"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "Mode ditetapkan saat skenario dibuat. Buat salinan untuk memakai mode lain."
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "Model juri bawaan"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "Model keputusan belum diatur"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "Atur «Default judge model» sebelum memakai skenario meja bundar."
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "Juri bawaan harus model tipe keputusan."
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "Skenario meja bundar memerlukan «Default judge model»."
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "Karakter"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "Setiap karakter punya prompt sendiri dan model opsional. Prompt skenario dipakai bersama."
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "Tambah karakter"
+    },
+    "rename": {
+        "message": "Ganti nama",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "Hapus"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "Nama"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "Prompt karakter"
     },
     "characterModelLabel": {
         "message": "Model"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "Warisi model skenario"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "Duplikat"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "Duplikat sebagai {mode}"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "Salinan ini mewarisi isi dari skenario utama. Ubah prompt atau karakter di skenario utama."
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "Salinan"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "Utama"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "Model juri belum ada"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "Buka pengaturan"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "Tambahkan minimal satu karakter sebelum memilih mode banyak karakter."
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "Skenario dengan karakter harus memakai model teks atau keputusan."
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "Salinan ini mewarisi skenario utama yang sudah tidak ada."
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "Obrolan banyak karakter belum aktif; konfigurasinya tetap disimpan."
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "Hapus skenario utama ini beserta salinannya?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "Mode ini sudah ada di keluarga skenario."
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "Karakter tidak dikenal: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "Sebut karakter"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "Skenario ini tidak punya karakter."
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "Tidak ada karakter yang cocok."
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "Buat skenario baru untuk memakai karakter; mode ditetapkan saat dibuat."
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "Riwayat pemadatan"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "Dibagikan"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "Belum ada yang dipadatkan."
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "Gagal membuat ringkasan."
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "Memadatkan konteks…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "Lihat ringkasan pemadatan"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "Karakter"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "Hapus semua"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "Hapus semua ringkasan pemadatan?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "Konteksnya panjang (sekitar {tokens} token). Padatkan sebelum dikirim?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "Padatkan konteks"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "Padatkan dan kirim"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "Kirim tanpa memadatkan"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "Pembicara per ronde"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "Berapa karakter yang boleh menjawab dalam satu ronde meja bundar (1–8). Juri bisa berhenti lebih awal; sebutan @ tetap dihitung ke batas ini."
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "Tampilkan model di nama karakter"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "Nonaktif: hanya nama karakter. Aktif: «Nama · model» di jawaban karakter."
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "Juri tidak bisa memutuskan ({error}); menunggu masukan Anda."
+    },
+    "edit": {
+        "message": "Ubah"
+    },
+    "scenarioListEmpty": {
+        "message": "Belum ada skenario chat. Tambahkan satu, atau impor dari perpustakaan."
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} karakter"
+    },
+    "insightEmpty": {
+        "message": "Belum ada analisis. Pilih resep untuk menganalisis halaman ini."
+    },
+    "insightOpenPage": {
+        "message": "Buka halaman sumber"
+    },
+    "recipeListEmpty": {
+        "message": "Belum ada resep analisis. Tambahkan satu — resep menjadi tombol bilah samping dan aksi menu klik kanan."
+    },
+    "anchorListEmpty": {
+        "message": "Belum ada jangkar konten. Tambahkan prefiks URL dan pemilih CSS."
+    },
+    "navGroupAiService": {
+        "message": "Layanan AI"
+    },
+    "navGroupChat": {
+        "message": "Obrolan"
+    },
+    "navGroupInsight": {
+        "message": "Wawasan"
+    },
+    "navGroupData": {
+        "message": "Data"
+    },
+    "navGroupApp": {
+        "message": "Aplikasi"
+    },
+    "navGenerationParams": {
+        "message": "Parameter generasi"
+    },
+    "navScenarios": {
+        "message": "Skenario"
+    },
+    "navRuns": {
+        "message": "Riwayat eksekusi"
+    },
+    "insightParamsTitle": {
+        "message": "Parameter wawasan"
+    },
+    "aboutVersion": {
+        "message": "Versi"
+    },
+    "aboutLinks": {
+        "message": "Tautan"
+    },
+    "cloudBusyBackup": {
+        "message": "Mencadangkan ke cloud…"
+    },
+    "cloudBusyRestore": {
+        "message": "Memulihkan dari cloud…"
+    },
+    "cloudBusyDelete": {
+        "message": "Menghapus cadangan cloud…"
+    },
+    "cloudBusyStepData": {
+        "message": "Menyiapkan data"
+    },
+    "cloudBusyStepKey": {
+        "message": "Mengambil kunci enkripsi"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "Mengenkripsi cadangan"
+    },
+    "cloudBusyStepUpload": {
+        "message": "Mengunggah cadangan"
+    },
+    "cloudBusyStepDownload": {
+        "message": "Mengunduh cadangan"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "Mendekripsi cadangan"
+    },
+    "cloudBusyStepApply": {
+        "message": "Memulihkan data"
+    },
+    "cloudBusyStepDone": {
+        "message": "Selesai"
+    },
+    "cloudBusyStepDelete": {
+        "message": "Menghapus"
+    },
+    "cloudBusyHint": {
+        "message": "Biarkan jendela ini tetap terbuka sampai selesai."
+    },
+    "connectCanceled": {
+        "message": "Otorisasi dibatalkan."
+    },
+    "connectAuthLoadFailed": {
+        "message": "Halaman otorisasi situs tidak kembali ke ekstensi ini (ID: {id}). Situs mungkin hanya mengizinkan versi toko (versi yang dimuat lokal punya ID berbeda), atau jaringan/proksi memblokir jendela otorisasi. Anda juga bisa menempelkan token akses di halaman Akun."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "Unggahan ini sekitar {size}. Hilangkan centang kategori besar (riwayat obrolan, data wawasan) lalu coba lagi, atau naikkan batas unggah di situs."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "Login otomatis tidak tersedia di browser ini (Firefox untuk Android tidak memiliki API identity). Tempelkan token akses yang dibuat di halaman Akun situs di bawah ini; backup dan pemulihan cloud tetap berfungsi."
+    },
+    "navGroupOther": {
+        "message": "Lainnya"
+    },
+    "railSideLabel": {
+        "message": "Posisi bilah navigasi"
+    },
+    "railSideLeft": {
+        "message": "Kiri"
+    },
+    "railSideRight": {
+        "message": "Kanan"
+    },
+    "railShowLabels": {
+        "message": "Tampilkan nama di bawah ikon"
+    },
+    "railSideHint": {
+        "message": "Berlaku untuk bilah navigasi antarmuka terpadu pada jendela lebar."
+    },
+    "help": {
+        "message": "Bantuan"
+    },
+    "connectDone": {
+        "message": "Terhubung."
+    },
+    "connectFailed": {
+        "message": "Tidak dapat terhubung."
+    },
+    "connectUnsupported": {
+        "message": "Peramban ini tidak mendukung masuk otomatis. Tempelkan token sebagai gantinya."
+    },
+    "reportActions": {
+        "message": "Tindakan"
+    },
+    "reportBase": {
+        "message": "Konfigurasi dasar"
+    },
+    "reportBookmarks": {
+        "message": "Markah"
+    },
+    "reportChat": {
+        "message": "Riwayat obrolan"
+    },
+    "reportInsights": {
+        "message": "Wawasan"
+    },
+    "reportLearn": {
+        "message": "Catatan yang dipelajari"
+    },
+    "reportMcp": {
+        "message": "Server MCP"
+    },
+    "reportProviders": {
+        "message": "Penyedia API"
+    },
+    "reportScenarios": {
+        "message": "Skenario"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "Jangkar konten"
+    },
+    "restorePreviewTitle": {
+        "message": "Pratinjau pemulihan"
+    },
+    "restoreReplaceHint": {
+        "message": "Kategori di atas menggantikan data lokal; kategori lain tidak berubah."
+    },
+    "restoreSnapshotHint": {
+        "message": "Cuplikan lokal disimpan otomatis sebelum pemulihan."
+    },
+    "helpUnavailable": {
+        "message": "Konten bantuan tidak dapat dimuat."
+    },
+    "themeSwitchToDark": {
+        "message": "Beralih ke tema gelap"
+    },
+    "themeSwitchToLight": {
+        "message": "Beralih ke tema terang"
     }
 }

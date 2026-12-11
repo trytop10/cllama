@@ -34,11 +34,25 @@ function deviceLabel() {
  * @param {string} [locale] - Website locale id (en, zh_CN…)
  * @returns {Promise<{ok: boolean, code?: string, message?: string, provider?: string}>}
  */
-export async function connectAccount(locale) {
+/**
+ * Whether this browser exposes the web-auth-flow half of the identity API.
+ * Firefox for Android does not (identity is missing / launchWebAuthFlow is
+ * absent), so automatic sign-in has to fall back to a pasted token there —
+ * this is a capability check, not a platform check.
+ * @returns {boolean}
+ */
+export function supportsWebAuthFlow() {
   const identity = browser.identity;
-  if (!identity?.launchWebAuthFlow || !identity?.getRedirectURL) {
+  return !!(identity
+    && typeof identity.launchWebAuthFlow === 'function'
+    && typeof identity.getRedirectURL === 'function');
+}
+
+export async function connectAccount(locale) {
+  if (!supportsWebAuthFlow()) {
     return { ok: false, code: 'E_NO_IDENTITY', message: 'This browser does not support automatic sign-in.' };
   }
+  const identity = browser.identity;
 
   const redirectUri = identity.getRedirectURL();
   const state = randomState();
@@ -46,11 +60,32 @@ export async function connectAccount(locale) {
     + `?redirect_uri=${encodeURIComponent(redirectUri)}`
     + `&state=${state}&provider=cllama`;
 
+  const extensionId = browser.runtime?.id || '';
   let responseUrl;
   try {
     responseUrl = await identity.launchWebAuthFlow({ url, interactive: true });
   } catch (err) {
-    return { ok: false, code: 'E_AUTH_CANCELED', message: String(err?.message || err) };
+    const raw = String(err?.message || err);
+    /* Chrome raises "Authorization page could not be loaded." for a failed
+       main-frame load — which includes the website rejecting/redirecting away
+       from this extension's https://<id>.chromiumapp.org/ URL. Keep that apart
+       from a user-canceled window so the UI can say something useful. */
+    const canceled = /did not approve|user.*(cancel|denied)|cancel(?:led|ed)|window.*closed|closed by/i.test(raw);
+    if (!canceled) {
+      console.warn('[auth] the authorization page did not come back to this extension', {
+        extensionId,
+        redirectUri,
+        authorizeUrl: url,
+        error: raw
+      });
+    }
+    return {
+      ok: false,
+      code: canceled ? 'E_AUTH_CANCELED' : 'E_AUTH_LOAD',
+      message: raw,
+      extensionId,
+      redirectUri
+    };
   }
 
   let parsed;

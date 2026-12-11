@@ -1,140 +1,384 @@
-.summary-card {
+/* ── Insight panel: recipe chips + result cards ─────────────────────────────
+   The card list used to be text floating directly on the tiled wallpaper: no
+   surface, no timestamp or actions while collapsed (they lived in a row that
+   was hidden together with the answer), a title that silently toggled the
+   answer instead of opening the page, and a second decorative "..." glued to
+   the masked title. Cards are now opaque, self-describing and obviously
+   expandable; the wallpaper stays as the page backdrop behind them.
+   Token-driven (bootstrap variables, which the hub bridges to its palette). */
+
+/* ---------------------------------------------------------------- page */
+/* the wallpaper belongs to each card (see #summaryList .summary-card) */
+
+/* the sidebar supplies its own chrome, so the page's own top gap is not needed */
+body:not([data-hub]) .mt-3 { margin-top: 0 !important; }
+
+/* ---------------------------------------------------------------- recipe chips */
+/* The hub keeps its own sticky .insight-actions bar (styled in hub.css), so the
+   rules below are scoped to the standalone sidebar — they would otherwise add
+   a margin to the sticky bar and let content scroll under it. */
+body:not([data-hub]) .insight-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 12px;
+    /* same column as #summaryList (46rem) so chips and cards line up */
+    padding-inline: max(12px, calc((100% - 46rem) / 2 + .6rem));
+}
+
+body:not([data-hub]) .b_action {
+    border-radius: 999px;
+    padding: .15rem .6rem;
+    font-size: .75rem;
+    border: 1px solid var(--bs-border-color);
+    background: none;
+    color: var(--bs-secondary-color);
+}
+
+body:not([data-hub]) .b_action:hover,
+body:not([data-hub]) .b_action:focus-visible {
+    color: var(--bs-primary);
+    border-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .5);
+    background: none;
+}
+
+/* the two management links in the standalone page */
+.insight-top {
+    display: flex;
+    justify-content: flex-end;
+    padding: 8px 12px 0;
+}
+
+/* ---------------------------------------------------------------- list */
+/* a reading column, not a full-window slab: at panel widths this is a no-op,
+   in a dragged-wide window it keeps the answer's line length readable */
+#summaryList {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    margin-inline: auto;
+    padding: 0.9rem 0.6rem 0.9rem 0.6rem;
+}
+
+.insight-empty {
+    padding: 1.4rem 1rem;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: 10px;
+    color: var(--bs-secondary-color);
+    font-size: .82rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* ---------------------------------------------------------------- card */
+/* the selector carries an id so it also beats the per-card wallpaper rules the
+   [data-bs-theme] attribute used to apply here */
+#summaryList .summary-card {
+    padding: .55rem .7rem .65rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    background: var(--bs-body-bg);
+    background-image: url('../images/bg1.png');
     background-repeat: repeat;
     background-position: center;
-    background-size: auto;
+    box-shadow: none;
+    user-select: text !important;
+    transition: border-color 120ms ease;
 }
 
-[data-bs-theme="light"] .summary-card {
-    background-image: url('../images/bg1.png');
-}
-
-[data-bs-theme="dark"] .summary-card {
+[data-bs-theme="dark"] #summaryList .summary-card {
     background-image: url('../images/bg2.png');
 }
 
+#summaryList .summary-card:hover {
+    background-color: var(--bs-body-bg);
+    border-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .35);
+}
+
+.summary-card.is-collapsed:hover { border-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .45); }
+
+/* ---------------------------------------------------------------- header */
+.insight-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .35rem;
+}
+
+.insight-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: .45rem;
+    min-width: 0;
+    padding: .1rem 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.insight-toggle:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.insight-chevron,
+.insight-icon-btn svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.insight-chevron {
+    width: .8rem;
+    height: .8rem;
+    margin-top: .28rem;
+    stroke-width: 1.6;
+    color: var(--bs-secondary-color);
+    transition: transform 140ms ease, color 140ms ease;
+}
+
+.summary-card:not(.is-collapsed) .insight-chevron {
+    transform: rotate(90deg);
+    color: var(--bs-primary);
+}
+
+.insight-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.insight-page {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--bs-emphasis-color);
+}
+
+.insight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem;
+    font-size: .72rem;
+    line-height: 1.5;
+    color: var(--bs-secondary-color);
+}
+
+.insight-recipe {
+    font-weight: 500;
+    color: var(--bs-primary);
+}
+
+.insight-dot { color: var(--bs-secondary-color); }
+
+.insight-time { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- header actions
+   Ghost icon buttons, same treatment as the scenario cards. */
+.insight-card-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    margin: -.1rem -.2rem 0 0;
+}
+
+.insight-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--bs-secondary-color);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.insight-icon-btn svg {
+    width: .85rem;
+    height: .85rem;
+    stroke-width: 1.4;
+    pointer-events: none;
+}
+
+.insight-icon-btn:hover,
+.insight-icon-btn:focus-visible {
+    background: var(--hover, var(--bs-tertiary-bg));
+    color: var(--bs-emphasis-color);
+}
+
+.insight-icon-btn:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.insight-icon-btn--danger:hover,
+.insight-icon-btn--danger:focus-visible { color: var(--bs-danger); }
+
+/* copy → check feedback */
+.insight-copy .icon-check { display: none; }
+
+.insight-copy.is-copied {
+    background: var(--hover, var(--bs-tertiary-bg));
+    color: var(--bs-primary);
+}
+
+.insight-copy.is-copied .icon-copy { display: none; }
+.insight-copy.is-copied .icon-check { display: block; }
+
+/* ---------------------------------------------------------------- collapsed preview */
+.insight-snippet {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin: .45rem 0 0;
+    font-size: .8rem;
+    line-height: 1.55;
+    color: var(--bs-secondary-color);
+}
+
+.summary-card:not(.is-collapsed) .insight-snippet { display: none; }
+.summary-card.is-collapsed .summary-content { display: none; }
+
+/* ---------------------------------------------------------------- list focus
+   Only one card should hold the eye: the one being read (expanded) or the one
+   still being written. insightify.js puts `.is-dimmed` on the collapsed cards
+   while something is open, and they drop their ink to a whisper — a stack of
+   equally loud titles is what makes reading one of them tiring. Only the text
+   fades; the card keeps its opaque background, so the wallpaper never bleeds
+   through the box. Hovering or tabbing into a dimmed card brings it back, so
+   nothing is hidden from the user. */
+.summary-card.is-dimmed .insight-toggle,
+.summary-card.is-dimmed .insight-card-actions,
+.summary-card.is-dimmed .insight-snippet {
+    /* .55 is the measured pick: the header still scans, but it stops competing
+       with the open answer (light #8a9096-ish, dark a muted slate). Lower than
+       .45 reads as a disabled card, higher than .7 barely changes anything. */
+    opacity: .35;
+    transition: opacity 160ms ease;
+}
+
+.summary-card.is-dimmed:hover .insight-toggle,
+.summary-card.is-dimmed:hover .insight-card-actions,
+.summary-card.is-dimmed:hover .insight-snippet,
+.summary-card.is-dimmed:focus-within .insight-toggle,
+.summary-card.is-dimmed:focus-within .insight-card-actions,
+.summary-card.is-dimmed:focus-within .insight-snippet {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .summary-card.is-dimmed .insight-toggle,
+    .summary-card.is-dimmed .insight-card-actions,
+    .summary-card.is-dimmed .insight-snippet { transition: none; }
+}
+
+/* ---------------------------------------------------------------- answer */
+.summary-content {
+    margin-top: .55rem;
+    padding-top: .55rem;
+    border-top: 1px solid var(--bs-border-color);
+    overflow-wrap: anywhere;
+}
+
+/* github-markdown ships 16px body text and page-sized headings, which are both
+   oversized in a 320px sidebar (an h2 would out-shout the card title) */
+#summaryList .summary-content.markdown-body {
+    background: transparent;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+/* the ladder stops below the card title (.9rem/600) so a document heading can
+   never out-shout the card header */
+#summaryList .summary-content.markdown-body h1,
+#summaryList .summary-content.markdown-body h2 {
+    font-size: .95rem;
+    padding-bottom: .2rem;
+    border-bottom-color: var(--bs-border-color);
+}
+
+#summaryList .summary-content.markdown-body h3 { font-size: .9rem; }
+#summaryList .summary-content.markdown-body h4,
+#summaryList .summary-content.markdown-body h5,
+#summaryList .summary-content.markdown-body h6 { font-size: .85rem; }
+
+#summaryList .summary-content.markdown-body > *:first-child { margin-top: 0; }
+#summaryList .summary-content.markdown-body > *:last-child { margin-bottom: 0; }
+
+/* code blocks scroll inside the card instead of being clipped by it */
+#summaryList .summary-content.markdown-body pre {
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+#summaryList .summary-content.markdown-body table {
+    display: block;
+    overflow-x: auto;
+    border-color: var(--bs-border-color);
+}
+
+.think {
+    color: var(--bs-secondary-color);
+    border-left: 2px solid var(--bs-border-color);
+    padding-left: .6rem;
+}
+
+/* code block chrome from js/marked/copy.mjs — was hardcoded light greys.
+   No `overflow: hidden`: it clipped the code instead of letting the <pre>
+   scroll (the chrome is a border, not a clipping box). */
+.code-container {
+    margin-top: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+}
+
+.code-container > pre {
+    margin: 0;
+    border-radius: 0 0 8px 8px;
+}
+
+.toolbar {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.btn-toolbar {
+    font-size: .85rem;
+    padding: .25rem .5rem;
+}
+
+/* ---------------------------------------------------------------- misc */
 .container {
     margin: 0 auto;
     padding: 1rem;
 }
 
-.mt-3 {
-    margin-top: 0rem !important;
-}
-
-.right {
-    text-align: right;
-}
-
-.b_action {
-    margin-top: 2px;
-    margin-bottom: 3px;
-}
-
-#summaryList {
-    margin-top: 20px;
-}
-
-.summary-card {
-    border-radius: 3px;
-    padding: 0.8rem;
-    margin-bottom: 8px;
-    user-select: text !important;
-}
-
-.summary-card:hover {
-    background-color: var(--bs-tertiary-bg);
-}
-
-.entry-title {
-    font-size: 1.2rem;
-    font-weight: bold;
-    text-decoration: none;
-    display: block;
-    position: relative;
-    max-width: 96%;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-.entry-title::after {
-    content: "...";
-    position: absolute;
-    right: 0;
-    bottom: -1.5rem;
-    transform: translateX(-10%);
-    color: transparent;
-    transition: color 0.2s ease;
-}
-
-.entry-title:hover::after {
-    color: #495057;
-}
-
-.summary-content {
-    margin-top: 0.5rem;
-    background-color: transparent !important;
-}
-
-.think{
-    color: gray;
-    border-left: 2px solid gray;
-    padding-left: 10px;
-}
-
-.timestamp {
-    color: #8d97a4;
-    font-size: 0.85rem;
-    display: block;
-    margin-top: 0.8rem;
-    padding-left: 0.75rem;
-}
-
-.trash {
-    display: none;
-    margin-top: 0.5rem;
-    padding-left: 0.75rem;
-}
-
-.title-mask {
-    white-space:
-    nowrap;
-    text-overflow: ellipsis;
-    mask-image: linear-gradient(to right,black 60%,transparent 100%);
-}
-
-.entry-title-full {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(255, 255, 255, 0.9);
-    padding: 1rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    z-index: 1000;
-}
-
-.code-container {
-    margin-top: 20px;
-    border-radius: 5px;
-    border: 1px solid #dee2e6;
-    margin-bottom: 20px;
-}
-.toolbar {
-    padding: 8px 15px;
-    border-bottom: 1px solid #dee2e6;
-    border-radius: 5px 5px 0 0;
-}
-.btn-toolbar {
-    font-size: 0.85rem;
-    padding: 0.25rem 0.5rem;
-}
-
+.right { text-align: right; }
 
 .bi {
-	width: 1em;
-	height: 1em;
-	vertical-align: -.125em;
-	fill: currentcolor;
-  }
+    width: 1em;
+    height: 1em;
+    vertical-align: -.125em;
+    fill: currentcolor;
+}

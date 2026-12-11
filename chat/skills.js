@@ -157,6 +157,19 @@ async function initSkillList() {
 /**
  * Render the list of skills with edit / delete buttons.
  */
+/* Inline icon paths (16-viewBox, stroke style shared with the add buttons) so
+   the rows render on pages that carry no svg symbol sprite. */
+const ROW_ICONS = {
+  share: '<path d="M8 9.5V2.5M5.2 5 8 2.2 10.8 5M3.5 10.5v1.8A1.7 1.7 0 0 0 5.2 14h5.6a1.7 1.7 0 0 0 1.7-1.7v-1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  pencil: '<path d="M11.3 2.6a1.7 1.7 0 0 1 2.4 2.4L6 12.7l-3.3 1 1-3.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  trash: '<path d="M2.5 4.5h11M6 4.5V3h4v1.5M4.2 4.5l.6 9h6.4l.6-9M6.7 7.2v3.6M9.3 7.2v3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  plug: '<path d="M13.2 8A5.2 5.2 0 1 1 10.7 3.5M13.4 2.6v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+
+function rowIcon(name) {
+  return `<svg viewBox="0 0 16 16" aria-hidden="true">${ROW_ICONS[name] || ''}</svg>`;
+}
+
 function renderSkillList() {
   const container = document.getElementById('skillListContainer');
   if (!container) return;
@@ -166,21 +179,30 @@ function renderSkillList() {
     return;
   }
 
-  container.innerHTML = skillConfigurations.map((s, index) => `
-    <div class="list-group-item d-flex align-items-center py-2" data-index="${index}">
-      <div class="flex-grow-1">
-        <strong>${s.name}</strong>
-        ${s.manualOnly ? `<span class="badge text-bg-secondary ms-1" title="${browser.i18n.getMessage("skillManualOnlyHint")}">${browser.i18n.getMessage("skillManualOnly")}</span>` : ''}
-        <div class="text-muted small">${s.description || ''}</div>
-        ${Array.isArray(s.tools) && s.tools.length ? `<div class="text-muted small">🧰 ${s.tools.filter(t => !t.blocked && !(typeof t === 'string' && t.startsWith('!'))).map(t => t.name || t).join(', ')}${s.tools.some(t => t.blocked || (typeof t === 'string' && t.startsWith('!'))) ? ` <span class="text-danger">🚫 ${s.tools.filter(t => t.blocked || (typeof t === 'string' && t.startsWith('!'))).map(t => (t.name || t).replace(/^!/, '')).join(', ')}</span>` : ''}</div>` : ''}
+  container.innerHTML = skillConfigurations.map((s, index) => {
+    const tools = Array.isArray(s.tools) ? s.tools.filter(t => !t.blocked && !(typeof t === 'string' && t.startsWith('!'))) : [];
+    const blocked = Array.isArray(s.tools) ? s.tools.filter(t => t.blocked || (typeof t === 'string' && t.startsWith('!'))) : [];
+    const chips = [
+      ...tools.map(t => `<span class="tool-chip">${escapeHtml(String(t.name || t))}</span>`),
+      ...blocked.map(t => `<span class="tool-chip blocked">${escapeHtml(String(t.name || t).replace(/^!/, ''))}</span>`)
+    ].join('');
+    return `
+    <div class="skill-row" data-index="${index}">
+      <div class="skill-row-main">
+        <div class="skill-row-name"><strong>${escapeHtml(String(s.name))}</strong>
+          ${s.manualOnly ? `<span class="badge badge-quiet" title="${browser.i18n.getMessage("skillManualOnlyHint")}">${browser.i18n.getMessage("skillManualOnly")}</span>` : ''}
+        </div>
+        ${s.description ? `<div class="skill-row-desc">${escapeHtml(String(s.description))}</div>` : ''}
+        ${chips ? `<div class="skill-row-tools">${chips}</div>` : ''}
       </div>
-      <div class="btn-group ms-2 flex-shrink-0">
-        ${isBuiltinArtifact('skill', s) ? '' : `<button type="button" class="btn btn-sm btn-outline-secondary skill-share-btn" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
-        <button type="button" class="btn btn-sm btn-outline-secondary skill-edit-btn" title="${browser.i18n.getMessage("editSkill")}">✍</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary skill-delete-btn" title="${browser.i18n.getMessage("deleteSkill")}">✘</button>
+      <div class="skill-row-actions">
+        ${isBuiltinArtifact('skill', s) ? '' : `<button type="button" class="btn skill-share-btn" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">${rowIcon('share')}<span class="visually-hidden">${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}</span></button>`}
+        <button type="button" class="btn skill-edit-btn" title="${browser.i18n.getMessage("editSkill")}">${rowIcon('pencil')}<span class="visually-hidden">${browser.i18n.getMessage("editSkill")}</span></button>
+        <button type="button" class="btn skill-delete-btn" title="${browser.i18n.getMessage("deleteSkill")}">${rowIcon('trash')}<span class="visually-hidden">${browser.i18n.getMessage("deleteSkill")}</span></button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   container.querySelectorAll('.skill-share-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -748,18 +770,19 @@ function renderMcpServers() {
   }
 
   container.innerHTML = mcpConfigurations.map((s, index) => `
-    <div class="list-group-item d-flex align-items-center py-2" data-mcp-index="${index}">
-      <div class="flex-grow-1">
-        <strong>${s.name}</strong>
-        ${s.enabled === false ? `<span class="badge text-bg-secondary ms-1">${browser.i18n.getMessage("mcpDisabled")}</span>` : ''}
-        ${s.autoSkill === true ? `<span class="badge text-bg-info ms-1" title="${browser.i18n.getMessage("mcpAutoSkillHint")}">${browser.i18n.getMessage("mcpAutoSkillBadge")}</span>` : ''}
-        <div class="text-muted small">${s.url}</div>
+    <div class="skill-row" data-mcp-index="${index}">
+      <div class="skill-row-main">
+        <div class="skill-row-name"><strong>${escapeHtml(String(s.name))}</strong>
+          ${s.enabled === false ? `<span class="badge badge-quiet">${browser.i18n.getMessage("mcpDisabled")}</span>` : ''}
+          ${s.autoSkill === true ? `<span class="badge badge-accent" title="${browser.i18n.getMessage("mcpAutoSkillHint")}">${browser.i18n.getMessage("mcpAutoSkillBadge")}</span>` : ''}
+        </div>
+        <div class="skill-row-desc">${escapeHtml(String(s.url))}</div>
       </div>
-      <div class="btn-group ms-2 flex-shrink-0">
-        ${s.builtin === true ? '' : `<button type="button" class="btn btn-sm btn-outline-secondary mcp-share-btn" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
-        <button type="button" class="btn btn-sm btn-outline-secondary mcp-test-btn" title="${browser.i18n.getMessage("mcpTestBtn")}">🔌</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary mcp-edit-btn" title="${browser.i18n.getMessage("editSkill")}">✍</button>
-        <button type="button" class="btn btn-sm btn-outline-secondary mcp-delete-btn" title="${browser.i18n.getMessage("deleteSkill")}">✘</button>
+      <div class="skill-row-actions">
+        ${s.builtin === true ? '' : `<button type="button" class="btn mcp-share-btn" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">${rowIcon('share')}<span class="visually-hidden">${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}</span></button>`}
+        <button type="button" class="btn mcp-test-btn" title="${browser.i18n.getMessage("mcpTestBtn")}">${rowIcon('plug')}<span class="visually-hidden">${browser.i18n.getMessage("mcpTestBtn")}</span></button>
+        <button type="button" class="btn mcp-edit-btn" title="${browser.i18n.getMessage("editSkill")}">${rowIcon('pencil')}<span class="visually-hidden">${browser.i18n.getMessage("editSkill")}</span></button>
+        <button type="button" class="btn mcp-delete-btn" title="${browser.i18n.getMessage("deleteSkill")}">${rowIcon('trash')}<span class="visually-hidden">${browser.i18n.getMessage("deleteSkill")}</span></button>
       </div>
     </div>
   `).join('');

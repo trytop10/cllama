@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "約 {count} 筆"
+    },
     "extensionName": {
         "message": "cllama — AI 聊天側邊欄與網頁助手"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "深度洞察"
+    },
+    "modelListError": {
+        "message": "取得模型清單失敗"
+    },
+    "navBasicSettings": {
+        "message": "基礎設定"
+    },
+    "paneBack": {
+        "message": "返回"
+    },
+    "selectAll": {
+        "message": "全選"
     },
     "urlCssSelector": {
         "message": "內容錨點"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "技能清單"
     },
     "skillListEmpty": {
         "message": "尚未設定 Skill。點擊「新增 Skill」建立。"
@@ -64,7 +79,7 @@
         "message": "提示詞"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "工具（逗號分隔）"
     },
     "skillToolsHint": {
         "message": "一個工具一行：選擇工具（說明會自動顯示），可選填 JSON 預設參數，然後儲存。MCP 伺服器提供的工具名稱以 mcp_ 開頭。"
@@ -82,7 +97,7 @@
         "message": "暫無工具，點擊「新增工具」新增。"
     },
     "expSkills": {
-        "message": "Skills"
+        "message": "技能"
     },
     "skillHelp": {
         "message": "技能是可重用的能力。在聊天中輸入「/」選擇（或交給自動選擇）。技能會把自己的指令加入對話，並可呼叫你在下方綁定的工具。MCP 工具只有被技能允許後才會執行。"
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "智能對話"
+    },
+    "chatSessions": {
+        "message": "會話歷史"
     },
     "scenario": {
         "message": "場景"
@@ -248,6 +266,14 @@
     },
     "confirmDeleteChat": {
         "message": "刪除本對話？此操作無法復原。"
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "刪除該場景下的全部聊天記錄？此操作無法復原。",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "刪除這條聊天記錄？此操作無法復原。",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "apiSettingsCreativityLabel": {
         "message": "創造力 (0-2)"
@@ -1331,7 +1357,7 @@
         "message": "網站位址"
     },
     "siteShareTokenLabel": {
-        "message": "分享權杖"
+        "message": "存取權杖"
     },
     "siteShareNotConfigured": {
         "message": "尚未設定分享權杖。"
@@ -1610,7 +1636,7 @@
         "message": "雲端備份"
     },
     "viewCloudBackup": {
-        "message": "查看雲端備份"
+        "message": "查看帳戶資訊"
     },
     "restoreWarning": {
         "message": "恢復會替換備份中包含的本機類別；未包含的類別保持不變。恢復前會自動保存快照。"
@@ -1686,6 +1712,10 @@
     },
     "addCharacter": {
         "message": "新增角色"
+    },
+    "rename": {
+        "message": "重新命名",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
         "message": "移除"
@@ -1809,5 +1839,140 @@
     },
     "judgeDecisionFailed": {
         "message": "裁判無法給出決定（{error}），等待你發言。"
+    },
+    "edit": {
+        "message": "編輯"
+    },
+    "scenarioListEmpty": {
+        "message": "還沒有聊天場景。新增一個，或從內容庫匯入。"
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} 個角色"
+    },
+    "insightEmpty": {
+        "message": "還沒有洞察結果。選一個配方來分析目前網頁。"
+    },
+    "insightOpenPage": {
+        "message": "開啟原網頁"
+    },
+    "recipeListEmpty": {
+        "message": "還沒有洞察配方。新增後它會變成側欄按鈕和右鍵選單項目。"
+    },
+    "anchorListEmpty": {
+        "message": "還沒有內容錨點。新增一條網址前綴和 CSS 選擇器來精確定位內容。"
+    },
+    "navGroupAiService": {
+        "message": "AI 服務"
+    },
+    "navGroupChat": {
+        "message": "對話"
+    },
+    "navGroupInsight": {
+        "message": "洞察"
+    },
+    "navGroupData": {
+        "message": "資料"
+    },
+    "navGroupApp": {
+        "message": "應用"
+    },
+    "navGenerationParams": {
+        "message": "生成參數"
+    },
+    "navScenarios": {
+        "message": "場景"
+    },
+    "navRuns": {
+        "message": "執行記錄"
+    },
+    "insightParamsTitle": {
+        "message": "洞察參數"
+    },
+    "aboutVersion": {
+        "message": "版本"
+    },
+    "aboutLinks": {
+        "message": "連結"
+    },
+    "cloudBusyBackup": {
+        "message": "正在備份到雲端…"
+    },
+    "cloudBusyRestore": {
+        "message": "正在從雲端恢復…"
+    },
+    "cloudBusyDelete": {
+        "message": "正在刪除雲端備份…"
+    },
+    "cloudBusyStepData": {
+        "message": "準備資料"
+    },
+    "cloudBusyStepKey": {
+        "message": "取得加密金鑰"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "加密備份"
+    },
+    "cloudBusyStepUpload": {
+        "message": "上傳備份"
+    },
+    "cloudBusyStepDownload": {
+        "message": "下載備份"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "解密備份"
+    },
+    "cloudBusyStepApply": {
+        "message": "恢復資料"
+    },
+    "cloudBusyStepDone": {
+        "message": "完成"
+    },
+    "cloudBusyStepDelete": {
+        "message": "刪除中"
+    },
+    "cloudBusyHint": {
+        "message": "請保持此視窗開啟，直到操作完成。"
+    },
+    "connectCanceled": {
+        "message": "授權已取消。"
+    },
+    "connectAuthLoadFailed": {
+        "message": "網站授權頁沒有回到本擴充功能（擴充功能 ID：{id}）。可能是網站只允許商店版的擴充功能 ID，而目前載入的是本機開發版（ID 隨路徑而不同）；也可能是授權視窗被網路/代理封鎖。可改用「帳號」頁手動貼上存取權杖。"
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "本次上傳約 {size}。請取消勾選體積較大的類別（聊天記錄、深度洞察資料）後重試，或讓網站調大上傳限制。"
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "目前環境不支援自動登入（Android 版 Firefox 沒有 identity 介面）。請在下方貼上網站帳號頁建立的存取權杖；雲端備份與恢復仍可使用。"
+    },
+    "navGroupOther": {
+        "message": "其他"
+    },
+    "railSideLabel": {
+        "message": "導覽列位置"
+    },
+    "railSideLeft": {
+        "message": "左側"
+    },
+    "railSideRight": {
+        "message": "右側"
+    },
+    "railShowLabels": {
+        "message": "顯示圖示下方的文字"
+    },
+    "railSideHint": {
+        "message": "僅作用於統一介面在寬視窗下的導覽列。"
+    },
+    "help": {
+        "message": "說明"
+    },
+    "helpUnavailable": {
+        "message": "幫助內容載入失敗。"
+    },
+    "themeSwitchToDark": {
+        "message": "切換到暗色主題"
+    },
+    "themeSwitchToLight": {
+        "message": "切換到亮色主題"
     }
 }

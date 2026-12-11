@@ -1820,6 +1820,12 @@ export function isBuiltinArtifact(kind, entry) {
 // Browser storage keys
 export const DB_KEY = {
   base: "base",
+  hubLastView: "hubLastView",
+  // Hub shell preferences (Settings → Other): which side the navigation rail
+  // sits on ("left" | "right", default left) and whether the rail shows the
+  // names under the icons (default false = icon-only, tooltip on hover).
+  hubRailSide: "hubRailSide",
+  hubRailLabels: "hubRailLabels",
   urls: "urls",
   actionList: "actionList",
   chatTpaList: "chatTpaList",
@@ -3611,6 +3617,10 @@ registerTool({
   }
 });
 
-// Initialize theme system for extension pages
-if (browser.extension && browser.extension.getBackgroundPage)
+// Initialize the theme system for extension pages. Guard on `window`/`document`
+// instead of `extension.getBackgroundPage()`: Chrome MV3 does not expose that
+// API, which left the theme manager uninitialised there (so the switcher did
+// nothing), while the MV3 service worker has no window at all.
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.themeManager) {
   window.themeManager = new ThemeManager();
+}

@@ -7,7 +7,6 @@
     <link rel="stylesheet" type="text/css" href="/css/github-markdown-light.css">
     <link rel="stylesheet" type="text/css" href="/css/katex.css">
     <link rel="stylesheet" type="text/css" href="/css/cllama.css">
-    <link href="actions.css" rel="stylesheet">
     <script src="/js/bootstrap.min.js"></script>
 </head>
 <body>
@@ -21,19 +20,15 @@
     </div>
 
     <div class="container-fluid mt-3">
-        <div class="d-flex mb-4">
-            <div class="btn-group" role="group">
-                <button id="add-config-btn" class="btn btn-sm btn-outline-primary i18n">add</button>
-                <a id="b_import" href="#" class="btn btn-sm btn-outline-primary i18n">import</a>
-            </div>
+        <div class="cfg-toolbar">
+            <button id="ra-add-config-btn" class="btn btn-primary i18n" type="button">add</button>
+            <a id="ra-b-import" href="#" class="btn btn-outline-secondary i18n">import</a>
         </div>
 
-        <div id="config-list" class="row g-4">
-
-        </div>
+        <div id="ra-config-list" class="cfg-list"></div>
     </div>
 
-    <div class="modal fade" id="addConfigModal" tabindex="-1">
+    <div class="modal fade" id="ra-addConfigModal" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -41,17 +36,17 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="add-config-form">
+                    <form id="ra-add-config-form">
                         <input type="hidden" id="acId" name="acId" value="">
                         <div class="mb-3">
                             <label class="form-label i18n">name</label>
-                            <input type="text" class="form-control is-must" id="name" maxlength="50" required>
+                            <input type="text" class="form-control is-must" id="ra-name" maxlength="50" required>
                             <div class="character-counter text-end mt-1"></div>
                         </div>
                         
                         <div class="mb-3">
                             <label class="form-label i18n">Prompt</label>
-                            <textarea class="form-control is-must" id="prompt" rows="20" maxlength="2000" required></textarea>
+                            <textarea class="form-control is-must" id="ra-prompt" rows="20" maxlength="2000" required></textarea>
                             <div class="character-counter text-end mt-1"></div>
                         </div>
 
@@ -70,7 +65,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary i18n" data-bs-dismiss="modal">close</button>
-                    <button type="button" class="btn btn-primary i18n" id="save-config-btn">save</button>
+                    <button type="button" class="btn btn-primary i18n" id="ra-save-config-btn">save</button>
                 </div>
             </div>
         </div>

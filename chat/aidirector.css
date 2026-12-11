@@ -1,50 +1,107 @@
-.config-card {
-    transition: all 0.3s ease;
-    border-left: 4px solid #0d6efd;
-}
-.config-card:hover {
-    background-color: var(--bs-tertiary-bg);
-}
-.character-counter {
-    font-size: 0.85rem;
-    color: #6c757d;
+/* ── Scenario management ────────────────────────────────────────────────────
+   The list/card primitives (.cfg-toolbar, .cfg-list, .cfg-card, .cfg-head,
+   .cfg-chip, .cfg-icon-btn, .cfg-prompt, .cfg-empty …) are shared with the
+   recipe and anchor panels and live in css/cllama.css. Only the scenario-only
+   pieces remain here: the family frame, the read-only mode copies and the
+   prompt sample line. */
+
+/* the sample is the least important content on the card, so it gets the
+   quietest treatment: a left rule and a small label, no filled box (a tinted
+   block reads as an input field and out-shouts the prompt) */
+.sc-card-sample {
+    display: flex;
+    align-items: baseline;
+    gap: .45rem;
+    margin-top: .5rem;
+    padding-left: .6rem;
+    border-left: 2px solid var(--bs-border-color);
+    color: var(--bs-secondary-color);
+    font-size: .78rem;
+    line-height: 1.5;
 }
 
-.card {
-	border: none;
-	border-radius: 10px;
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-	margin-bottom: 20px;
-	border: 1px solid var(--card-border);
+.sc-card-sample-label {
+    flex: none;
+    font-size: .7rem;
+    font-weight: 500;
+    opacity: .8;
 }
 
-.card-cust-height{
-	max-height: 168px;
+.sc-card-sample-text {
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal; /* line clamp needs normal: pre-wrap drops the ellipsis */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
-.card-title {
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	margin-bottom: 0;
+/* ---------------------------------------------------------------- family
+   A main scenario and its read-only mode copies share one inset frame, so a
+   copy always sits directly under the scenario it inherits from. No heading:
+   the main card already shows the name. The inset surface is a translucent
+   overlay (--hover in the shell) rather than a fixed token — a solid side
+   colour is invisible in dark mode, where the page, the card and the panel
+   would otherwise be three shades of navy. */
+.scenario-family {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    padding: .5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    background: var(--hover, var(--bs-tertiary-bg));
 }
 
-.card-text {
-	overflow: hidden;
-	position: relative;
-	margin-bottom: 0.75rem;
-	mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-	-webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+.scenario-family .config-card.cfg-card {
+    background: var(--bs-body-bg);
 }
 
-.card-text::after {
-	content: "...";
-	position: absolute;
-	bottom: 0;
-	right: 0;
-	padding-left: 5px;
+/* a mode copy is a one-line row, not a card: mode name, "variant" pill, delete */
+.sc-variant {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .25rem .3rem .25rem .55rem;
+    border-radius: 8px;
+    color: var(--bs-secondary-color);
+    font-size: .8rem;
 }
 
+.sc-variant:hover {
+    background: var(--hover, rgba(127, 127, 127, .08));
+}
+
+.sc-variant-mode {
+    flex: none;
+    font-weight: 500;
+    color: var(--bs-emphasis-color);
+}
+
+.sc-variant .cfg-icon-btn {
+    margin-left: auto;
+}
+
+.sc-variant-note {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: .72rem;
+    line-height: 1.4;
+}
+
+/* the main scenario was deleted, so this copy has nothing to inherit */
+.sc-variant--broken .sc-variant-mode,
+.sc-variant--broken .sc-variant-note {
+    color: var(--bs-danger);
+}
+
+/* ---------------------------------------------------------------- editor */
+.character-row {
+    background: var(--bs-tertiary-bg);
+}
+
+/* ---------------------------------------------------------------- import preview */
 .import-preview-pre {
     white-space: pre-wrap;
     word-break: break-word;
@@ -53,43 +110,14 @@
     padding: .75rem;
     margin: 0;
     font-size: .85rem;
-    background: #f8f9fa;
-    border: 1px solid #dee2e6;
+    background: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
     border-radius: .375rem;
 }
+
 .import-preview-sample {
     white-space: pre-wrap;
     word-break: break-word;
     padding: .5rem .75rem;
-    border-left: 3px solid #dee2e6;
-}
-
-
-/* A scenario family (main + mode copies) stays together in one section. */
-.scenario-family {
-    padding: 1rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.75rem;
-    background: var(--bs-tertiary-bg);
-}
-
-.scenario-family-header {
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-    color: var(--bs-body-color);
-}
-
-.scenario-family .card {
-    background: var(--bs-body-bg);
-}
-
-/* Read-only mode copies are compact rows: no prompt/sample/edit action. */
-.config-card.variant-card {
-    border-left-color: var(--bs-secondary);
-    box-shadow: none;
-}
-
-.config-card.variant-card .card-body {
-    min-height: 0;
+    border-left: 3px solid var(--bs-border-color);
 }

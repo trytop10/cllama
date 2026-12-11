@@ -1,4 +1,7 @@
 {
+    "exportInfoCount": {
+        "message": "≈ {count} kayıt"
+    },
     "extensionName": {
         "message": "cllama — AI Chat Sidebar & Web Assistant"
     },
@@ -14,6 +17,18 @@
     },
     "Insightify": {
         "message": "Derin İçgörü"
+    },
+    "modelListError": {
+        "message": "Model listesi alınamadı"
+    },
+    "navBasicSettings": {
+        "message": "Temel ayarlar"
+    },
+    "paneBack": {
+        "message": "Geri"
+    },
+    "selectAll": {
+        "message": "Tümünü seç"
     },
     "urlCssSelector": {
         "message": "İçerik Bağlantısı"
@@ -40,7 +55,7 @@
         "message": "Skills"
     },
     "skillList": {
-        "message": "Skill List"
+        "message": "Skill listesi"
     },
     "skillListEmpty": {
         "message": "Yapılandırılmış Skill yok. Skill Ekle düğmesine tıklayın."
@@ -64,16 +79,16 @@
         "message": "İstem"
     },
     "skillTools": {
-        "message": "Tools"
+        "message": "Araçlar (virgülle ayrılmış)"
     },
     "skillToolsHint": {
-        "message": "One row per tool: pick it (its description appears automatically), optionally fill default args as JSON, then save. Tools from MCP servers start with mcp_."
+        "message": "Her araç için bir satır: aracı seç (açıklaması kendiliğinden görünür), istersen varsayılan argümanları JSON olarak gir ve kaydet. MCP sunucularının araçları mcp_ ile başlar."
     },
     "expSkills": {
         "message": "Skills"
     },
     "skillHelp": {
-        "message": "Skills are reusable capabilities. Pick one in chat with \"/\" (or let Auto choose). A Skill adds its own instructions to the chat and may use the tools you bind below. MCP tools only run when a Skill allows them."
+        "message": "Skill'ler yeniden kullanılabilen yeteneklerdir. Sohbette «/» ile seç (ya da otomatik seçime bırak). Bir Skill kendi talimatlarını ekler ve aşağıda bağladığın araçları kullanabilir. MCP araçları yalnızca bir Skill izin verdiğinde çalışır."
     },
     "skillPickerEmpty": {
         "message": "Kullanılabilir beceri yok. Ayarlar bölümünden ekleyin."
@@ -128,6 +143,9 @@
     },
     "chat": {
         "message": "Akıllı Diyalog"
+    },
+    "chatSessions": {
+        "message": "Sohbet oturumları"
     },
     "scenario": {
         "message": "Senaryo"
@@ -209,6 +227,14 @@
     },
     "confirmDeleteChat": {
         "message": "Bu sohbet silinsin mi? Bu işlem geri alınamaz."
+    },
+    "confirmDeleteScenarioHistory": {
+        "message": "Bu senaryodaki TÜM sohbetler silinsin mi? Bu işlem geri alınamaz.",
+        "description": "Confirm dialog before deleting every conversation of one chat scenario."
+    },
+    "confirmDeleteSession": {
+        "message": "Bu sohbet silinsin mi? Bu işlem geri alınamaz.",
+        "description": "Confirm dialog before deleting a single conversation (session)."
     },
     "insightifyPageError1": {
         "message": "Başlık ve içerik boş, sayfa ile ilgili bilgi oluşturulamıyor."
@@ -428,7 +454,7 @@
         "message": "Sunucu Ekle"
     },
     "mcpServersHint": {
-        "message": "MCP (Model Context Protocol) servers over Streamable HTTP. Their tools are registered as mcp_* tools, but a Skill must allow them before the model can call one: edit a Skill and add the mcp_* tools it needs (Auto mode can only use tools a Skill allows). Stdio-only servers need a gateway such as supergateway."
+        "message": "Streamable HTTP üzerinden MCP (Model Context Protocol) sunucuları. Araçları mcp_* olarak kaydedilir, ama model birini ancak bir Skill izin verirse çağırabilir: Skill'i düzenle ve gereken mcp_* araçlarını ekle (otomatik mod da yalnızca izin verilenleri kullanır). Yalnızca stdio konuşan sunucular supergateway gibi bir ağ geçidi ister."
     },
     "mcpServersEmpty": {
         "message": "Yapılandırılmış MCP sunucusu yok."
@@ -566,121 +592,121 @@
         "message": "Sohbette tıklanabilir bir seçenek listesi gösterir; kullanıcı numara yazmak yerine tıklayarak seçer. Onaylayana kadar hiçbir şey seçilmez."
     },
     "toolStepFailed": {
-        "message": "failed"
+        "message": "başarısız"
     },
     "toolStepDenied": {
-        "message": "not confirmed, skipped"
+        "message": "onaylanmadı, atlandı"
     },
     "toolConfirmTitle": {
-        "message": "Confirm running \"{tool}\"?"
+        "message": "«{tool}» çalıştırılsın mı?"
     },
     "toolConfirmSkill": {
-        "message": "Requested by Skill: {name}"
+        "message": "İsteyen Skill: {name}"
     },
     "toolConfirmAllow": {
-        "message": "Run once"
+        "message": "Bir kez çalıştır"
     },
     "toolConfirmAlways": {
-        "message": "Always allow in this chat"
+        "message": "Bu sohbette her zaman izin ver"
     },
     "toolConfirmDeny": {
-        "message": "Deny"
+        "message": "Reddet"
     },
     "toolSideEffectWrite": {
-        "message": "This tool writes your data."
+        "message": "Bu araç verilerinize yazar."
     },
     "toolSideEffectExternal": {
-        "message": "This tool calls an external service."
+        "message": "Bu araç bir dış servisi çağırır."
     },
     "skillService": {
-        "message": "Model (optional)"
+        "message": "Model (isteğe bağlı)"
     },
     "skillServiceHint": {
-        "message": "Run this Skill on a specific data source instead of the current model."
+        "message": "Bu Skill'i mevcut model yerine belirli bir veri kaynağında çalıştır."
     },
     "skillServiceDefault": {
-        "message": "Use the current model"
+        "message": "Geçerli modeli kullan"
     },
     "skillRuns": {
-        "message": "Skill run history"
+        "message": "Çalıştırma geçmişi"
     },
     "skillRunsEmpty": {
-        "message": "No runs recorded yet."
+        "message": "Henüz çalıştırma kaydı yok."
     },
     "clearRuns": {
-        "message": "Clear history"
+        "message": "Geçmişi temizle"
     },
     "skillRunNoSkill": {
-        "message": "No Skill"
+        "message": "Skill Yok"
     },
     "skillRunNoSteps": {
-        "message": "No tool was called."
+        "message": "Hiçbir araç çağrılmadı."
     },
     "artifactImportOverwrite": {
-        "message": "Import (overwrite)"
+        "message": "İçe aktar (üzerine yaz)"
     },
     "artifactRejectedTitle": {
-        "message": "Could not be imported"
+        "message": "İçe aktarılamadı"
     },
     "artifactCardGone": {
-        "message": "This card is no longer valid - the drafts were already handled or replaced."
+        "message": "Bu kart artık geçerli değil: taslaklar zaten işlendi veya değiştirildi."
     },
     "emptyResponseNotice": {
-        "message": "The model returned no text."
+        "message": "Model metin döndürmedi."
     },
     "emptyResponseHint": {
-        "message": "This endpoint sent an empty answer. Try again, or switch to another model."
+        "message": "Bu uç nokta boş bir yanıt gönderdi. Tekrar dene ya da başka bir model seç."
     },
     "emptyResponseToolHint": {
-        "message": "It answered with a tool call ({tools}) that could not be carried out. Try again, or switch to another model."
+        "message": "Yürütülemeyen bir araç çağrısıyla ({tools}) yanıtladı. Tekrar dene ya da başka bir model seç."
     },
     "skillRunManual": {
-        "message": "Manual"
+        "message": "Elle"
     },
     "skillRunPage": {
-        "message": "Page"
+        "message": "Sayfa"
     },
     "skillRunCardStale": {
-        "message": "stale card"
+        "message": "eski kart"
     },
     "skillRunParsedDrafts": {
-        "message": "parsed {count} draft(s) from the answer"
+        "message": "yanıttan {count} taslak okundu"
     },
     "skillRunFilterAll": {
-        "message": "All"
+        "message": "Tümü"
     },
     "skillRunFilterModel": {
-        "message": "Model tools"
+        "message": "Model araçları"
     },
     "skillRunFilterUser": {
-        "message": "My actions"
+        "message": "Benim işlemlerim"
     },
     "skillRunFilterPage": {
-        "message": "Page events"
+        "message": "Sayfa olayları"
     },
     "skillRunFilterOk": {
-        "message": "Succeeded"
+        "message": "Başarılı"
     },
     "skillRunFilterFailed": {
-        "message": "Failed"
+        "message": "Başarısız"
     },
     "skillRunFilterAllSkills": {
-        "message": "All Skills"
+        "message": "Tüm Skills"
     },
     "skillRunFilterSearch": {
-        "message": "Search tool, Skill or error…"
+        "message": "Araç, Skill veya hata ara…"
     },
     "skillRunFilterReset": {
-        "message": "Reset"
+        "message": "Sıfırla"
     },
     "skillRunFilterCount": {
         "message": "{shown} / {total}"
     },
     "skillRunsNoMatch": {
-        "message": "No record matches the filter."
+        "message": "Filtreye uyan kayıt yok."
     },
     "storageUsage": {
-        "message": "Local storage used: {size}"
+        "message": "Kullanılan yerel depolama: {size}"
     },
     "exportChat": {
         "message": "Sohbeti dışa aktar"
@@ -1103,472 +1129,472 @@
         "message": "OpenRouter"
     },
     "modelTypeVideo": {
-        "message": "Video generation model"
+        "message": "Video üretim modeli"
     },
     "imageApiUrlLabel": {
-        "message": "Image API endpoint"
+        "message": "Görsel API uç noktası"
     },
     "imageApiUrlHint": {
-        "message": "Separate from the chat endpoint. OpenRouter uses https://openrouter.ai/api/v1/images."
+        "message": "Sohbet uç noktasından ayrıdır. OpenRouter https://openrouter.ai/api/v1/images adresini kullanır."
     },
     "imageDefaultsLabel": {
-        "message": "Image defaults"
+        "message": "Görsel varsayılanları"
     },
     "imageSizeLabel": {
-        "message": "Size"
+        "message": "Boyut"
     },
     "imageAspectRatioLabel": {
-        "message": "Aspect ratio"
+        "message": "En-boy oranı"
     },
     "imageQualityLabel": {
-        "message": "Quality"
+        "message": "Kalite"
     },
     "imageCountLabel": {
-        "message": "Images per request"
+        "message": "İstek başına görsel sayısı"
     },
     "imageSeedLabel": {
-        "message": "Seed (optional)"
+        "message": "Seed (isteğe bağlı)"
     },
     "imageOutputFormatLabel": {
-        "message": "Format"
+        "message": "Biçim"
     },
     "imageBackgroundLabel": {
-        "message": "Background"
+        "message": "Arka plan"
     },
     "imageOptionAuto": {
-        "message": "Auto"
+        "message": "Otomatik"
     },
     "imageVideoNotSupported": {
-        "message": "Video generation is declared as a model type but is not implemented yet. Sending is blocked."
+        "message": "Video üretimi model türü olarak tanımlanabiliyor ama henüz uygulanmadı. Gönderim engellenir."
     },
     "imageGenerating": {
-        "message": "Generating image…"
+        "message": "Görsel üretiliyor…"
     },
     "imageGenFailed": {
-        "message": "Image generation failed."
+        "message": "Görsel üretimi başarısız."
     },
     "imageGenEmpty": {
-        "message": "The provider returned no image."
+        "message": "Sağlayıcı hiç görsel döndürmedi."
     },
     "imageGenPartial": {
-        "message": "The provider returned fewer images than requested."
+        "message": "Sağlayıcı istenenden daha az görsel döndürdü."
     },
     "imageGenCancelled": {
-        "message": "Image generation cancelled."
+        "message": "Görsel üretimi iptal edildi."
     },
     "imageUsageCount": {
-        "message": "{count} image(s)"
+        "message": "{count} görsel"
     },
     "imageOpen": {
-        "message": "Open image"
+        "message": "Görseli aç"
     },
     "imageGeneratedAlt": {
-        "message": "Generated image"
+        "message": "Üretilen görsel"
     },
     "imageInputPlaceholder": {
-        "message": "Describe the image you want to generate…"
+        "message": "Üretmek istediğin görseli anlat…"
     },
     "imageReferenceUnsupported": {
-        "message": "Image models only accept image attachments (used as reference images)."
+        "message": "Görsel modelleri yalnızca görsel ekleri kabul eder (referans görsel olarak kullanılır)."
     },
     "imageModelNoSkills": {
-        "message": "Skills and reflection are unavailable for this model type."
+        "message": "Bu model türünde Skill ve değerlendirme yok."
     },
     "videoNotSupported": {
-        "message": "Video generation is not implemented yet."
+        "message": "Video üretimi henüz uygulanmadı."
     },
     "videoInputPlaceholder": {
-        "message": "Video generation is not available yet."
+        "message": "Video üretimi henüz kullanılamıyor."
     },
     "imageErrorAuth": {
-        "message": "The API key was rejected. Check the provider settings."
+        "message": "API anahtarı reddedildi. Sağlayıcı ayarlarını kontrol et."
     },
     "imageErrorPayment": {
-        "message": "The provider reports a billing or quota problem."
+        "message": "Sağlayıcı bir faturalama veya kota sorunu bildiriyor."
     },
     "imageErrorRateLimit": {
-        "message": "Rate limit reached. Try again later."
+        "message": "İstek sınırına ulaşıldı. Sonra tekrar dene."
     },
     "imageErrorContentPolicy": {
-        "message": "The prompt was rejected by the content policy."
+        "message": "İstem içerik politikası tarafından reddedildi."
     },
     "imageErrorUnsupported": {
-        "message": "This model does not support one of the requested image options."
+        "message": "Bu model istenen görsel seçeneklerinden birini desteklemiyor."
     },
     "imageErrorUnsupportedProtocol": {
-        "message": "This provider has no implemented image protocol yet."
+        "message": "Bu sağlayıcı için henüz uygulanmış bir görsel protokolü yok."
     },
     "imageErrorTimeout": {
-        "message": "Image generation timed out."
+        "message": "Görsel üretimi zaman aşımına uğradı."
     },
     "imageErrorNetwork": {
-        "message": "Network error while generating the image."
+        "message": "Görsel üretilirken ağ hatası oldu."
     },
     "imageErrorUpstream": {
-        "message": "The provider failed to generate the image. Try again."
+        "message": "Sağlayıcı görseli üretemedi. Tekrar dene."
     },
     "imageErrorTooLarge": {
-        "message": "The generated image exceeds the size limit."
+        "message": "Üretilen görsel boyut sınırını aşıyor."
     },
     "insightNeedsTextModel": {
-        "message": "Insight requires a text model. Pick one in the API settings."
+        "message": "Derin içgörü için metin modeli gerekir. API ayarlarından seç."
     },
     "imageSelectForNext": {
-        "message": "Use this image as input for the next turn"
+        "message": "Bu görseli sonraki turun girdisi olarak kullan"
     },
     "imageSkillToolsIgnored": {
-        "message": "This Skill declares tools; image generation cannot run tools, so only its prompt was used."
+        "message": "Bu Skill araç tanımlıyor; görsel üretimi araç çalıştıramadığı için yalnızca istemi kullanıldı."
     },
     "imagePageUnavailable": {
-        "message": "This Skill asks for the current webpage, but no page content could be read from the active tab."
+        "message": "Bu Skill geçerli sayfayı istiyor, ama etkin sekmeden içerik okunamadı."
     },
     "skillUsePage": {
-        "message": "Read the current webpage"
+        "message": "Geçerli sayfayı oku"
     },
     "skillUsePageHint": {
-        "message": "Fetch the active tab content and include it in the prompt (text chat and image generation)."
+        "message": "Etkin sekmenin içeriğini al ve isteme ekle (metin sohbeti ve görsel üretimi)."
     },
     "emptyResponseToolLoop": {
-        "message": "The model kept calling tools ({tools}) for {count} rounds without producing a final answer. Try again, reduce the enabled tools, or switch to another model."
+        "message": "Model {count} tur boyunca araçları ({tools}) çağırmaya devam etti ve nihai yanıt vermedi. Tekrar dene, etkin araçları azalt ya da başka bir model seç."
     },
     "emptyResponseToolFailed": {
-        "message": "Tool calls failed ({tools}) and the model then returned no answer. Check the tool configuration, or retry with another model."
+        "message": "Araç çağrıları ({tools}) başarısız oldu, ardından model yanıt vermedi. Araç yapılandırmasını kontrol et ya da başka bir modelle dene."
     },
     "emptyResponseAfterTools": {
-        "message": "The tools ran ({tools}) but the model returned no final answer. Try again, or switch to another model."
+        "message": "Araçlar ({tools}) çalıştı ama model nihai yanıt vermedi. Tekrar dene ya da başka bir model seç."
     },
     "skillRunCopyAll": {
-        "message": "Copy all"
+        "message": "Tümünü kopyala"
     },
     "toolLoopSettings": {
-        "message": "Tool calling"
+        "message": "Araç çağrıları"
     },
     "toolMaxIterationsLabel": {
-        "message": "Maximum tool rounds per turn"
+        "message": "Yanıt başına en fazla araç turu"
     },
     "toolMaxIterationsUnit": {
-        "message": "rounds"
+        "message": "tur"
     },
     "toolMaxIterationsHint": {
-        "message": "If the model keeps calling tools beyond this many rounds without giving a final answer, the turn ends with a notice. Default 6, allowed range 1–20; higher values cost more requests and money when a model loops. Changes apply to the next message."
+        "message": "Model bu tur sayısını aşarak araç çağırmaya devam eder ve nihai yanıt vermezse tur bir uyarıyla biter. Varsayılan 6, aralık 1–20; model döngüye girdiğinde yüksek değerler daha çok istek ve para harcar. Değişiklikler sonraki mesajdan geçerli olur."
     },
     "shareImportTitle": {
-        "message": "Import content from website"
+        "message": "Siteden içerik içe aktar"
     },
     "shareImportSource": {
-        "message": "Source"
+        "message": "Kaynak"
     },
     "shareImportConflict": {
-        "message": "An item with this name already exists"
+        "message": "Bu adda bir öğe zaten var"
     },
     "shareImportOverwrite": {
-        "message": "Overwrite the existing item"
+        "message": "Var olan öğenin üzerine yaz"
     },
     "shareImportName": {
-        "message": "Name"
+        "message": "Ad"
     },
     "shareImportPrompt": {
-        "message": "Prompt"
+        "message": "İstem"
     },
     "shareImportSample": {
-        "message": "Opening example"
+        "message": "Açılış örneği"
     },
     "shareImportCancel": {
-        "message": "Cancel"
+        "message": "İptal"
     },
     "shareImportConfirm": {
-        "message": "Import"
+        "message": "İçe aktar"
     },
     "shareImportFail": {
-        "message": "Import failed"
+        "message": "İçe aktarma başarısız"
     },
     "shareImportPanelTitle": {
-        "message": "Import content"
+        "message": "İçerik içe aktar"
     },
     "shareImportSuccess": {
-        "message": "Imported"
+        "message": "İçe aktarıldı"
     },
     "shareImportCanceled": {
-        "message": "Import cancelled"
+        "message": "İçe aktarma iptal edildi"
     },
     "shareImportOpenManager": {
-        "message": "Open manager"
+        "message": "Yönetimi aç"
     },
     "shareImportNoPending": {
-        "message": "No pending import"
+        "message": "Bekleyen içe aktarma yok"
     },
     "shareImportKind": {
-        "message": "Type"
+        "message": "Tür"
     },
     "shareImportDescription": {
-        "message": "Description"
+        "message": "Açıklama"
     },
     "shareImportUrl": {
         "message": "URL"
     },
     "shareImportSuccessGeneric": {
-        "message": "Imported"
+        "message": "İçe aktarıldı"
     },
     "shareToWebsite": {
-        "message": "Share to website"
+        "message": "Siteye paylaş"
     },
     "importSkillFromWebsite": {
-        "message": "Import skill from website"
+        "message": "Siteden Skill içe aktar"
     },
     "importMcpFromWebsite": {
-        "message": "Import MCP from website"
+        "message": "Siteden MCP içe aktar"
     },
     "siteShareTab": {
-        "message": "Website sharing"
+        "message": "Siteye paylaşım"
     },
     "siteShareTitle": {
-        "message": "Website sharing"
+        "message": "Siteye paylaşım"
     },
     "siteShareDesc": {
-        "message": "Publish Skills, scenarios, recipes and MCP servers directly to the content library."
+        "message": "Skill'leri, senaryoları, tarifleri ve MCP sunucularını doğrudan içerik kütüphanesine yayınla."
     },
     "siteShareTokenLabel": {
-        "message": "Share token"
+        "message": "Erişim jetonu"
     },
     "siteShareNotConfigured": {
-        "message": "No share token configured."
+        "message": "Paylaşım belirteci ayarlanmadı."
     },
     "siteShareConfigured": {
-        "message": "Configured:"
+        "message": "Ayarlı:"
     },
     "siteShareTest": {
-        "message": "Test connection"
+        "message": "Bağlantıyı sına"
     },
     "siteShareClear": {
-        "message": "Clear token"
+        "message": "Belirteci sil"
     },
     "siteShareHowTo": {
-        "message": "Generate a token on your website account page, then paste it here and save."
+        "message": "Sitenin hesap sayfasında bir belirteç üret, buraya yapıştır ve kaydet."
     },
     "siteShareOpenAccount": {
-        "message": "Open website account"
+        "message": "Site hesabını aç"
     },
     "siteShareTokenRequired": {
-        "message": "Paste a share token first."
+        "message": "Önce bir paylaşım belirteci yapıştır."
     },
     "siteShareTestOk": {
-        "message": "Token is valid."
+        "message": "Belirteç geçerli."
     },
     "siteShareTokenInvalid": {
-        "message": "Token is invalid or has been revoked."
+        "message": "Belirteç geçersiz ya da iptal edilmiş."
     },
     "siteShareNetworkError": {
-        "message": "Could not reach the website."
+        "message": "Siteye ulaşılamadı."
     },
     "siteShareClearConfirm": {
-        "message": "Remove the stored share token?"
+        "message": "Kayıtlı paylaşım belirteci silinsin mi?"
     },
     "shareNoTokenTitle": {
-        "message": "Share token required"
+        "message": "Paylaşım belirteci gerekli"
     },
     "shareNoTokenMessage": {
-        "message": "Generate a token on your website account page, then paste it into cllama settings."
+        "message": "Sitenin hesap sayfasında bir belirteç üret, cllama ayarlarına yapıştır."
     },
     "shareOpenSettings": {
-        "message": "Open settings"
+        "message": "Ayarları aç"
     },
     "shareOpenTokenPage": {
-        "message": "Open website account"
+        "message": "Site hesabını aç"
     },
     "shareTokenInvalidTitle": {
-        "message": "Share token is invalid"
+        "message": "Paylaşım belirteci geçersiz"
     },
     "shareTokenInvalidMessage": {
-        "message": "The token may have been revoked on the website. Generate a new one and update cllama settings."
+        "message": "Belirteç sitede iptal edilmiş olabilir. Yeni bir tane üret ve cllama ayarlarını güncelle."
     },
     "shareSuccessTitle": {
-        "message": "Shared successfully"
+        "message": "Paylaşıldı"
     },
     "shareSuccessMessage": {
-        "message": "Published to the content library."
+        "message": "İçerik kütüphanesine yayınlandı."
     },
     "shareItemTitle": {
-        "message": "Item"
+        "message": "Öğe"
     },
     "shareViewDetails": {
-        "message": "View details"
+        "message": "Ayrıntıları gör"
     },
     "shareValidationTitle": {
-        "message": "Content cannot be shared"
+        "message": "İçerik paylaşılamıyor"
     },
     "shareValidationMessage": {
-        "message": "Fix the fields below and share again."
+        "message": "Aşağıdaki alanları düzelt ve yeniden paylaş."
     },
     "shareConflictTitle": {
-        "message": "Content already exists"
+        "message": "İçerik zaten var"
     },
     "shareConflictMessage": {
-        "message": "An item with the same slug already exists."
+        "message": "Aynı slug'a sahip bir öğe zaten var."
     },
     "shareFailedTitle": {
-        "message": "Sharing failed"
+        "message": "Paylaşım başarısız"
     },
     "shareNetworkMessage": {
-        "message": "Could not reach the website. Check your connection and try again."
+        "message": "Siteye ulaşılamadı. Bağlantını kontrol edip tekrar dene."
     },
     "nameLimitError": {
         "message": "Ad çok uzun: en fazla 10 Çince/Japonca karakter veya 50 harf kullanın."
     },
     "retry": {
-        "message": "Retry"
+        "message": "Yeniden dene"
     },
     "siteShareSite": {
-        "message": "Website"
+        "message": "Site"
     },
     "cloudBackupTab": {
-        "message": "Cloud backup"
+        "message": "Bulut yedeği"
     },
     "cloudBackupTitle": {
-        "message": "Account backup"
+        "message": "Hesap yedeği"
     },
     "cloudBackupDesc": {
-        "message": "Cross-device data sync (manual)"
+        "message": "Cihazlar arası veri eşitleme (elle)"
     },
     "cloudBackupHowTo": {
-        "message": "Generate a share token on the website account page, then paste it in the Website share tab."
+        "message": "Sitenin hesap sayfasında bir paylaşım belirteci üret ve «Siteye paylaşım» sekmesine yapıştır."
     },
     "cloudBackupModeLabel": {
-        "message": "Encryption"
+        "message": "Şifreleme"
     },
     "cloudModePassphrase": {
-        "message": "Passphrase (end-to-end; the website cannot decrypt)"
+        "message": "Parola ifadesi (uçtan uca; site çözemez)"
     },
     "cloudModeAccount": {
-        "message": "Follow my account (no passphrase; the website can help recover)"
+        "message": "Hesabımı izle (parola ifadesi yok; site kurtarmaya yardımcı olabilir)"
     },
     "cloudModeAccountHint": {
-        "message": "Uses a high-entropy key derived by the server. Anyone with your share token can decrypt."
+        "message": "Sunucunun türettiği yüksek entropili anahtarı kullanır. Paylaşım belirteci sende olan herkes çözebilir."
     },
     "cloudPassphraseLabel": {
-        "message": "Backup passphrase"
+        "message": "Yedek parola ifadesi"
     },
     "cloudPassphraseConfirmLabel": {
-        "message": "Confirm passphrase"
+        "message": "Parola ifadesini doğrula"
     },
     "cloudHintLabel": {
-        "message": "Passphrase hint (optional, stored in clear)"
+        "message": "Parola ifadesi ipucu (isteğe bağlı, açık metin olarak saklanır)"
     },
     "cloudBackupScopeLabel": {
-        "message": "What to back up"
+        "message": "Neler yedeklenecek"
     },
     "cloudBackupWarn": {
-        "message": "The passphrase is never uploaded. If you forget it, a passphrase backup cannot be recovered. Keep a local backup too."
+        "message": "Parola ifadesi hiç yüklenmez. Unutursan parola ifadeli bir yedek kurtarılamaz. Yerel bir yedek de tut."
     },
     "cloudBackupNow": {
-        "message": "Back up now"
+        "message": "Şimdi yedekle"
     },
     "cloudRestoreNow": {
-        "message": "Restore from cloud"
+        "message": "Buluttan geri yükle"
     },
     "cloudDeleteNow": {
-        "message": "Delete cloud backup"
+        "message": "Bulut yedeğini sil"
     },
     "cloudBackupNeedToken": {
-        "message": "Configure a share token first (Website share tab)."
+        "message": "Önce bir paylaşım belirteci ayarla («Siteye paylaşım» sekmesi)."
     },
     "cloudBackupNeedPassphrase": {
-        "message": "Enter your backup passphrase."
+        "message": "Yedek parola ifadesini gir."
     },
     "cloudBackupPassMismatch": {
-        "message": "The two passphrases do not match."
+        "message": "İki parola ifadesi eşleşmiyor."
     },
     "cloudBackupDone": {
-        "message": "Backup uploaded."
+        "message": "Yedek yüklendi."
     },
     "cloudBackupRestoreDone": {
-        "message": "Restored from cloud backup."
+        "message": "Bulut yedeğinden geri yüklendi."
     },
     "cloudBackupDeleted": {
-        "message": "Cloud backup deleted."
+        "message": "Bulut yedeği silindi."
     },
     "cloudBackupConflict": {
-        "message": "The cloud has a newer backup (revision {revision}). Overwrite it?"
+        "message": "Bulutta daha yeni bir yedek var (revizyon {revision}). Üzerine yazılsın mı?"
     },
     "cloudBackupFailed": {
-        "message": "Backup failed: {message}"
+        "message": "Yedekleme başarısız: {message}"
     },
     "cloudBackupConfirmDelete": {
-        "message": "Delete the cloud backup? This cannot be undone."
+        "message": "Bulut yedeği silinsin mi? Bu geri alınamaz."
     },
     "cloudBackupDecryptFailed": {
-        "message": "Cannot decrypt: wrong passphrase or corrupted backup."
+        "message": "Çözülemiyor: parola ifadesi yanlış ya da yedek bozuk."
     },
     "cloudBackupNoBackup": {
-        "message": "No cloud backup yet."
+        "message": "Henüz bulut yedeği yok."
     },
     "cloudBackupPreview": {
-        "message": "This backup contains {keys} items ({sessions} chat sessions). Restoring overwrites local data. Continue?"
+        "message": "Bu yedekte {keys} öğe ({sessions} sohbet) var. Geri yüklemek yerel verilerin üzerine yazar. Devam edilsin mi?"
     },
     "cloudBackupAccountReady": {
-        "message": "Account key ready (version {version})."
+        "message": "Hesap anahtarı hazır (sürüm {version})."
     },
     "cloudBackupNotConfigured": {
-        "message": "Account backup is not available on this site."
+        "message": "Bu sitede hesap yedeği yok."
     },
     "cloudBackupUnverified": {
-        "message": "Verify your email on the website to use account backup."
+        "message": "Hesap yedeğini kullanmak için sitede e-postanı doğrula."
     },
     "cloudBackupRestoreEmpty": {
-        "message": "The backup contains no restorable data."
+        "message": "Yedekte geri yüklenebilecek veri yok."
     },
     "cloudBackupTooLarge": {
-        "message": "Backup is too large for the cloud. Use a local backup instead."
+        "message": "Yedek bulut için çok büyük. Yerel yedek kullan."
     },
     "expLearnedNotes": {
-        "message": "Learned notes"
+        "message": "Öğrenilen notlar"
     },
     "localBackupTab": {
-        "message": "Data backup"
+        "message": "Yedekleme"
     },
     "localRestoreTab": {
-        "message": "Data restore"
+        "message": "Geri yükleme"
     },
     "connectAccount": {
-        "message": "Connect account"
+        "message": "Hesabı bağla"
     },
     "restoreUndo": {
-        "message": "Undo last restore"
+        "message": "Son geri yüklemeyi geri al"
     },
     "restoreUndoConfirm": {
-        "message": "Restore the snapshot from before the last restore? Current changes will be overwritten."
+        "message": "Son geri yüklemeden önceki anlık görüntüye dönülsün mü? Şimdiki değişikliklerin üzerine yazılır."
     },
     "restoreUndoDone": {
-        "message": "Restored the pre-restore snapshot."
+        "message": "Son geri yüklemeden önceki anlık görüntüye dönüldü."
     },
     "restoreUndoNone": {
-        "message": "No restore snapshot found."
+        "message": "Geri yükleme anlık görüntüsü bulunamadı."
     },
     "backupToFile": {
-        "message": "Export to file"
+        "message": "Dosyaya aktar"
     },
     "restoreFromFile": {
-        "message": "Restore from file"
+        "message": "Dosyadan geri yükle"
     },
     "accountTab": {
-        "message": "Account"
+        "message": "Hesap"
     },
     "backupLocalAction": {
-        "message": "Back up locally"
+        "message": "Yerel yedek al"
     },
     "backupCloudAction": {
-        "message": "Back up to cloud"
+        "message": "Buluta yedekle"
     },
     "viewCloudBackup": {
-        "message": "View cloud backup"
+        "message": "Hesap bilgilerini gör"
     },
     "restoreWarning": {
-        "message": "Restoring replaces the local data in the categories included in the backup; categories not included are left unchanged. A snapshot is saved automatically before restoring."
+        "message": "Geri yükleme, yedekte bulunan kategorilerin yerel verilerini değiştirir; bulunmayanlar olduğu gibi kalır. Öncesinde otomatik bir anlık görüntü kaydedilir."
     },
     "restoreUndoHint": {
-        "message": "A snapshot is saved before each restore, so you can undo it."
+        "message": "Her geri yüklemeden önce anlık görüntü kaydedilir, yani geri alınabilir."
     },
     "importFileTypeError": {
-        "message": "Please choose a .json file first (only .json is supported)."
+        "message": "Önce bir .json dosyası seç (yalnızca .json desteklenir)."
     },
     "artifactServiceHint": {
         "message": "Öğe çalıştırıldığında bu yapılandırılmış API varsayılan olarak kullanılır. Bağlantı yalnızca yerel olarak saklanır ve dışa/içe aktarmaya dahil edilmez."
@@ -1589,7 +1615,7 @@
         "message": "Bulut yedeklemesi için etkin bir abonelik gerekir."
     },
     "replyModeLabel": {
-        "message": "Discussion mode"
+        "message": "Tartışma modu"
     },
     "replyModeSingle": {
         "message": "Single character"
@@ -1610,153 +1636,343 @@
         "message": "Roundtable"
     },
     "replyModeImmutableHint": {
-        "message": "The mode is fixed when the scenario is created. Create a variant to use another mode."
+        "message": "Mod, senaryo oluşturulurken belirlenir. Başka bir mod için kopya oluştur."
     },
     "judgeModelLabel": {
-        "message": "Default judge model"
+        "message": "Varsayılan yargıç modeli"
     },
     "judgeModelNone": {
-        "message": "No decision model configured"
+        "message": "Karar modeli ayarlanmadı"
     },
     "judgeModelMissing": {
-        "message": "Configure a default judge model before using roundtable scenarios."
+        "message": "Yuvarlak masa senaryolarını kullanmadan önce bir «Default judge model» ayarla."
     },
     "judgeModelNotDecision": {
-        "message": "The default judge must be a decision model."
+        "message": "Varsayılan yargıç karar türünde bir model olmalı."
     },
     "judgeRequiredForRoundtable": {
-        "message": "Roundtable scenarios require a default judge model."
+        "message": "Yuvarlak masa senaryoları bir «Default judge model» gerektirir."
     },
     "scenarioCharactersLabel": {
-        "message": "Characters"
+        "message": "Karakterler"
     },
     "scenarioCharactersHint": {
-        "message": "Each character has its own prompt and optional model. The scenario prompt is shared by all of them."
+        "message": "Her karakterin kendi istemi ve isteğe bağlı modeli var. Senaryo istemi hepsi tarafından paylaşılır."
     },
     "addCharacter": {
-        "message": "Add character"
+        "message": "Karakter ekle"
+    },
+    "rename": {
+        "message": "Yeniden adlandır",
+        "description": "Tooltip of the button that renames a conversation (session)."
     },
     "removeCharacter": {
-        "message": "Remove"
+        "message": "Kaldır"
     },
     "characterNameLabel": {
-        "message": "Name"
+        "message": "Ad"
     },
     "characterPromptLabel": {
-        "message": "Character prompt"
+        "message": "Karakter istemi"
     },
     "characterModelLabel": {
         "message": "Model"
     },
     "characterInheritModel": {
-        "message": "Inherit scenario model"
+        "message": "Senaryo modelini devral"
     },
     "duplicateScenario": {
-        "message": "Duplicate"
+        "message": "Kopyala"
     },
     "duplicateAsMode": {
-        "message": "Duplicate as {mode}"
+        "message": "{mode} olarak kopyala"
     },
     "variantReadOnly": {
-        "message": "This variant inherits its content from the main scenario. Edit the main scenario to change prompts or characters."
+        "message": "Bu kopya içeriğini ana senaryodan alır. İstemleri veya karakterleri değiştirmek için ana senaryoyu düzenle."
     },
     "variantBadge": {
-        "message": "Variant"
+        "message": "Kopya"
     },
     "mainScenarioBadge": {
-        "message": "Main"
+        "message": "Ana"
     },
     "needsJudge": {
-        "message": "Judge model missing"
+        "message": "Yargıç modeli yok"
     },
     "bindJudge": {
-        "message": "Open settings"
+        "message": "Ayarları aç"
     },
     "scenarioNeedsCharacter": {
-        "message": "Add at least one character before choosing a multi-character mode."
+        "message": "Çok karakterli bir mod seçmeden önce en az bir karakter ekle."
     },
     "characterModelType": {
-        "message": "A scenario with characters must use a text or decision model."
+        "message": "Karakterli bir senaryo metin veya karar türünde bir model kullanmalı."
     },
     "variantMissingMain": {
-        "message": "This variant inherits from a main scenario that no longer exists."
+        "message": "Bu kopya artık var olmayan bir ana senaryodan türemiş."
     },
     "multiCharacterPending": {
-        "message": "Multi-character chat is not enabled yet; the configuration is saved."
+        "message": "Çok karakterli sohbet henüz açık değil; yapılandırma kaydedilir."
     },
     "deleteMainWithVariants": {
-        "message": "Delete this main scenario and its variants?"
+        "message": "Bu ana senaryo ve kopyaları silinsin mi?"
     },
     "variantAlreadyExists": {
-        "message": "This mode already exists in the scenario family."
+        "message": "Bu mod senaryo ailesinde zaten var."
     },
     "unknownCharacterMention": {
-        "message": "Unknown character: {names}"
+        "message": "Bilinmeyen karakter: {names}"
     },
     "mentionPickerTitle": {
-        "message": "Mention a character"
+        "message": "Bir karaktere seslen"
     },
     "mentionPickerEmpty": {
-        "message": "This scenario has no characters."
+        "message": "Bu senaryoda karakter yok."
     },
     "mentionPickerNoMatch": {
-        "message": "No matching character."
+        "message": "Eşleşen karakter yok."
     },
     "singleCannotAddCharacters": {
-        "message": "Create a new scenario to use characters; the mode is fixed at creation."
+        "message": "Karakter kullanmak için yeni bir senaryo oluştur; mod oluştururken belirlenir."
     },
     "compressHistory": {
-        "message": "Compress history"
+        "message": "Sıkıştırma geçmişi"
     },
     "compressShared": {
-        "message": "Shared"
+        "message": "Paylaşılan"
     },
     "compressEmpty": {
-        "message": "Nothing compressed yet."
+        "message": "Henüz hiçbir şey sıkıştırılmadı."
     },
     "compressFailed": {
-        "message": "Failed to generate a summary."
+        "message": "Özet oluşturulamadı."
     },
     "compressInProgress": {
-        "message": "Compressing context…"
+        "message": "Bağlam sıkıştırılıyor…"
     },
     "compressBadgeTitle": {
-        "message": "View compression summaries"
+        "message": "Sıkıştırma özetlerini gör"
     },
     "compressCharacter": {
-        "message": "Character"
+        "message": "Karakter"
     },
     "compressClearAll": {
-        "message": "Clear all"
+        "message": "Tümünü sil"
     },
     "compressClearConfirm": {
-        "message": "Delete all compression summaries?"
+        "message": "Tüm sıkıştırma özetleri silinsin mi?"
     },
     "compressAsk": {
-        "message": "The context is long (about {tokens} tokens). Compress it before sending?"
+        "message": "Bağlam uzun (yaklaşık {tokens} token). Göndermeden önce sıkıştırılsın mı?"
     },
     "compressConfirmTitle": {
-        "message": "Compress context"
+        "message": "Bağlamı sıkıştır"
     },
     "compressConfirmOk": {
-        "message": "Compress and send"
+        "message": "Sıkıştır ve gönder"
     },
     "compressConfirmCancel": {
-        "message": "Send without compressing"
+        "message": "Sıkıştırmadan gönder"
     },
     "roundtableMaxSpeakersLabel": {
-        "message": "Speakers per round"
+        "message": "Tur başına konuşmacı"
     },
     "roundtableMaxSpeakersHint": {
-        "message": "How many characters may answer in one roundtable round (1-8). The judge can stop earlier; @mentions still count toward this cap."
+        "message": "Bir yuvarlak masa turunda kaç karakterin yanıtlayabileceği (1–8). Yargıç daha erken durdurabilir; @ ile anmalar da bu sınıra sayılır."
     },
     "characterNameWithModelLabel": {
-        "message": "Show model with character name"
+        "message": "Karakter adında modeli göster"
     },
     "characterNameWithModelDesc": {
-        "message": "Off: show only the character name. On: show \"Name · model\" in character answers."
+        "message": "Kapalı: yalnızca karakter adı. Açık: karakter yanıtlarında «Ad · model»."
     },
     "judgeDecisionFailed": {
-        "message": "The judge could not decide ({error}); waiting for your input."
+        "message": "Yargıç karar veremedi ({error}); girdini bekliyor."
+    },
+    "edit": {
+        "message": "Düzenle"
+    },
+    "scenarioListEmpty": {
+        "message": "Henüz sohbet senaryosu yok. Bir tane ekleyin veya içerik kütüphanesinden içe aktarın."
+    },
+    "scenarioCharacterCount": {
+        "message": "{count} karakter"
+    },
+    "insightEmpty": {
+        "message": "Henüz analiz yok. Geçerli sayfayı analiz etmek için bir tarif seçin."
+    },
+    "insightOpenPage": {
+        "message": "Kaynak sayfayı aç"
+    },
+    "recipeListEmpty": {
+        "message": "Henüz analiz tarifi yok. Bir tane ekleyin — kenar çubuğu düğmesi ve sağ tık menüsü eylemi olur."
+    },
+    "anchorListEmpty": {
+        "message": "Henüz içerik çapası yok. Bir URL öneki ve CSS seçici ekleyin."
+    },
+    "navGroupAiService": {
+        "message": "AI hizmetleri"
+    },
+    "navGroupChat": {
+        "message": "Sohbet"
+    },
+    "navGroupInsight": {
+        "message": "İçgörü"
+    },
+    "navGroupData": {
+        "message": "Veri"
+    },
+    "navGroupApp": {
+        "message": "Uygulama"
+    },
+    "navGenerationParams": {
+        "message": "Üretim parametreleri"
+    },
+    "navScenarios": {
+        "message": "Senaryolar"
+    },
+    "navRuns": {
+        "message": "Çalıştırma geçmişi"
+    },
+    "insightParamsTitle": {
+        "message": "İçgörü parametreleri"
+    },
+    "aboutVersion": {
+        "message": "Sürüm"
+    },
+    "aboutLinks": {
+        "message": "Bağlantılar"
+    },
+    "cloudBusyBackup": {
+        "message": "Buluta yedekleniyor…"
+    },
+    "cloudBusyRestore": {
+        "message": "Buluttan geri yükleniyor…"
+    },
+    "cloudBusyDelete": {
+        "message": "Bulut yedeği siliniyor…"
+    },
+    "cloudBusyStepData": {
+        "message": "Veriler hazırlanıyor"
+    },
+    "cloudBusyStepKey": {
+        "message": "Şifreleme anahtarı alınıyor"
+    },
+    "cloudBusyStepEncrypt": {
+        "message": "Yedek şifreleniyor"
+    },
+    "cloudBusyStepUpload": {
+        "message": "Yedek yükleniyor"
+    },
+    "cloudBusyStepDownload": {
+        "message": "Yedek indiriliyor"
+    },
+    "cloudBusyStepDecrypt": {
+        "message": "Yedek şifresi çözülüyor"
+    },
+    "cloudBusyStepApply": {
+        "message": "Veriler geri yükleniyor"
+    },
+    "cloudBusyStepDone": {
+        "message": "Tamamlandı"
+    },
+    "cloudBusyStepDelete": {
+        "message": "Siliniyor"
+    },
+    "cloudBusyHint": {
+        "message": "Bitene kadar bu pencereyi açık tutun."
+    },
+    "connectCanceled": {
+        "message": "Yetkilendirme iptal edildi."
+    },
+    "connectAuthLoadFailed": {
+        "message": "Sitenin yetkilendirme sayfası bu uzantıya geri dönmedi (ID: {id}). Site yalnızca mağaza sürümüne izin veriyor olabilir (yerel olarak yüklenen sürümün ID'si farklıdır) veya ağ/proxy yetkilendirme penceresini engelledi. Bunun yerine Hesap sayfasında bir erişim belirteci yapıştırabilirsiniz."
+    },
+    "cloudBackupTooLargeHint": {
+        "message": "Bu yükleme yaklaşık {size}. Büyük kategorilerin (sohbet geçmişi, içgörü verileri) işaretini kaldırıp tekrar deneyin veya sitenin yükleme sınırını artırın."
+    },
+    "cloudAutoSignInUnsupportedHint": {
+        "message": "Bu tarayıcıda otomatik oturum açma kullanılamıyor (Firefox for Android'de identity API yok). Sitenin Hesap sayfasında oluşturduğunuz erişim belirtecini aşağıya yapıştırın; bulut yedekleme ve geri yükleme çalışmaya devam eder."
+    },
+    "navGroupOther": {
+        "message": "Diğer"
+    },
+    "railSideLabel": {
+        "message": "Gezinme çubuğu konumu"
+    },
+    "railSideLeft": {
+        "message": "Sol"
+    },
+    "railSideRight": {
+        "message": "Sağ"
+    },
+    "railShowLabels": {
+        "message": "Simgelerin altında adları göster"
+    },
+    "railSideHint": {
+        "message": "Geniş pencerede birleşik arayüzün gezinme çubuğu için geçerlidir."
+    },
+    "help": {
+        "message": "Yardım"
+    },
+    "connectDone": {
+        "message": "Bağlandı."
+    },
+    "connectFailed": {
+        "message": "Bağlanılamadı."
+    },
+    "connectUnsupported": {
+        "message": "Bu tarayıcı otomatik oturum açmayı desteklemiyor. Bunun yerine bir belirteç yapıştırın."
+    },
+    "reportActions": {
+        "message": "İşlemler"
+    },
+    "reportBase": {
+        "message": "Temel yapılandırma"
+    },
+    "reportBookmarks": {
+        "message": "Yer imleri"
+    },
+    "reportChat": {
+        "message": "Sohbet geçmişi"
+    },
+    "reportInsights": {
+        "message": "Derin içgörü"
+    },
+    "reportLearn": {
+        "message": "Öğrenilen notlar"
+    },
+    "reportMcp": {
+        "message": "MCP sunucuları"
+    },
+    "reportProviders": {
+        "message": "API sağlayıcıları"
+    },
+    "reportScenarios": {
+        "message": "Senaryolar"
+    },
+    "reportSkills": {
+        "message": "Skills"
+    },
+    "reportUrls": {
+        "message": "İçerik bağlantıları"
+    },
+    "restorePreviewTitle": {
+        "message": "Geri yükleme önizlemesi"
+    },
+    "restoreReplaceHint": {
+        "message": "Yukarıdaki kategoriler yerel verilerin yerini alır; diğer kategoriler değişmez."
+    },
+    "restoreSnapshotHint": {
+        "message": "Geri yüklemeden önce yerel bir anlık görüntü otomatik olarak kaydedilir."
+    },
+    "helpUnavailable": {
+        "message": "Yardım içeriği yüklenemedi."
+    },
+    "themeSwitchToDark": {
+        "message": "Koyu temaya geç"
+    },
+    "themeSwitchToLight": {
+        "message": "Açık temaya geç"
     }
 }

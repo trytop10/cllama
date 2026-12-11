@@ -1,6 +1,8 @@
 import { i18n, DB_KEY, isBuiltinArtifact, getRuntimeConfig } from '../js/cllama.js';
 import { browser } from '../js/browser.mjs';
-import { escapeHtml, getLanguageCode, replaceElementContent } from '../js/util.js';
+import { confirm } from '../js/dialog.mjs';
+import { cfgIconButton } from '../js/list-icons.mjs';
+import { escapeHtml, getLanguageCode } from '../js/util.js';
 import { buildRecipeItem, shareLocale } from '../js/share-export.mjs';
 import { shareArtifact } from '../js/share-action.mjs';
 import { siteKindUrl } from '../js/site-config.mjs';
@@ -20,8 +22,8 @@ import {
 
 document.addEventListener('DOMContentLoaded', async () => {
 
-  const configList = document.getElementById('config-list');
-  const addConfigModal = new bootstrap.Modal(document.getElementById('addConfigModal'));
+  const configList = document.getElementById('ra-config-list');
+  const addConfigModal = new bootstrap.Modal(document.getElementById('ra-addConfigModal'));
   const wordsRemaining = browser.i18n.getMessage("wordsRemaining");
   const parser = new DOMParser();
   const tr = (key) => browser.i18n.getMessage(key);
@@ -114,12 +116,12 @@ document.addEventListener('DOMContentLoaded', async () => {
    * Sets up character counters for input fields with maxlength attribute
    */
   function setupCharacterCounters() {
-    document.querySelectorAll('#name, #prompt').forEach(input => {
+    document.querySelectorAll('#ra-name, #ra-prompt').forEach(input => {
       const counter = input.closest('.mb-3').querySelector('.character-counter');
 
       const updateCounter = () => {
         // Name cap depends on the script: 10 for CJK/Japanese, 50 for letters.
-        const isName = input.id === 'name';
+        const isName = input.id === 'ra-name';
         const max = isName ? nameMaxLength(input.value) : Number(input.getAttribute('maxlength'));
         const used = isName ? countNameChars(input.value) : input.value.length;
         const remaining = max - used;
@@ -183,46 +185,68 @@ document.addEventListener('DOMContentLoaded', async () => {
    */
   function updateActionDOM(item) {
     const actionElement = document.getElementById(`ac_${item.id}`);
-    if (actionElement) {
-      actionElement.querySelector('.card-title').innerText = item.name;
-      replaceElementContent(actionElement.querySelector('.card-text'), item.prompt);
-      const service = actionElement.querySelector('.card-service');
-      if (service) service.textContent = describeService(item);
-    }
+    if (!actionElement) return;
+    const name = actionElement.querySelector('.cfg-name');
+    if (name) name.textContent = item.name;
+    const prompt = actionElement.querySelector('.cfg-prompt');
+    if (prompt) prompt.textContent = item.prompt || '';
+    const service = actionElement.querySelector('.cfg-meta-service');
+    if (service) service.textContent = describeService(item);
   }
 
   /**
    * Resets the configuration form to empty state
    */
   function resetForm() {
-    document.getElementById('add-config-form').reset();
+    document.getElementById('ra-add-config-form').reset();
     document.querySelectorAll('.character-counter').forEach(c => c.textContent = '');
   }
 
   /**
-   * Creates HTML string for an action item card
+   * Creates HTML string for an action item card.
+   *
+   * Same row language as the scenario manager: name and quiet meta line at the
+   * top, a clamped prompt preview, ghost icon actions on the right. The old
+   * markup used emoji glyphs in a bordered button group and a 168px masked
+   * prompt block.
    * @param {Object} item - Action item with id, name, and prompt
    * @returns {string} HTML string
    */
   function createItemHTML(item) {
+    const shareButton = isBuiltinArtifact('recipe', item)
+      ? ''
+      : cfgIconButton('cfg-share-btn', 'share', tr('shareToWebsite') || 'Share to website');
     return `
-      <div class="col-12" id="ac_${item.id}">
-        <div class="config-card card mb-3">
+      <div class="cfg-item" id="ac_${item.id}">
+        <article class="config-card card cfg-card">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h5 class="card-title">${item.name}</h5>
-              <div class="btn-group flex-shrink-0">
-                <button class="btn btn-sm btn-outline-secondary share-btn${isBuiltinArtifact('recipe', item) ? ' d-none' : ''}" type="button" data-action="share" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>
-                <button class="btn btn-sm btn-outline-secondary" data-action="edit">✍</button>
-                <button class="btn btn-sm btn-outline-secondary" data-action="delete">✘</button>
+            <div class="cfg-head">
+              <div class="cfg-heading">
+                <div class="card-title cfg-name">${escapeHtml(item.name)}</div>
+              </div>
+              <div class="cfg-actions">
+                ${shareButton}
+                ${cfgIconButton('cfg-edit-btn', 'pencil', tr('edit') || 'Edit')}
+                ${cfgIconButton('cfg-icon-btn--danger cfg-delete-btn', 'trash', tr('delete') || 'Delete')}
               </div>
             </div>
-            <div class="card-service text-muted small mb-1">${escapeHtml(describeService(item))}</div>
-            <div class="card-text card-cust-height text-muted markdown-body">${escapeHtml(item.prompt)}</div>
+            <div class="cfg-meta"><span class="cfg-meta-service">${escapeHtml(describeService(item))}</span></div>
+            <p class="cfg-prompt">${escapeHtml(item.prompt || '')}</p>
           </div>
-        </div>
+        </article>
       </div>
     `;
+  }
+
+  /** "Nothing here yet" notice; it disappears as soon as a card is appended. */
+  function renderEmptyState() {
+    if (!configList) return;
+    if (configList.querySelector('.cfg-item')) return;
+    if (configList.querySelector('.cfg-empty')) return;
+    const empty = document.createElement('div');
+    empty.className = 'cfg-empty';
+    empty.textContent = tr('recipeListEmpty') || 'No insight recipes yet.';
+    configList.appendChild(empty);
   }
 
   /**
@@ -234,31 +258,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     const doc = parser.parseFromString(itemHTML, 'text/html');
     const element = doc.body.firstChild.cloneNode(true);
 
-    const buttons = element.getElementsByTagName('button');
-    
-    // Share button
-    buttons[0].addEventListener('click', () => {
+    element.querySelector('.cfg-share-btn')?.addEventListener('click', () => {
       const locale = shareLocale(getLanguageCode());
       shareArtifact(buildRecipeItem(item, locale), { kind: 'recipe', entry: item, locale });
     });
+    element.querySelector('.cfg-edit-btn')?.addEventListener('click', () => handleEditAction(item));
+    element.querySelector('.cfg-delete-btn')?.addEventListener('click', () => handleDeleteAction(item.id));
 
-    // Edit button
-    buttons[1].addEventListener('click', () => handleEditAction(item));    
-
-    // Delete button
-    buttons[2].addEventListener('click', () => handleDeleteAction(item.id));
-    
+    configList.querySelector('.cfg-empty')?.remove();
     configList.appendChild(element);
   }
 
   /**
-   * Handles action deletion
+   * Handles action deletion (the recipe feeds the sidebar buttons and the
+   * right-click menu, so it asks before removing it).
    * @param {number} itemId - ID of action to delete
    */
-  function handleDeleteAction(itemId) {
+  async function handleDeleteAction(itemId) {
+    const ok = await confirm(tr('confirmDelete') || 'Delete?');
+    if (!ok) return;
     configurations = configurations.filter(it => it.id !== itemId);
-    browser.storage.local.set({ [DB_KEY.actionList]: configurations });
-    document.getElementById(`ac_${itemId}`).remove();
+    await browser.storage.local.set({ [DB_KEY.actionList]: configurations });
+    document.getElementById(`ac_${itemId}`)?.remove();
+    renderEmptyState();
   }
 
   /**
@@ -268,8 +290,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   function handleEditAction(item) {
     resetForm();
     document.getElementById('acId').value = item.id;
-    document.getElementById('name').value = item.name;
-    document.getElementById('prompt').value = item.prompt;
+    document.getElementById('ra-name').value = item.name;
+    document.getElementById('ra-prompt').value = item.prompt;
     const typeSelect = document.getElementById('recipeModelType');
     if (typeSelect) typeSelect.value = normalizeArtifactModelType(item.modelType);
     rebuildServiceOptions(item.dsService || '');
@@ -293,7 +315,7 @@ document.addEventListener('DOMContentLoaded', async () => {
    * Initializes the import button with appropriate link/handler
    */
   function setupImportButton() {
-    const importButton = document.getElementById('b_import');
+    const importButton = document.getElementById('ra-b-import');
     const importURL = siteKindUrl('recipe', shareLocale(getLanguageCode()));
 
     importButton.setAttribute('href', importURL);
@@ -318,14 +340,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     browser.storage.local.get(DB_KEY.actionList, (data) => {
       configurations = data[DB_KEY.actionList] || [];
       configurations.forEach(item => appendActionItem(item));
+      renderEmptyState();
     });
   }
 
   // Event Listeners
-  document.getElementById('save-config-btn').addEventListener('click', () => {
+  document.getElementById('ra-save-config-btn').addEventListener('click', () => {
     const acId = parseInt(document.getElementById('acId').value.trim()) || 0;
-    const name = document.getElementById('name').value.trim();
-    const prompt = document.getElementById('prompt').value.trim();
+    const name = document.getElementById('ra-name').value.trim();
+    const prompt = document.getElementById('ra-prompt').value.trim();
     const modelType = normalizeArtifactModelType(document.getElementById('recipeModelType').value);
     const dsService = (document.getElementById('recipeService').value || '').trim();
 
@@ -341,7 +364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     resetForm();
   });
 
-  document.getElementById('add-config-btn').addEventListener('click', () => {
+  document.getElementById('ra-add-config-btn').addEventListener('click', () => {
     resetForm();
     document.getElementById('acId').value = '';
     const typeSelect = document.getElementById('recipeModelType');

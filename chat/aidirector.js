@@ -17,6 +17,7 @@ import {
     normalizeRoundtableMaxSpeakers
 } from '../js/scenario-roles.mjs';
 import { REPLY_MODES, replyModeLabel, normalizeReplyMode } from '../js/reply-modes.mjs';
+import { cfgIconButton } from '../js/list-icons.mjs';
 import {
     ARTIFACT_MODEL_TYPE_DEFAULT,
     ARTIFACT_MODEL_TYPES,
@@ -31,9 +32,13 @@ import {
 } from '../js/api-providers.mjs';
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // The hub embeds this page (body[data-hub="1"]); a reload there would leave the
+    // unified interface, so the list simply re-renders instead.
+    const isHubPage = () => document.body?.dataset.hub === '1';
 
-    const configList = document.getElementById('config-list');
-    const addConfigModal = new bootstrap.Modal(document.getElementById('addConfigModal'));
+
+    const configList = document.getElementById('sc-config-list');
+    const addConfigModal = new bootstrap.Modal(document.getElementById('sc-addConfigModal'));
     const importPreviewModal = new bootstrap.Modal(document.getElementById('importPreviewModal'));
     const importPreviewName = document.getElementById('importPreviewName');
     const importPreviewPrompt = document.getElementById('importPreviewPrompt');
@@ -57,6 +62,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const wordsRemaining = browser.i18n.getMessage("wordsRemaining");
 
     let configurations = [];
+    let configurationsLoaded = false;
     let pendingImport = null;
     const parser = new DOMParser();
     const tr = (key) => browser.i18n.getMessage(key);
@@ -199,12 +205,12 @@ document.addEventListener('DOMContentLoaded', async () => {
      * Setup character counters for input fields with maxlength attribute
      */
     function setupCharacterCounters() {
-        document.querySelectorAll('#name, #prompt, #sample').forEach(input => {
+        document.querySelectorAll('#sc-name, #sc-prompt, #sample').forEach(input => {
             const counter = input.closest('.mb-3').querySelector('.character-counter');
             
             const updateCounter = () => {
                 // Name cap depends on the script: 10 for CJK/Japanese, 50 for letters.
-                const isName = input.id === 'name';
+                const isName = input.id === 'sc-name';
                 const max = isName ? nameMaxLength(input.value) : Number(input.getAttribute('maxlength'));
                 const used = isName ? countNameChars(input.value) : input.value.length;
                 const remaining = max - used;
@@ -304,10 +310,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     /**
      * Save configuration handler
      */
-    document.getElementById('save-config-btn').addEventListener('click', async () => {
+    document.getElementById('sc-save-config-btn').addEventListener('click', async () => {
         const aidId = document.getElementById("aidId").value.trim() * 1;
-        const name = document.getElementById('name').value.trim();
-        const prompt = document.getElementById('prompt').value.trim();
+        const name = document.getElementById('sc-name').value.trim();
+        const prompt = document.getElementById('sc-prompt').value.trim();
         const sample = document.getElementById('sample').value.trim();
         const modelType = normalizeArtifactModelType(document.getElementById('scenarioModelType').value);
         const dsService = (document.getElementById('scenarioService').value || '').trim();
@@ -415,14 +421,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         await browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
         addConfigModal.hide();
         resetForm();
-        window.location.reload();
+        refreshList();
     });
 
     /**
      * Reset form fields and counters
      */
     function resetForm() {
-        document.getElementById('add-config-form').reset();
+        document.getElementById('sc-add-config-form').reset();
         document.querySelectorAll('.character-counter').forEach(c => c.textContent = '');
         if (characterList) characterList.innerHTML = '';
         if (replyModeSelect) {
@@ -440,7 +446,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /**
      * Initialize add configuration modal
      */
-    document.getElementById('add-config-btn').addEventListener('click', () => {
+    document.getElementById('sc-add-config-btn').addEventListener('click', () => {
         resetForm();
         document.getElementById("aidId").value = "";
         const typeSelect = document.getElementById('scenarioModelType');
@@ -474,10 +480,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         return resolveScenario(item, configurations, { translate: tr }) || item;
     }
 
-    /** Persist configurations and reload the page (cards are cheap to rebuild). */
+    /** Rebuild the list in place inside the hub, or reload the standalone page. */
+    function refreshList() {
+        if (isHubPage()) renderConfigList();
+        else window.location.reload();
+    }
+
+    /** Persist configurations and rebuild the list (cards are cheap to rebuild). */
     async function saveAndReload() {
         await browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
-        window.location.reload();
+        refreshList();
     }
 
     /** Remove a scenario and (optionally) its family variants + histories. */
@@ -497,7 +509,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         configurations = configurations.filter((entry) => !ids.has(String(entry.id)));
         await browser.storage.local.set({ [DB_KEY.chatTpaList]: configurations });
         await Promise.all(Array.from(ids).map((id) => browser.storage.local.remove(`chatHistory_${id}`)));
-        window.location.reload();
+        refreshList();
     }
 
     /** Create the other-mode variant of a family. */
@@ -531,8 +543,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!target) return;
         resetForm();
         document.getElementById('aidId').value = target.id;
-        document.getElementById('name').value = target.name || '';
-        document.getElementById('prompt').value = target.prompt || '';
+        document.getElementById('sc-name').value = target.name || '';
+        document.getElementById('sc-prompt').value = target.prompt || '';
         document.getElementById('sample').value = target.sample || '';
         const typeSelect = document.getElementById('scenarioModelType');
         if (typeSelect) typeSelect.value = normalizeArtifactModelType(target.modelType);
@@ -558,14 +570,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         const doc = parser.parseFromString(itemStr, 'text/html').body.firstElementChild?.cloneNode(true);
         if (!doc) return;
 
-        doc.querySelector('.delete-btn')?.addEventListener('click', () => deleteScenario(item));
-        doc.querySelector('.share-btn')?.addEventListener('click', () => {
+        doc.querySelector('.cfg-delete-btn')?.addEventListener('click', () => deleteScenario(item));
+        doc.querySelector('.cfg-share-btn')?.addEventListener('click', () => {
             const locale = shareLocale(getLanguageCode());
             shareArtifact(buildScenarioItem(resolved, locale), { kind: 'scenario', entry: resolved, locale });
         });
-        doc.querySelector('.edit-btn')?.addEventListener('click', () => openEditor(item));
-        doc.querySelector('.duplicate-btn')?.addEventListener('click', () => {
-            const mode = doc.querySelector('.duplicate-btn')?.dataset.mode || '';
+        doc.querySelector('.cfg-edit-btn')?.addEventListener('click', () => openEditor(item));
+        const duplicateBtn = doc.querySelector('.cfg-duplicate-btn');
+        duplicateBtn?.addEventListener('click', () => {
+            const mode = duplicateBtn.dataset.mode || '';
             if (mode) duplicateScenario(item, mode);
         });
 
@@ -580,6 +593,13 @@ document.addEventListener('DOMContentLoaded', async () => {
      */
     function renderConfigList() {
         configList.innerHTML = '';
+        if (!configurations.length) {
+            const empty = document.createElement('div');
+            empty.className = 'cfg-empty';
+            empty.textContent = tr('scenarioListEmpty') || 'No chat scenarios yet.';
+            configList.appendChild(empty);
+            return;
+        }
         const groups = scenarioFamilyGroups(configurations, { translate: tr });
         groups.forEach((group) => {
             const items = Array.isArray(group.items) ? group.items : [];
@@ -587,38 +607,52 @@ document.addEventListener('DOMContentLoaded', async () => {
                 items.forEach((item) => appendConfigItem(item));
                 return;
             }
+            // One frame keeps the main scenario and its read-only copies together.
+            // The main card already carries the family name, so the frame itself
+            // stays unlabelled on screen and only names the group for screen
+            // readers (a visible heading would repeat the main card's title).
             const section = document.createElement('div');
-            section.className = 'col-12 scenario-family';
-            const header = document.createElement('div');
-            header.className = 'scenario-family-header';
-            header.textContent = group.label;
-            section.appendChild(header);
-            const body = document.createElement('div');
-            body.className = 'row g-3';
-            section.appendChild(body);
+            section.className = 'scenario-family';
+            section.setAttribute('role', 'group');
+            section.setAttribute('aria-label', group.label);
             configList.appendChild(section);
-            items.forEach((item) => appendConfigItem(item, body));
+            items.forEach((item) => appendConfigItem(item, section));
         });
     }
 
     /**
-     * Compact card for a read-only mode copy. Content and model live on the
+     * One quiet pill (mode, role count, warning) used on the scenario cards.
+     * @param {string} modifier - Extra class such as "cfg-chip--accent"
+     * @param {string} text - Visible text
+     * @returns {string} Markup
+     */
+    function cfgChip(modifier, text) {
+        return `<span class="cfg-chip${modifier ? ` ${modifier}` : ''}">${escapeHtml(text)}</span>`;
+    }
+
+    /**
+     * Compact row for a read-only mode copy. Content and model live on the
      * main scenario, so the only action here is deleting the copy; the main
      * card (in the same family section) owns editing.
      */
     function createVariantHTML(item, resolved) {
         const modeLabel = replyModeLabel(resolved.replyMode, tr);
         const displayName = resolved.displayName || resolved.name || String(item.id);
+        const broken = resolved.missingMain === true;
+        const brokenText = tr('variantMissingMain') || 'Its main scenario no longer exists.';
+        const note = broken
+            ? `<span class="sc-variant-note">${escapeHtml(brokenText)}</span>`
+            : cfgChip('', tr('variantBadge') || 'Variant');
+        // A roundtable copy cannot run before a judge model exists; the whole
+        // family would look usable while this one copy silently refuses to send.
+        const needsJudge = (resolved.replyMode || 'single') === 'roundtable' && !currentJudgeEntry();
         return `
-            <div class="col-12" id="sp_${item.id}">
-                <div class="config-card card variant-card mb-2" title="${escapeHtml(displayName)}">
-                    <div class="card-body py-2 d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <span class="badge text-bg-secondary">${escapeHtml(tr('variantBadge') || 'Variant')}</span>
-                            <span class="badge text-bg-light border">${escapeHtml(modeLabel)}</span>
-                        </div>
-                        <button class="btn btn-sm btn-outline-secondary delete-btn" type="button" title="${escapeHtml(tr('delete') || 'Delete')}">✘</button>
-                    </div>
+            <div class="cfg-item" id="sp_${item.id}">
+                <div class="sc-variant${broken ? ' sc-variant--broken' : ''}" title="${escapeHtml(broken ? brokenText : displayName)}">
+                    <span class="sc-variant-mode">${escapeHtml(modeLabel)}</span>
+                    ${note}
+                    ${needsJudge ? cfgChip('cfg-chip--warn', tr('needsJudge') || 'Judge model missing') : ''}
+                    ${cfgIconButton('cfg-icon-btn--danger cfg-delete-btn', 'trash', tr('delete') || 'Delete')}
                 </div>
             </div>
         `;
@@ -628,37 +662,71 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (item.isVariant) return createVariantHTML(item, resolved);
         const sample = resolved.sample || '';
         const displayName = resolved.displayName || resolved.name || String(item.id);
-        const modeLabel = replyModeLabel(resolved.replyMode, tr);
-        const modeBadge = `<span class="badge text-bg-light border ms-1">${escapeHtml(modeLabel)}</span>`;
+        const mode = resolved.replyMode || 'single';
+        const characters = Array.isArray(resolved.characters) ? resolved.characters : [];
         const family = configurations.filter((entry) => String(entry.familyId || entry.id) === String(item.familyId || item.id));
         const usedModes = new Set(family.map((entry) => entry.replyMode));
-        const targetMode = REPLY_MODES.find((mode) =>
-            mode.value !== 'single'
-            && mode.value !== resolved.replyMode
-            && !usedModes.has(mode.value)
-        );
-        const duplicate = (resolved.characters?.length && targetMode)
-            ? `<button class="btn btn-sm btn-outline-secondary duplicate-btn" type="button" data-mode="${targetMode.value}" title="${escapeHtml((tr('duplicateAsMode') || 'Duplicate as {mode}').replace('{mode}', replyModeLabel(targetMode.value, tr)))}">⧉</button>`
+        const targetMode = characters.length
+            ? REPLY_MODES.find((entry) =>
+                entry.value !== 'single'
+                && entry.value !== mode
+                && !usedModes.has(entry.value)
+            )
+            : null;
+
+        // Badges answer "which shape of scenario is this?" at a glance; the
+        // default single-character mode is the norm, so it stays unlabelled.
+        const badges = [];
+        if (family.length > 1) badges.push(cfgChip('cfg-chip--accent', tr('mainScenarioBadge') || 'Main'));
+        if (mode !== 'single') badges.push(cfgChip('', replyModeLabel(mode, tr)));
+
+        // Meta chips carry facts that are not visible anywhere else on the card:
+        // how many characters speak, and a roundtable that cannot run yet.
+        const chips = [];
+        if (characters.length) {
+            chips.push(cfgChip('', (tr('scenarioCharacterCount') || '{count} characters')
+                .replace('{count}', String(characters.length))));
+        }
+        if (mode === 'roundtable' && !currentJudgeEntry()) {
+            chips.push(cfgChip('cfg-chip--warn', tr('needsJudge') || 'Judge model missing'));
+        }
+
+        const shareButton = isBuiltinArtifact('scenario', resolved)
+            ? ''
+            : cfgIconButton('cfg-share-btn', 'share', tr('shareToWebsite') || 'Share to website');
+        const duplicateButton = targetMode
+            ? cfgIconButton(
+                'cfg-duplicate-btn',
+                'copy',
+                (tr('duplicateAsMode') || 'Duplicate as {mode}').replace('{mode}', replyModeLabel(targetMode.value, tr)),
+                ` data-mode="${targetMode.value}"`
+            )
             : '';
-        const editButton = `<button class="btn btn-sm btn-outline-secondary edit-btn" type="button">✍</button>`;
+        const editButton = cfgIconButton('cfg-edit-btn', 'pencil', tr('edit') || 'Edit');
+        const deleteButton = cfgIconButton('cfg-icon-btn--danger cfg-delete-btn', 'trash', tr('delete') || 'Delete');
+
         return `
-            <div class="col-12" id="sp_${item.id}">
-                <div class="config-card card mb-3">
+            <div class="cfg-item" id="sp_${item.id}">
+                <article class="config-card card cfg-card">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h3 class="card-title">${escapeHtml(displayName)}${modeBadge}</h3>
-                            <div class="btn-group flex-shrink-0">
-                                ${isBuiltinArtifact('scenario', resolved) ? '' : `<button class="btn btn-sm btn-outline-secondary share-btn" type="button" title="${browser.i18n.getMessage('shareToWebsite') || 'Share to website'}">⤴</button>`}
-                                ${duplicate}
-                                <button class="btn btn-sm btn-outline-secondary delete-btn" type="button">✘</button>
-                                ${editButton}
+                        <div class="cfg-head">
+                            <div class="cfg-heading">
+                                <div class="card-title cfg-name">${escapeHtml(displayName)}</div>
+                                ${badges.join('')}
                             </div>
+                            <div class="cfg-actions">${shareButton}${duplicateButton}${editButton}${deleteButton}</div>
                         </div>
-                        <div class="card-service text-muted small mb-1">${escapeHtml(describeService(resolved))}</div>
-                        <div class="card-text text-muted card-cust-height markdown-body">${escapeHtml(resolved.prompt || '')}</div>
-                        <div class="card-sample">${escapeHtml(sample)}</div>
+                        <div class="cfg-meta">
+                            <span class="cfg-meta-service">${escapeHtml(describeService(resolved))}</span>
+                            ${chips.join('')}
+                        </div>
+                        <p class="cfg-prompt">${escapeHtml(resolved.prompt || '')}</p>
+                        ${sample ? `<div class="sc-card-sample">
+                            <span class="sc-card-sample-label">${escapeHtml(tr('inputSample') || 'Sample')}</span>
+                            <span class="sc-card-sample-text">${escapeHtml(sample)}</span>
+                        </div>` : ''}
                     </div>
-                </div>
+                </article>
             </div>
         `;
     }
@@ -676,9 +744,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         browser.storage.local.get(DB_KEY.chatTpaList, (sysp) => {
             const normalized = normalizeScenarioList(sysp[DB_KEY.chatTpaList] || []);
             configurations = normalized.scenarios;
+            configurationsLoaded = true;
             renderConfigList();
             resolve();
         });
+    });
+
+    // The cards name the bound provider/model and warn when a roundtable has no
+    // judge, so a change made in the settings panes must reach this list.
+    browser.storage.onChanged.addListener((changes, area) => {
+        if (area !== 'local' || !configurationsLoaded) return;
+        if (!changes[DB_KEY.base] && !changes[DB_KEY.dsList]) return;
+        loadServiceConfig().then(() => renderConfigList());
     });
 
     i18n();
@@ -689,7 +766,7 @@ document.addEventListener('DOMContentLoaded', async () => {
      * Setup the "import" button: open the new content library (scenario list),
      * not the legacy /aidir.html page.
      */
-    const importButton = document.getElementById("b_import");
+    const importButton = document.getElementById("sc-b-import");
     const siteLocale = getLanguageCode().replace('zh_Hant', 'zh_TW');
     const siteImportUrl = siteKindUrl('scenario', siteLocale);
     importButton.setAttribute("href", siteImportUrl);
@@ -849,7 +926,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             await finishPendingImport(true, res.action || 'created');
             importPreviewModal.hide();
-            window.location.replace('aidirector.html');
+            if (isHubPage()) renderConfigList();
+            else window.location.replace('aidirector.html');
         } catch (err) {
             importPreviewError.textContent = String(err?.message || err);
             importPreviewError.classList.remove('d-none');
@@ -862,7 +940,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         await finishPendingImport(false, 'cancelled');
         importPreviewModal.hide();
         if (new URLSearchParams(window.location.search).get('import')) {
-            window.location.replace('aidirector.html');
+            if (isHubPage()) renderConfigList();
+            else window.location.replace('aidirector.html');
         }
     });
 });

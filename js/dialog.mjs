@@ -1,6 +1,39 @@
 import { browser } from './browser.mjs';
 
 /**
+ * Close a dialog and only then take its element out of the DOM.
+ *
+ * Bootstrap removes the `.modal-backdrop` element and the body's `modal-open`
+ * class at the *end* of its hide sequence. Detaching the modal right after
+ * `hide()` (what this file used to do) cancels that sequence, so every dialog
+ * left a permanent backdrop behind: the page stayed dimmed and scroll-locked
+ * after the first confirm. The timer is a safety net for the case where the
+ * `hidden` event never arrives (element already detached elsewhere).
+ * @param {HTMLElement} modal - The dialog element
+ */
+function dismissModal(modal) {
+  const instance = bootstrap.Modal.getInstance(modal);
+  let detached = false;
+  const detach = () => {
+    if (detached) return;
+    detached = true;
+    modal.remove();
+  };
+  modal.addEventListener('hidden.bs.modal', detach, { once: true });
+  if (instance) instance.hide();
+  else detach();
+  setTimeout(() => {
+    if (detached) return;
+    detach();
+    // the hide sequence never finished: undo what it would have undone
+    document.body.classList.remove('modal-open');
+    document.body.style.removeProperty('padding-right');
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops[backdrops.length - 1]?.remove();
+  }, 600);
+}
+
+/**
  * Custom confirmation dialog using Bootstrap Modal
  * @param {string} message - Message to display
  * @param {object} [options] - Configuration options
@@ -46,9 +79,8 @@ export function confirm(message, options = {}) {
     const cancelBtn = modal.querySelector('.btn-secondary');
 
     const cleanup = () => {
-      bsModal.hide();
       modal.removeEventListener('hidden.bs.modal', handleCancel);
-      modal.remove();
+      dismissModal(modal);
     };
 
     const handleConfirm = () => {
@@ -114,9 +146,8 @@ export function balert(message, options = {}) {
     const confirmBtn = modal.querySelector('.btn-primary');
 
     const cleanup = () => {
-      bsModal.hide();
       modal.removeEventListener('hidden.bs.modal', handleConfirm);
-      modal.remove();
+      dismissModal(modal);
     };
 
     const handleConfirm = () => {
