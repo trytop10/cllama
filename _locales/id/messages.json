@@ -3,13 +3,13 @@
         "message": "≈ {count} item"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — Sidebar Chat AI & Ringkas Halaman"
     },
     "browserActionTitle": {
-        "message": "Asisten Penjelajahan Cerdas - cllama"
+        "message": "Sidebar Chat AI: tanya & ringkas - cllama"
     },
     "cllamaDescription": {
-        "message": "Sidebar chat AI & asisten web: Ollama, OpenAI, atau Gemini, ringkas halaman, Skill, MCP, dan pembuatan gambar."
+        "message": "Sidebar chat AI untuk halaman apa pun: tanya, ringkas, poin penting. Kunci OpenAI, Claude, Gemini, atau Ollama sendiri. Gratis."
     },
     "inputMessage": {
         "message": "Masukkan pesan...",

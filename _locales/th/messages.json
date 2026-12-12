@@ -3,13 +3,13 @@
         "message": "≈ {count} รายการ"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — แชท AI แถบข้าง & สรุปหน้าเว็บ"
     },
     "browserActionTitle": {
-        "message": "ผู้ช่วยการเรียกดูอัจฉริยะ - cllama"
+        "message": "แชท AI แถบข้าง: ถามและสรุป - cllama"
     },
     "cllamaDescription": {
-        "message": "แชท AI แถบด้านข้างและผู้ช่วยเว็บ: Ollama, OpenAI หรือ Gemini สรุปหน้าเว็บ Skill, MCP และสร้างภาพ"
+        "message": "แชท AI แถบด้านข้าง: ถาม สรุป และดึงประเด็นสำคัญจากหน้าเว็บใดก็ได้ ใช้คีย์ OpenAI, Claude, Gemini หรือ Ollama ของคุณเอง ฟรี"
     },
     "inputMessage": {
         "message": "ป้อนข้อความ...",

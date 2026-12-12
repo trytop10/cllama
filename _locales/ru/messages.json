@@ -3,13 +3,13 @@
         "message": "≈ {count} зап."
     },
     "extensionName": {
-        "message": "cllama — ИИ-чат в боковой панели"
+        "message": "cllama — ИИ-чат и пересказ страниц"
     },
     "browserActionTitle": {
-        "message": "Умный помощник для браузера - cllama"
+        "message": "ИИ-чат и пересказ в боковой панели - cllama"
     },
     "cllamaDescription": {
-        "message": "ИИ-чат в боковой панели и веб-ассистент: Ollama, OpenAI или Gemini, пересказ страниц, Skills, MCP и генерация изображений."
+        "message": "ИИ-чат в боковой панели: спросите, перескажите, выделите главное. Свой ключ OpenAI, Claude, Gemini или Ollama. Бесплатно."
     },
     "inputMessage": {
         "message": "Введите сообщение...",

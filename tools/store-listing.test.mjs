@@ -56,7 +56,7 @@ check('every extension name is branded and within 45 characters', () => {
 
 check('the English name is the canonical fallback', () => {
   const en = readJson('_locales/en/messages.json');
-  assert.equal(en.extensionName?.message, 'cllama — AI Chat Sidebar & Web Assistant');
+  assert.equal(en.extensionName?.message, 'cllama — AI Chat Sidebar & Page Summarizer');
 });
 
 console.log(`\n${passed} checks passed (${locales.length} locales).`);

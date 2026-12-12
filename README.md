@@ -1,6 +1,6 @@
 # cllama
 
-A browser extension featuring deep content analysis of webpages via custom prompts, multi-scenario AI chat, and multilingual translation.
+A browser extension that puts an AI chat sidebar next to any page you read: ask about it, summarize it with saved recipes, extract what matters, compare models side by side, and keep everything on your own machine. Works with your own OpenAI, Gemini, Claude or local Ollama key.
 
 ## Packaging and Installation
 

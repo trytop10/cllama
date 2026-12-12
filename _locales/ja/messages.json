@@ -3,13 +3,13 @@
         "message": "約 {count} 件"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — AIチャットサイドバー＆ページ要約"
     },
     "browserActionTitle": {
-        "message": "スマートブラウジングアシスタント - cllama"
+        "message": "AIサイドバー：チャットと要約 - cllama"
     },
     "cllamaDescription": {
-        "message": "AIチャットサイドバー＆Webアシスタント：Ollama・OpenAI・Gemini に対応。ページの要約・分析、Skill、MCP、画像生成も。"
+        "message": "どんなページもAIチャットで質問・要約・要点抽出。OpenAI、Claude、Gemini、ローカルOllamaの自分のキーで使え、無料・登録不要・履歴は端末内。"
     },
     "inputMessage": {
         "message": "メッセージを入力...",

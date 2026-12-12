@@ -3,13 +3,13 @@
         "message": "≈ {count} éléments"
     },
     "extensionName": {
-        "message": "cllama — Chat IA & assistant web"
+        "message": "cllama — Chat IA latéral & résumé de page"
     },
     "browserActionTitle": {
-        "message": "Assistant de Navigation Intelligent - cllama"
+        "message": "Chat IA : discuter et résumer - cllama"
     },
     "cllamaDescription": {
-        "message": "Chat IA & assistant web : Ollama, OpenAI ou Gemini, résumé et analyse de pages, Skills, MCP et génération d'images."
+        "message": "Chat IA en barre latérale : interrogez, résumez, extrayez l’essentiel de chaque page. Votre clé OpenAI, Claude ou Ollama. Gratuit."
     },
     "inputMessage": {
         "message": "Saisissez un message...",

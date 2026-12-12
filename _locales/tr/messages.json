@@ -3,13 +3,13 @@
         "message": "≈ {count} kayıt"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — AI Sohbet Kenar Çubuğu ve Özet"
     },
     "browserActionTitle": {
-        "message": "Akıllı Tarama Asistanı - cllama"
+        "message": "AI Sohbet Kenar Çubuğu - cllama"
     },
     "cllamaDescription": {
-        "message": "AI sohbet kenar çubuğu ve web asistanı: Ollama, OpenAI veya Gemini, sayfa özetleme, Skills, MCP ve görsel üretimi."
+        "message": "AI sohbet kenar çubuğu: sorun, özetleyin, kilit noktaları çıkarın. Kendi OpenAI, Claude veya Ollama anahtarınız. Ücretsiz."
     },
     "inputMessage": {
         "message": "Mesaj girin...",

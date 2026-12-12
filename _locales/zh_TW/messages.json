@@ -3,13 +3,13 @@
         "message": "約 {count} 筆"
     },
     "extensionName": {
-        "message": "cllama — AI 聊天側邊欄與網頁助手"
+        "message": "cllama — AI 側邊欄：網頁聊天與總結"
     },
     "browserActionTitle": {
-        "message": "智能瀏覽助手 - cllama"
+        "message": "AI 側邊欄：聊天與總結 - cllama"
     },
     "cllamaDescription": {
-        "message": "AI 聊天側邊欄與網頁助手：支援本地 Ollama、OpenAI 與 Gemini，一鍵總結/分析網頁，還有 Skill、MCP 與文生圖。"
+        "message": "AI 側邊欄：直接對目前網頁提問與總結，提取要點、對比多個模型。用你自己的 OpenAI、Claude、Gemini 或本機 Ollama，免費、免註冊，紀錄只存本機。"
     },
     "inputMessage": {
         "message": "請輸入訊息...",

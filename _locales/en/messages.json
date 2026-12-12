@@ -3,13 +3,13 @@
         "message": "≈ {count} items"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — AI Chat Sidebar & Page Summarizer"
     },
     "browserActionTitle": {
-        "message": "Smart Browsing Assistant - cllama"
+        "message": "AI Sidebar: Chat & Summarize - cllama"
     },
     "cllamaDescription": {
-        "message": "AI chat sidebar for any web page: use Ollama, OpenAI or Gemini models, summarize pages, plus Skills, MCP apps and image generation."
+        "message": "AI chat sidebar for any web page. Summarize, ask, extract — with your own OpenAI, Claude, Gemini or Ollama key. Free, no account."
     },
     "inputMessage": {
         "message": "Please enter a message...",

@@ -3,13 +3,13 @@
         "message": "≈ {count} Einträge"
     },
     "extensionName": {
-        "message": "cllama — KI-Chat-Sidebar & Web-Assistent"
+        "message": "cllama — KI-Sidebar: Chat & Zusammenfassung"
     },
     "browserActionTitle": {
-        "message": "Intelligenter Browser-Assistent - cllama"
+        "message": "KI-Sidebar: Chat & Zusammenfassung - cllama"
     },
     "cllamaDescription": {
-        "message": "KI-Chat-Sidebar & Web-Assistent: Ollama, OpenAI oder Gemini, Seiten zusammenfassen, Skills, MCP und Bildgenerierung."
+        "message": "KI-Sidebar für jede Seite: fragen, zusammenfassen, Kernpunkte ziehen. Eigener OpenAI-, Claude-, Gemini- oder Ollama-Key, kostenlos."
     },
     "inputMessage": {
         "message": "Nachricht eingeben...",

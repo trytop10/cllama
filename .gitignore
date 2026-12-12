@@ -7,6 +7,9 @@ AGENTS.md
 doc/SKILL_ARCHITECTURE_zh.md
 doc/TODO_MCP_CACHE_zh.md
 doc/TODO_MCP_OAUTH_zh.md
-doc/dev/test-skill-builder.mjs
+doc/dev/*
 doc/WEBSITE_zh.md
 doc/unified-shell/*
+doc/store-listing/*
+doc/store/*
+doc/*

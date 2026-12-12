@@ -3,13 +3,13 @@
         "message": "≈ {count}개"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — AI 채팅 사이드바 & 페이지 요약"
     },
     "browserActionTitle": {
-        "message": "스마트 브라우징 도우미 - cllama"
+        "message": "AI 사이드바: 채팅·요약 - cllama"
     },
     "cllamaDescription": {
-        "message": "AI 채팅 사이드바 & 웹 어시스턴트: Ollama, OpenAI, Gemini 지원. 페이지 요약·분석, Skill, MCP, 이미지 생성."
+        "message": "어떤 페이지든 AI 채팅으로 질문·요약·핵심 추출. 내 OpenAI·Claude·Gemini·로컬 Ollama 키로 사용, 무료·가입 불필요, 기록은 기기에만."
     },
     "inputMessage": {
         "message": "메시지 입력...",

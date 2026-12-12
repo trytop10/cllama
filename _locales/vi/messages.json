@@ -3,13 +3,13 @@
         "message": "≈ {count} mục"
     },
     "extensionName": {
-        "message": "cllama — AI Chat Sidebar & Web Assistant"
+        "message": "cllama — Chat AI thanh bên & tóm tắt trang"
     },
     "browserActionTitle": {
-        "message": "Trợ lý duyệt web thông minh - cllama"
+        "message": "Chat AI thanh bên: hỏi và tóm tắt - cllama"
     },
     "cllamaDescription": {
-        "message": "Chat AI thanh bên & trợ lý web: Ollama, OpenAI hoặc Gemini, tóm tắt trang, Skills, MCP và tạo hình ảnh."
+        "message": "Thanh bên chat AI cho mọi trang: hỏi, tóm tắt, lấy ý chính. Dùng khóa OpenAI, Claude, Gemini hoặc Ollama của bạn. Miễn phí."
     },
     "inputMessage": {
         "message": "Nhập tin nhắn...",
